@@ -148,3 +148,11 @@ def test_resume_from_legacy_checkpoint(triples_factory: CoreTriplesFactory, tmp_
     torch.save(checkpoint, path)
 
     _train(_make_training_loop(triples_factory), triples_factory, tmp_path, num_epochs=NUM_EPOCHS)
+
+
+def test_reduce_lr_on_plateau(triples_factory: CoreTriplesFactory, tmp_path: pathlib.Path) -> None:
+    """The plateau scheduler monitors the loss reported at the end of each epoch."""
+    loop = _make_training_loop(triples_factory, lr_scheduler="ReduceLROnPlateau", lr_scheduler_kwargs={"threshold": 0})
+    losses = _train(loop, triples_factory, tmp_path, num_epochs=2)
+    assert isinstance(loop.lr_scheduler, lr_scheduler.ReduceLROnPlateau)
+    assert loop.lr_scheduler.best == min(losses)
