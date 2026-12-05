@@ -1,6 +1,6 @@
 r"""Loss functions integrated in PyKEEN.
 
-Rather than re-using the built-in loss functions in PyTorch, we have elected to re-implement
+Rather than reusing the built-in loss functions in PyTorch, we have elected to re-implement
 some of the code from :mod:`torch.nn.modules.loss` in order to encode the three different
 links of loss functions accepted by PyKEEN in a class hierarchy. This allows for PyKEEN to more
 dynamically handle different kinds of loss functions as well as share code. Further, it gives
@@ -75,7 +75,7 @@ Pairwise Loss Functions
 A pairwise loss is applied to a pair of triples - a positive and a negative one. It is defined as $L: \mathcal{K}
 \times \mathcal{\bar{K}} \rightarrow \mathbb{R}$ and computes a real value for the pair.
 
-All loss functions implemented in PyKEEN induce an auxillary loss function based on the chosen interaction
+All loss functions implemented in PyKEEN induce an auxiliary loss function based on the chosen interaction
 function $L{*}: \mathbb{R} \times \mathbb{R} \rightarrow \mathbb{R}$ that simply passes the scores through.
 Note that $L$ is often used interchangbly with $L^{*}$.
 
@@ -525,7 +525,7 @@ class PairwiseLoss(Loss):
             The positive and negative scores need to be broadcastable.
 
         .. note ::
-            If given, the positve/negative weight needs to be broadcastable to the respective scores.
+            If given, the positive/negative weight needs to be broadcastable to the respective scores.
 
         :param pos_scores:
             The positive scores.
@@ -1484,9 +1484,10 @@ class AdversarialLoss(SetwiseLoss):
         # we pass *all* scores as negatives, but set the weight of positives to zero
         # this allows keeping a dense shape
         # TODO: we could end up with all -inf rows?
-        neg_weights = predictions.detach().clone()
+        # scale before masking: with inverse_softmax_temperature=0 (uniform weights), 0 * -inf would be NaN
+        neg_weights = predictions.detach().mul(self.inverse_softmax_temperature)
         neg_weights[pos_mask] = float("-inf")
-        neg_weights = neg_weights.mul(self.inverse_softmax_temperature).softmax(dim=1)
+        neg_weights = neg_weights.softmax(dim=1)
         neg_loss = self.negative_loss_term_unreduced(
             neg_scores=predictions, label_smoothing=label_smoothing, num_entities=num_entities
         )
@@ -1529,7 +1530,11 @@ class AdversarialLoss(SetwiseLoss):
         # compute weights (without gradient tracking)
         if negative_scores.ndimension() != 2:
             raise ValueError("Expected negative_scores.ndimension() == 2.")
-        neg_weights = negative_scores.detach().mul(self.inverse_softmax_temperature).softmax(dim=-1)
+        # only scale finite entries: with inverse_softmax_temperature=0 (uniform weights), 0 * -inf would be NaN
+        neg_weights = negative_scores.detach()
+        neg_weights = torch.where(
+            torch.isfinite(neg_weights), neg_weights * self.inverse_softmax_temperature, neg_weights
+        ).softmax(dim=-1)
 
         # fill negative scores with some finite value, e.g., 0 (they will get masked out anyway)
         negative_scores = torch.masked_fill(negative_scores, mask=~torch.isfinite(negative_scores), value=0.0)
