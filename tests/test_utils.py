@@ -525,6 +525,20 @@ class TestUtils(unittest.TestCase):
         with pytest.raises(ValueError, match="names must not be empty"):
             forbid_kwargs()
 
+    def test_forbid_kwargs(self) -> None:
+        """Test forbid_kwargs."""
+
+        class Parent:
+            def __init__(self, a: int = 0, b: int = 0): ...
+
+        class Child(Parent):
+            @forbid_kwargs("a")
+            def __init__(self, **kwargs):
+                super().__init__(a=1, **kwargs)
+
+        with pytest.raises(TypeError, match="sets 'a' itself, so it cannot be passed as a keyword argument"):
+            Child(a=2)
+
 
 @pytest.mark.parametrize(
     ("kwargs", "extra", "expected", "error"),

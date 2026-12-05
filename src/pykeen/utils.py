@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import ftplib
 import functools
-import inspect
 import io
 import itertools as itt
 import json
@@ -1912,13 +1911,6 @@ def forbid_kwargs(*names: str, message: str | None = None) -> Callable[[Callable
         raise ValueError("names must not be empty")
 
     def decorator(func: Callable[P, X]) -> Callable[P, X]:
-        signature = inspect.signature(func)
-        for name in names:
-            if name not in signature.parameters:
-                raise ValueError(f"forbidden argument `{name}` does not appear in the signature of {func.__name__}")
-            if signature.parameters[name].kind != inspect.Parameter.VAR_KEYWORD:
-                raise ValueError(f"forbidden argument `{name}` is not keyword only")
-
         @functools.wraps(func)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> X:
             if forbidden := [repr(name) for name in names if name in kwargs]:
