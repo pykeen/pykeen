@@ -1921,10 +1921,13 @@ def forbid_kwargs(*names: str, message: str | None = None) -> Callable[[Callable
 
         @functools.wraps(func)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> X:
-            if forbidden := [name for name in names if name in kwargs]:
-                quoted = ", ".join(map(repr, forbidden))
-                verb = "it" if len(forbidden) == 1 else "they"
-                error = f"{func.__qualname__}() sets {quoted} itself, so {verb} cannot be passed as a keyword argument."
+            if forbidden := [repr(name) for name in names if name in kwargs]:
+                quoted = ", ".join(forbidden)
+                error = f"{func.__qualname__}() sets {quoted} itself, so "
+                if len(forbidden) == 1:
+                    error += "it cannot be passed as a keyword argument."
+                else:
+                    error += "they cannot be passed as keyword arguments."
                 if message:
                     error = f"{error} {message}"
                 raise TypeError(error)
