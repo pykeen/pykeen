@@ -63,11 +63,10 @@ contains configuration for the initializers, constrainers, and regularizers for 
 class-level defaults for hyper-parameters and hyper-parameter optimization. Modifying these is covered in other
 tutorials.
 
-Since the model fills in some parameters of :class:`~pykeen.models.ERModel` itself,
-e.g., ``interaction``, passing them again, e.g., via ``model_kwargs`` in the pipeline,
-would fail with a ``TypeError`` about multiple values for the same keyword argument.
-Decorate the constructor with :func:`~pykeen.utils.forbid_kwargs` to reject them with an
-explanation instead:
+Since the model fills in some parameters of :class:`~pykeen.models.ERModel` itself, e.g., ``interaction``, passing them
+again, e.g., via ``model_kwargs`` in the pipeline, would fail with a ``TypeError`` about multiple values for the same
+keyword argument. Decorate the constructor with :func:`~pykeen.utils.forbid_kwargs` to reject them with an explanation
+instead:
 
 .. code-block:: python
 
@@ -215,11 +214,10 @@ classes in the ``model`` argument.
 Customizing the Representations of an Existing Model
 ----------------------------------------------------
 
-Most models, e.g., :class:`~pykeen.models.TransE`, fill in the interaction function as
-well as the entity and relation representations themselves, and thus do not accept
-parameters such as ``entity_representations_kwargs``. To customize them, use
-:class:`~pykeen.models.ERModel` directly with the pipeline, and combine an interaction
-function with the representations of your choice:
+Most models, e.g., :class:`~pykeen.models.TransE`, fill in the interaction function as well as the entity and relation
+representations themselves, and thus do not accept parameters such as ``entity_representations_kwargs``. To customize
+them, use :class:`~pykeen.models.ERModel` directly with the pipeline, and combine an interaction function with the
+representations of your choice:
 
 .. literalinclude:: /examples/howto/customizing_representations.py
     :start-after: # %% customize via ERModel
