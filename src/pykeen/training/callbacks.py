@@ -425,10 +425,7 @@ class LearningRateSchedulerTrainingCallback(TrainingCallback):
     def post_epoch(self, epoch: int, epoch_loss: float, **kwargs: Any) -> None:
         if self.training_loop.lr_scheduler is None:
             raise ValueError(f"{self} can only be called when a learning rate schedule is used.")
-        if isinstance(
-            self.training_loop.lr_scheduler,
-            (optim.lr_scheduler.SequentialLR, optim.lr_scheduler.optim.lr_scheduler.SequentialLR),
-        ):
+        if isinstance(self.training_loop.lr_scheduler, optim.lr_scheduler.SequentialLR):
             self.training_loop.lr_scheduler.step()
         elif isinstance(self.training_loop.lr_scheduler, optim.lr_scheduler.ReduceLROnPlateau):
             self.training_loop.lr_scheduler.step(epoch_loss, epoch=epoch)
