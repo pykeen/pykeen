@@ -596,7 +596,7 @@ def test_loading_training_triples_factory(tf_cls: type[CoreTriplesFactory]):
         tf_cls.from_path_binary(pathlib.Path(directory, "training_triples"))
 
 
-def test_pipeline_forbidden_model_kwargs():
+def test_pipeline_forbidden_model_kwargs() -> None:
     """Test that passing a parameter which the model fills in itself explains how to customize it instead."""
     with pytest.raises(TypeError, match=r"sets 'entity_representations_kwargs' itself.*ERModel directly"):
         pipeline(dataset="Nations", model="TransE", model_kwargs={"entity_representations_kwargs": {}})

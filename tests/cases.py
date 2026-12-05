@@ -1149,7 +1149,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         optimizer = SGD(params=self.instance.get_grad_params(), lr=1.0)
         assert optimizer is not None
 
-    def test_forbidden_kwargs(self):
+    def test_forbidden_kwargs(self) -> None:
         """Test that the model rejects parameters of :class:`ERModel` which it fills in itself with an explanation.
 
         cf. :func:`pykeen.utils.forbid_kwargs`
