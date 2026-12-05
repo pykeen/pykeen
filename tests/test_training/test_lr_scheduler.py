@@ -156,3 +156,45 @@ def test_reduce_lr_on_plateau(triples_factory: CoreTriplesFactory, tmp_path: pat
     losses = _train(loop, triples_factory, tmp_path, num_epochs=2)
     assert isinstance(loop.lr_scheduler, lr_scheduler.ReduceLROnPlateau)
     assert loop.lr_scheduler.best == min(losses)
+
+
+@pytest.mark.parametrize(
+    ("make_lr_scheduler", "expected_lr"),
+    [
+        # both schedulers halve the learning rate in every epoch
+        pytest.param(
+            lambda optimizer: lr_scheduler.ChainedScheduler(
+                [lr_scheduler.ExponentialLR(optimizer, gamma=0.5), lr_scheduler.ExponentialLR(optimizer, gamma=0.5)]
+            ),
+            0.1 * 0.25**2,
+            id="ChainedScheduler",
+        ),
+        # constant for the first epoch, then halving in the second epoch
+        pytest.param(
+            lambda optimizer: lr_scheduler.SequentialLR(
+                optimizer,
+                [lr_scheduler.ConstantLR(optimizer, factor=1.0), lr_scheduler.ExponentialLR(optimizer, gamma=0.5)],
+                milestones=[1],
+            ),
+            0.1 * 0.5,
+            id="SequentialLR",
+        ),
+    ],
+)
+def test_composite_lr_scheduler(
+    triples_factory: CoreTriplesFactory,
+    make_lr_scheduler: Callable[[torch.optim.Optimizer], lr_scheduler.LRScheduler],
+    expected_lr: float,
+) -> None:
+    """Composite LR schedulers, whose ``step`` takes no arguments, are stepped once per epoch."""
+    model = TransE(triples_factory=triples_factory, embedding_dim=8, random_seed=0)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.1)
+    loop = SLCWATrainingLoop(
+        model=model,
+        triples_factory=triples_factory,
+        optimizer=optimizer,
+        lr_scheduler=make_lr_scheduler(optimizer),
+        automatic_memory_optimization=False,
+    )
+    loop.train(triples_factory=triples_factory, num_epochs=2, batch_size=128, use_tqdm=False)
+    assert optimizer.param_groups[0]["lr"] == pytest.approx(expected_lr)
