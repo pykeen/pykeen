@@ -1484,9 +1484,10 @@ class AdversarialLoss(SetwiseLoss):
         # we pass *all* scores as negatives, but set the weight of positives to zero
         # this allows keeping a dense shape
         # TODO: we could end up with all -inf rows?
-        neg_weights = predictions.detach().clone()
+        # scale before masking: with inverse_softmax_temperature=0 (uniform weights), 0 * -inf would be NaN
+        neg_weights = predictions.detach().mul(self.inverse_softmax_temperature)
         neg_weights[pos_mask] = float("-inf")
-        neg_weights = neg_weights.mul(self.inverse_softmax_temperature).softmax(dim=1)
+        neg_weights = neg_weights.softmax(dim=1)
         neg_loss = self.negative_loss_term_unreduced(
             neg_scores=predictions, label_smoothing=label_smoothing, num_entities=num_entities
         )
@@ -1529,7 +1530,11 @@ class AdversarialLoss(SetwiseLoss):
         # compute weights (without gradient tracking)
         if negative_scores.ndimension() != 2:
             raise ValueError("Expected negative_scores.ndimension() == 2.")
-        neg_weights = negative_scores.detach().mul(self.inverse_softmax_temperature).softmax(dim=-1)
+        # only scale finite entries: with inverse_softmax_temperature=0 (uniform weights), 0 * -inf would be NaN
+        neg_weights = negative_scores.detach()
+        neg_weights = torch.where(
+            torch.isfinite(neg_weights), neg_weights * self.inverse_softmax_temperature, neg_weights
+        ).softmax(dim=-1)
 
         # fill negative scores with some finite value, e.g., 0 (they will get masked out anyway)
         negative_scores = torch.masked_fill(negative_scores, mask=~torch.isfinite(negative_scores), value=0.0)
