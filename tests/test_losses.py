@@ -72,6 +72,23 @@ class NSSALossTests(cases.SetwiseLossTestCase):
     }
 
 
+class NSSALossUniformWeightsTests(NSSALossTests):
+    """Unit test for NSSALoss with uniform negative weights, i.e., ``adversarial_temperature=0``."""
+
+    kwargs: ClassVar[Mapping[str, Any]] = {
+        "margin": 1.0,
+        "adversarial_temperature": 0.0,
+    }
+
+
+class AdversarialBCELossUniformWeightsTests(AdversarialBCELossTests):
+    """Unit test for adversarial BCE with uniform negative weights, i.e., ``inverse_softmax_temperature=0``."""
+
+    kwargs: ClassVar[Mapping[str, Any]] = {
+        "inverse_softmax_temperature": 0.0,
+    }
+
+
 class TestCustomLossFunctions(unittest.TestCase):
     """Test the custom loss functions."""
 
