@@ -420,12 +420,19 @@ class OptimizerTrainingCallback(TrainingCallback):
 
 
 class LearningRateSchedulerTrainingCallback(TrainingCallback):
-    """Update learning rate scheduler."""
+    """Update the learning rate scheduler, using epoch training loss for plateau scheduling."""
 
     def post_epoch(self, epoch: int, epoch_loss: float, **kwargs: Any) -> None:
         if self.training_loop.lr_scheduler is None:
             raise ValueError(f"{self} can only be called when a learning rate schedule is used.")
-        self.training_loop.lr_scheduler.step(epoch=epoch)
+        if isinstance(
+            self.training_loop.lr_scheduler, (optim.lr_scheduler.SequentialLR, optim.lr_scheduler.ChainedScheduler)
+        ):
+            self.training_loop.lr_scheduler.step()
+        elif isinstance(self.training_loop.lr_scheduler, optim.lr_scheduler.ReduceLROnPlateau):
+            self.training_loop.lr_scheduler.step(epoch_loss, epoch=epoch)
+        else:
+            self.training_loop.lr_scheduler.step(epoch=epoch)
 
 
 def _hasher(kwargs: Mapping[str, Any]) -> int:
