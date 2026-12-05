@@ -37,6 +37,7 @@ from pykeen.utils import (
     estimate_cost_of_sequence,
     find,
     flatten_dictionary,
+    forbid_kwargs,
     get_connected_components,
     get_optimal_sequence,
     get_until_first_blank,
@@ -518,6 +519,11 @@ class TestUtils(unittest.TestCase):
         sim_ref = reference[None, :] == reference[:, None]
         sim_approx = approx[None, :] == approx[:, None]
         assert torch.allclose(sim_ref, sim_approx)
+
+    def test_forbid_kwargs_empty(self) -> None:
+        """Test an exception is raised if no names are passed to forbid_kwargs."""
+        with pytest.raises(ValueError, match="names must not be empty"):
+            forbid_kwargs()
 
 
 @pytest.mark.parametrize(
