@@ -36,20 +36,17 @@ def _encode_all_memory_utilization_optimized(
     labels: Sequence[str],
     batch_size: int,
 ) -> torch.Tensor:
-    """
-    Encode all labels with the given batch-size.
+    """Encode all labels with the given batch-size.
 
-    Wrapped by memory utilization maximizer to automatically reduce the batch size if needed.
+    Wrapped by memory utilization maximizer to automatically reduce the batch size if
+    needed.
 
-    :param encoder:
-        the encoder
-    :param labels:
-        the labels to encode
-    :param batch_size:
-        the batch size to use. Will automatically be reduced if necessary.
+    :param encoder: the encoder
+    :param labels: the labels to encode
+    :param batch_size: the batch size to use. Will automatically be reduced if
+        necessary.
 
-    :return: shape: `(len(labels), dim)`
-        the encoded labels
+    :returns: shape: `(len(labels), dim)` the encoded labels
     """
     return torch.cat(
         [encoder(batch) for batch in chunked(tqdm(map(str, labels), leave=False), batch_size)],
@@ -61,14 +58,11 @@ class TextEncoder(nn.Module):
     """An encoder for text."""
 
     def forward(self, labels: str | Sequence[str]) -> FloatTensor:
-        """
-        Encode a batch of text.
+        """Encode a batch of text.
 
-        :param labels: length: b
-            the texts
+        :param labels: length: b the texts
 
-        :return: shape: `(b, dim)`
-            an encoding of the texts
+        :returns: shape: `(b, dim)` an encoding of the texts
         """
         labels = upgrade_to_sequence(labels)
         labels = list(map(str, labels))
@@ -76,14 +70,11 @@ class TextEncoder(nn.Module):
 
     @abstractmethod
     def forward_normalized(self, texts: Sequence[str]) -> FloatTensor:
-        """
-        Encode a batch of text.
+        """Encode a batch of text.
 
-        :param texts: length: b
-            the texts
+        :param texts: length: b the texts
 
-        :return: shape: `(b, dim)`
-            an encoding of the texts
+        :returns: shape: `(b, dim)` an encoding of the texts
         """
         raise NotImplementedError
 
@@ -95,18 +86,16 @@ class TextEncoder(nn.Module):
     ) -> FloatTensor:
         """Encode all labels (inference mode & batched).
 
-        :param labels:
-            a sequence of strings to encode
-        :param batch_size:
-            the batch size to use for encoding the labels. ``batch_size=1``
-            means that the labels are encoded one-by-one, while ``batch_size=len(labels)``
-            would correspond to encoding all at once.
-            Larger batch sizes increase memory requirements, but may be computationally
-            more efficient. `batch_size` can also be set to `None` to enable automatic batch
+        :param labels: a sequence of strings to encode
+        :param batch_size: the batch size to use for encoding the labels.
+            ``batch_size=1`` means that the labels are encoded one-by-one, while
+            ``batch_size=len(labels)`` would correspond to encoding all at once. Larger
+            batch sizes increase memory requirements, but may be computationally more
+            efficient. `batch_size` can also be set to `None` to enable automatic batch
             size maximization for the employed hardware.
 
-        :returns: shape: (len(labels), dim)
-            a tensor representing the encodings for all labels
+        :returns: shape: (len(labels), dim) a tensor representing the encodings for all
+            labels
         """
         batch_size = determine_maximum_batch_size(
             batch_size=batch_size, device=get_preferred_device(self), maximum_batch_size=len(labels)
@@ -115,16 +104,17 @@ class TextEncoder(nn.Module):
 
 
 class CharacterEmbeddingTextEncoder(TextEncoder):
-    """
-    A simple character-based text encoder.
+    """A simple character-based text encoder.
 
-    This encoder uses base representations for each character from a given alphabet, as well as two special tokens
-    for unknown character and padding. To encoder a sentence, it converts it to a sequence of characters, obtains
-    the individual characters representations and aggregates these representations to a single one.
+    This encoder uses base representations for each character from a given alphabet, as
+    well as two special tokens for unknown character and padding. To encoder a sentence,
+    it converts it to a sequence of characters, obtains the individual characters
+    representations and aggregates these representations to a single one.
 
-    With :class:`~pykeen.nn.representation.Embedding` character representation and :func:`torch.mean` aggregation,
-    this encoder is similar to a bag-of-characters model with trainable character embeddings. Therefore, it is
-    invariant to the ordering of characters:
+    With :class:`~pykeen.nn.representation.Embedding` character representation and
+    :func:`torch.mean` aggregation, this encoder is similar to a bag-of-characters model
+    with trainable character embeddings. Therefore, it is invariant to the ordering of
+    characters:
 
     >>> from pykeen.nn.text import CharacterEmbeddingTextEncoder
     >>> encoder = CharacterEmbeddingTextEncoder()
@@ -185,16 +175,14 @@ class TransformerTextEncoder(TextEncoder):
         pretrained_model_name_or_path: str = "bert-base-cased",
         max_length: int = 512,
     ):
-        """
-        Initialize the encoder using :class:`transformers.AutoModel`.
+        """Initialize the encoder using :class:`transformers.AutoModel`.
 
-        :param pretrained_model_name_or_path:
-            the name of the pretrained model, or a path, cf. :meth:`transformers.AutoModel.from_pretrained`
-        :param max_length: >0, default: 512
-            the maximum number of tokens to pad/trim the labels to
+        :param pretrained_model_name_or_path: the name of the pretrained model, or a
+            path, cf. :meth:`transformers.AutoModel.from_pretrained`
+        :param max_length: >0, default: 512 the maximum number of tokens to pad/trim the
+            labels to
 
-        :raises ImportError:
-            if the :mod:`transformers` library could not be imported
+        :raises ImportError: if the :mod:`transformers` library could not be imported
         """
         super().__init__()
         try:

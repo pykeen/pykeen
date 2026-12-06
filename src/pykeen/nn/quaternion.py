@@ -22,7 +22,7 @@ def normalize(x: FloatTensor) -> FloatTensor:
 
         |a + bi + cj + dk| = \sqrt{a^2 + b^2 + c^2 + d^2}
 
-    L2 norm of quaternion vector:
+    $L_2$ norm of quaternion vector:
 
     .. math::
 
@@ -41,7 +41,7 @@ def normalize(x: FloatTensor) -> FloatTensor:
 
 
 def hamiltonian_product(qa: FloatTensor, qb: FloatTensor) -> FloatTensor:
-    """Compute the hamiltonian product of two quaternions (which enables rotation)."""
+    """Compute the Hamiltonian product of two quaternions (which enables rotation)."""
     return torch.stack(
         [
             qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
@@ -59,7 +59,9 @@ def multiplication_table() -> FloatTensor:
 
     :returns: shape: (4, 4, 4) the table of products of basis elements.
 
-    ..seealso:: https://en.wikipedia.org/wiki/Quaternion#Multiplication_of_basis_elements
+    ..seealso::
+
+        https://en.wikipedia.org/wiki/Quaternion#Multiplication_of_basis_elements
     """
     _1, _i, _j, _k = 0, 1, 2, 3
     table = torch.zeros(4, 4, 4)
