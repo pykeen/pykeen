@@ -60,6 +60,10 @@ values in these sequences can more generally be instances of any subclasses of
 :class:`~pykeen.nn.representation.Representation`. This allows for more powerful encoders those in GNNs such as
 :class:`~pykeen.models.RGCN` to be implemented and used.
 
+When creating a model, ``entity_initializer`` and ``relation_initializer`` control how these embeddings are
+initialized. See :doc:`/reference/nn/init` for built-in initializers, pretrained embeddings, and label-based
+initialization.
+
 The entity representations and relation representations can be accessed like this:
 
 .. literalinclude:: ../examples/first_steps/using_learned_embeddings.py
