@@ -256,7 +256,7 @@ def clamp_norm(
     p: str | int = "fro",
     dim: int | Iterable[int] | None = None,
 ) -> torch.Tensor:
-    """Ensure that a tensor's norm does not exceeds some threshold.
+    """Ensure that a tensor's norm does not exceed some threshold.
 
     :param x:
         The vector.
@@ -1907,14 +1907,19 @@ def forbid_kwargs(*names: str, message: str | None = None) -> Callable[[Callable
     :return:
         a decorator
     """
+    if not names:
+        raise ValueError("names must not be empty")
 
     def decorator(func: Callable[P, X]) -> Callable[P, X]:
         @functools.wraps(func)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> X:
-            if forbidden := [name for name in names if name in kwargs]:
-                quoted = ", ".join(map(repr, forbidden))
-                verb = "it" if len(forbidden) == 1 else "they"
-                error = f"{func.__qualname__}() sets {quoted} itself, so {verb} cannot be passed as a keyword argument."
+            if forbidden := [repr(name) for name in names if name in kwargs]:
+                quoted = ", ".join(forbidden)
+                error = f"{func.__qualname__}() sets {quoted} itself, so "
+                if len(forbidden) == 1:
+                    error += "it cannot be passed as a keyword argument."
+                else:
+                    error += "they cannot be passed as keyword arguments."
                 if message:
                     error = f"{error} {message}"
                 raise TypeError(error)

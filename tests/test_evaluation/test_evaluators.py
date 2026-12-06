@@ -25,6 +25,8 @@ from pykeen.evaluation.evaluator import (
     _optimal_batch_size_group_id,
     create_dense_positive_mask_,
     create_sparse_positive_filter_,
+    create_sparse_positive_relation_filter_,
+    evaluate,
     filter_scores_,
     get_candidate_set_size,
     prepare_filter_triples,
@@ -410,6 +412,34 @@ class EvaluatorUtilsTests(unittest.TestCase):
             same = batch[batch_id, 1:]
             assert (int(entity_id), *tuple(map(int, same))) in triples
 
+    def test_create_sparse_positive_filter_relation(self):
+        """Test relation-based filtering against a brute-force reference."""
+        batch_size = 8
+        all_triples = Nations().training.mapped_triples
+        batch = all_triples[:batch_size, :]
+
+        positives = create_sparse_positive_relation_filter_(hrt_batch=batch, all_pos_triples=all_triples)
+
+        triples = {tuple(map(int, t)) for t in all_triples.tolist()}
+        expected = {
+            (i, r)
+            for i, (h, _, t) in enumerate(batch.tolist())
+            for r in range(int(all_triples[:, 1].max()) + 1)
+            if (h, r, t) in triples
+        }
+        assert {tuple(map(int, x)) for x in positives.tolist()} == expected
+        # each batch triple is itself a positive
+        assert all((i, int(r)) in expected for i, r in enumerate(batch[:, 1]))
+
+    def test_create_sparse_positive_filter_invalid_column(self):
+        """Test that relation column is rejected by the head/tail filter."""
+        with pytest.raises(ValueError, match="filter_col"):
+            create_sparse_positive_filter_(
+                hrt_batch=torch.zeros(1, 3, dtype=torch.long),
+                all_pos_triples=torch.zeros(1, 3, dtype=torch.long),
+                filter_col=1,  # type: ignore[arg-type]
+            )
+
     def test_create_dense_positive_mask_(self):
         """Test method create_dense_positive_mask_."""
         batch_size = 3
@@ -530,6 +560,46 @@ class EvaluatorUtilsTests(unittest.TestCase):
         # Assert correct filtering
         assert (old_tail_scores[~exp_tail_filter_mask] == filtered_tail_scores[~exp_tail_filter_mask]).all()
         assert not torch.isfinite(filtered_tail_scores[exp_tail_filter_mask]).any()
+
+    def test_evaluate_relation_between_entity_targets(self):
+        """Test relation prediction in between head and tail prediction, with an entity restriction."""
+        training = Nations().training
+        all_pos_triples = training.mapped_triples
+        batch = all_pos_triples[:4]
+        evaluator = unittest.mock.Mock(spec=Evaluator, filtered=True, requires_positive_mask=True)
+        restrict_entities_to = torch.arange(training.num_entities - 1)
+
+        evaluate(
+            evaluator=evaluator,
+            mapped_triples=batch,
+            batch_size=batch.shape[0],
+            slice_size=max(training.num_entities, training.num_relations),
+            progress_bar=unittest.mock.Mock(),
+            targets=(LABEL_HEAD, LABEL_RELATION, LABEL_TAIL),
+            model=FixedModel(triples_factory=training),
+            all_pos_triples=all_pos_triples,
+            restrict_entities_to=restrict_entities_to,
+            mode=None,
+        )
+
+        # the entity restriction is applied to head and tail prediction, but not to relation prediction
+        expected_num_columns = {
+            LABEL_HEAD: len(restrict_entities_to),
+            LABEL_RELATION: training.num_relations,
+            LABEL_TAIL: len(restrict_entities_to),
+        }
+        calls = {call.kwargs["target"]: call.kwargs for call in evaluator.process_scores_.call_args_list}
+        assert set(calls) == set(expected_num_columns)
+        for target, num_columns in expected_num_columns.items():
+            assert calls[target]["scores"].shape == (batch.shape[0], num_columns)
+            assert calls[target]["dense_positive_mask"].shape == (batch.shape[0], num_columns)
+
+        # for relation prediction, every positive (h, r', t) is marked in the mask
+        positives = {tuple(t) for t in all_pos_triples.tolist()}
+        expected_mask = torch.as_tensor(
+            [[(h, r, t) in positives for r in range(training.num_relations)] for h, _, t in batch.tolist()]
+        )
+        assert torch.equal(calls[LABEL_RELATION]["dense_positive_mask"].bool(), expected_mask)
 
 
 class DummyMetricResults(MetricResults[tuple[ExtendedTarget]]):
