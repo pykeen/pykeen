@@ -23,19 +23,22 @@ class RelationInverter(ABC):
 
     Implementations translate between two ID spaces:
 
-    - the *real* relation IDs, ``0 ... num_real_relations - 1``, as used by the triples stored
-      inside a :class:`~pykeen.triples.CoreTriplesFactory`, and
-    - the *internal* relation IDs, ``0 ... 2 * num_real_relations - 1``, as used by models trained
-      with inverse relations, which comprise a forward and an inverse ID for each real relation.
+    - the *real* relation IDs, ``0 ... num_real_relations - 1``, as used by the triples
+      stored inside a :class:`~pykeen.triples.CoreTriplesFactory`, and
+    - the *internal* relation IDs, ``0 ... 2 * num_real_relations - 1``, as used by
+      models trained with inverse relations, which comprise a forward and an inverse ID
+      for each real relation.
 
-    Subclasses only define the ID-level translation; the batch-level operations are derived from it.
+    Subclasses only define the ID-level translation; the batch-level operations are
+    derived from it.
     """
 
     def __eq__(self, other: object) -> bool:
         """Check whether two inverters are equal.
 
-        The base implementation compares the type only, which suffices for stateless inverters.
-        Stateful subclasses have to override this method, and :meth:`__hash__` accordingly.
+        The base implementation compares the type only, which suffices for stateless
+        inverters. Stateful subclasses have to override this method, and
+        :meth:`__hash__` accordingly.
         """
         if not isinstance(other, RelationInverter):
             return NotImplemented
@@ -57,8 +60,9 @@ class RelationInverter(ABC):
     def get_inverse_id(self, relation_id: RelationID) -> RelationID:
         """Get the internal ID of the inverse of an internal relation ID.
 
-        Implementations have to be involutions, i.e., applying this method twice has to yield the
-        input ID again. In particular, it maps the ID of an inverse relation back to its forward one.
+        Implementations have to be involutions, i.e., applying this method twice has to
+        yield the input ID again. In particular, it maps the ID of an inverse relation
+        back to its forward one.
         """
 
     # docstr-coverage:excused `overload`
@@ -95,9 +99,10 @@ class RelationInverter(ABC):
 class DefaultRelationInverter(RelationInverter):
     """Uses the lowest bit of the internal relation ID as the "is inverse" flag.
 
-    The internal ID is the real relation ID shifted up by one bit, with the lowest bit set for
-    inverse relations, i.e., ``internal_id = (real_id << 1) | is_inverse``. Equivalently, forward
-    relations get even IDs, and the corresponding inverse the next odd one.
+    The internal ID is the real relation ID shifted up by one bit, with the lowest bit
+    set for inverse relations, i.e., ``internal_id = (real_id << 1) | is_inverse``.
+    Equivalently, forward relations get even IDs, and the corresponding inverse the next
+    odd one.
     """
 
     # docstr-coverage: inherited
