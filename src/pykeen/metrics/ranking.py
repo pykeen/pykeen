@@ -1,13 +1,14 @@
-"""
-Ranking metrics.
+"""Ranking metrics.
 
-This module comprises various rank-based metrics, which get an array of individual ranks as input, and summarize them
-into a single-figure metric measuring different aspects of ranking performance.
+This module comprises various rank-based metrics, which get an array of individual ranks
+as input, and summarize them into a single-figure metric measuring different aspects of
+ranking performance.
 
 We can generally distinguish:
 
 Base Metrics
 ------------
+
 These metrics directly operate on the ranks:
 
 The following metrics summarize the central tendency of ranks
@@ -17,8 +18,9 @@ The following metrics summarize the central tendency of ranks
 - :class:`~pykeen.metrics.ranking.HarmonicMeanRank`
 - :class:`~pykeen.metrics.ranking.MedianRank`
 
-The Hits at K metric is closely related to information retrieval and measures the fraction of times when the correct
-result is in the top-$k$ ranked entries, i.e., the rank is at most $k$
+The Hits at K metric is closely related to information retrieval and measures the
+fraction of times when the correct result is in the top-$k$ ranked entries, i.e., the
+rank is at most $k$
 
 - :class:`~pykeen.metrics.ranking.HitsAtK`
 
@@ -34,8 +36,9 @@ and finally there is a simple metric to store the number of ranks which were agg
 
 Inverse Metrics
 ---------------
-The inverse metrics are reciprocals of the central tendency measures. They offer the advantage of having a fixed value
-range of $(0, 1]$, with a known optimal value of $1$:
+
+The inverse metrics are reciprocals of the central tendency measures. They offer the
+advantage of having a fixed value range of $(0, 1]$, with a known optimal value of $1$:
 
 - :class:`~pykeen.metrics.ranking.InverseArithmeticMeanRank`
 - :class:`~pykeen.metrics.ranking.InverseGeometricMeanRank`
@@ -44,24 +47,32 @@ range of $(0, 1]$, with a known optimal value of $1$:
 
 Adjusted Metrics
 ----------------
-Adjusted metrics build upon base metrics, but adjust them for chance, cf. [berrendorf2020]_ and [hoyt2022]_. All
-adjusted metrics derive from :class:`~pykeen.metrics.ranking.DerivedRankBasedMetric` and, for a given evaluation set,
-are affine transformations of the base metric with dataset-dependent, but fixed transformation constants. Thus, they
-can also be computed when the model predictions are not available anymore, but the evaluation set is known.
+
+Adjusted metrics build upon base metrics, but adjust them for chance, cf.
+[berrendorf2020]_ and [hoyt2022]_. All adjusted metrics derive from
+:class:`~pykeen.metrics.ranking.DerivedRankBasedMetric` and, for a given evaluation set,
+are affine transformations of the base metric with dataset-dependent, but fixed
+transformation constants. Thus, they can also be computed when the model predictions are
+not available anymore, but the evaluation set is known.
 
 Expectation-Normalized Metrics
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-These metrics divide the metric by its expected value under random ordering. Thus, their expected value is always 1
-irrespective of the evaluation set. They derive from :class:`~pykeen.metrics.ranking.ExpectationNormalizedMetric`, and
-there is currently only a single implementation:
+
+These metrics divide the metric by its expected value under random ordering. Thus, their
+expected value is always 1 irrespective of the evaluation set. They derive from
+:class:`~pykeen.metrics.ranking.ExpectationNormalizedMetric`, and there is currently
+only a single implementation:
 
 - :class:`~pykeen.metrics.ranking.AdjustedArithmeticMeanRank`
 
 Re-indexed Metrics
 ~~~~~~~~~~~~~~~~~~
-Re-indexed metrics subtract the expected value, and then normalize the optimal value to be 1. Thus, their expected value
-under random ordering is 0, their optimal value is 1, and larger values indicate better results. The classes derive from
-:class:`~pykeen.metrics.ranking.ReindexedMetric`, and the following implementations are available:
+
+Re-indexed metrics subtract the expected value, and then normalize the optimal value to
+be 1. Thus, their expected value under random ordering is 0, their optimal value is 1,
+and larger values indicate better results. The classes derive from
+:class:`~pykeen.metrics.ranking.ReindexedMetric`, and the following implementations are
+available:
 
 - :class:`~pykeen.metrics.ranking.AdjustedHitsAtK`
 - :class:`~pykeen.metrics.ranking.AdjustedArithmeticMeanRankIndex`
@@ -70,12 +81,15 @@ under random ordering is 0, their optimal value is 1, and larger values indicate
 
 z-Adjusted Metrics
 ~~~~~~~~~~~~~~~~~~
-The final type of adjusted metrics uses the expected value as well as the variance of the metric under random ordering
-to normalize the metrics similar to `z-score normalization <https://en.wikipedia.org/wiki/Standard_score>`_.
-The z-score normalized metrics have an expected value of 0, and a variance of 1, and positive values indicate better
-results. While their value range is unbound, it can be interpreted through the lens of the inverse cumulative
-density function of the standard Gaussian distribution to retrieve a *p*-value. The classes derive from
-:class:`~pykeen.metrics.ranking.ZMetric`, and the following implementations are available:
+
+The final type of adjusted metrics uses the expected value as well as the variance of
+the metric under random ordering to normalize the metrics similar to `z-score
+normalization <https://en.wikipedia.org/wiki/Standard_score>`_. The z-score normalized
+metrics have an expected value of 0, and a variance of 1, and positive values indicate
+better results. While their value range is unbound, it can be interpreted through the
+lens of the inverse cumulative density function of the standard Gaussian distribution to
+retrieve a *p*-value. The classes derive from :class:`~pykeen.metrics.ranking.ZMetric`,
+and the following implementations are available:
 
 - :class:`~pykeen.metrics.ranking.ZArithmeticMeanRank`
 - :class:`~pykeen.metrics.ranking.ZGeometricMeanRank`
@@ -163,20 +177,14 @@ def generate_ranks(
     seed: int | np.random.Generator | None = None,
     dtype: type[np.number] | None = None,
 ) -> np.ndarray:
-    """
-    Generate random ranks from a given array of the number of candidates for each ranking task.
+    """Generate random ranks from a given array of the number of candidates for each ranking task.
 
-    :param num_candidates: shape: s
-        the number of candidates
-    :param prefix_shape:
-        additional dimensions for broadcasted sampling
-    :param seed:
-        the random seed
-    :param dtype:
-        the data type
+    :param num_candidates: shape: s the number of candidates
+    :param prefix_shape: additional dimensions for broadcasted sampling
+    :param seed: the random seed
+    :param dtype: the data type
 
-    :return: shape: prefix_shape + s
-        an array of sampled rank values
+    :returns: shape: prefix_shape + s an array of sampled rank values
     """
     if dtype is None:
         dtype = np.int_
@@ -189,18 +197,15 @@ def generate_num_candidates_and_ranks(
     max_num_candidates: int,
     seed: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Generate random number of candidates, and coherent ranks.
+    """Generate random number of candidates, and coherent ranks.
 
-    :param num_ranks:
-        the number of ranks to generate
-    :param max_num_candidates:
-        the maximum number of candidates (e.g., the number of entities)
-    :param seed:
-        the random seed.
+    :param num_ranks: the number of ranks to generate
+    :param max_num_candidates: the maximum number of candidates (e.g., the number of
+        entities)
+    :param seed: the random seed.
 
-    :return: shape: (num_ranks,)
-        a pair of integer arrays, ranks and num_candidates for each individual ranking task
+    :returns: shape: (num_ranks,) a pair of integer arrays, ranks and num_candidates for
+        each individual ranking task
     """
     generator = np.random.default_rng(seed=seed)
     # endpoint=True: the upper bound is inclusive, so `max_num_candidates` itself is a reachable number of candidates
@@ -220,21 +225,21 @@ class RankBasedMetric(Metric):
     .. note::
 
         **Weight Interpretation**: When metrics support weights (i.e., when
-        :data:`supports_weights` is annotated on the metric class as true),
-        PyKEEN interprets weights as **scaling factors**
-        (arbitrary positive scalar weights), not as repeat counts (number of independent
-        observations). This matches the semantics of :func:`numpy.average`.
+        :data:`supports_weights` is annotated on the metric class as true), PyKEEN
+        interprets weights as **scaling factors** (arbitrary positive scalar weights),
+        not as repeat counts (number of independent observations). This matches the
+        semantics of :func:`numpy.average`.
 
-        Weights $\{w_i\}_{i=1}^n$ are **normalized** internally, with $W = \sum_{i=1}^n w_i$
-        used as the normalization factor. When no weights are provided, uniform weights
-        $w_i = 1/n$ are used (implying $W = 1$).
+        Weights $\{w_i\}_{i=1}^n$ are **normalized** internally, with $W = \sum_{i=1}^n
+        w_i$ used as the normalization factor. When no weights are provided, uniform
+        weights $w_i = 1/n$ are used (implying $W = 1$).
 
         Specifically, for a metric value $M$ computed from weighted ranks:
 
         - The expected value $\mathbb{E}[M]$ is identical for both interpretations
-        - The variance $\mathbb{V}[M]$ differs: scaling factors use $\frac{1}{W^2} \sum w_i^2
-          \mathbb{V}[x_i]$ (quadratic), while repeat counts would use $\frac{1}{W^2} \sum w_i
-          \mathbb{V}[x_i]$ (linear)
+        - The variance $\mathbb{V}[M]$ differs: scaling factors use $\frac{1}{W^2} \sum
+          w_i^2 \mathbb{V}[x_i]$ (quadratic), while repeat counts would use
+          $\frac{1}{W^2} \sum w_i \mathbb{V}[x_i]$ (linear)
 
         Consequently, ``metric(ranks, weights=w)`` may differ from
         ``metric(np.repeat(ranks, w))`` for variance-normalized derived metrics (e.g.,
@@ -254,15 +259,12 @@ class RankBasedMetric(Metric):
     def __call__(
         self, ranks: np.ndarray, num_candidates: np.ndarray | None = None, weights: np.ndarray | None = None
     ) -> float:
-        """
-        Evaluate the metric.
+        """Evaluate the metric.
 
-        :param ranks: shape: s
-            the individual ranks
-        :param num_candidates: shape: s
-            the number of candidates for each individual ranking task
-        :param weights: shape: s
-            the weights for the individual ranks
+        :param ranks: shape: s the individual ranks
+        :param num_candidates: shape: s the number of candidates for each individual
+            ranking task
+        :param weights: shape: s the weights for the individual ranks
         """
         raise NotImplementedError
 
@@ -274,24 +276,20 @@ class RankBasedMetric(Metric):
         generator: np.random.Generator | None = None,
         memory_intense: bool = True,
     ) -> np.ndarray:
-        """
-        Calculate the metric on sampled rank arrays.
+        """Calculate the metric on sampled rank arrays.
 
-        :param num_candidates: shape: s
-            the number of candidates for each ranking task
-        :param num_samples:
-            the number of samples
-        :param weights: shape: s
-            the weights for the individual ranking tasks
-        :param generator:
-            a random state for reproducibility
-        :param memory_intense:
-            whether to use a more memory-intense variant, which draws all rank samples in a single batched
-            (vectorized) call. Note that the metric itself is still evaluated sample by sample in a Python-level loop
-            (via :func:`numpy.apply_along_axis`), so the speed-up is limited to the rank sampling.
+        :param num_candidates: shape: s the number of candidates for each ranking task
+        :param num_samples: the number of samples
+        :param weights: shape: s the weights for the individual ranking tasks
+        :param generator: a random state for reproducibility
+        :param memory_intense: whether to use a more memory-intense variant, which draws
+            all rank samples in a single batched (vectorized) call. Note that the metric
+            itself is still evaluated sample by sample in a Python-level loop (via
+            :func:`numpy.apply_along_axis`), so the speed-up is limited to the rank
+            sampling.
 
-        :return: shape: (num_samples,)
-            the metric evaluated on `num_samples` sampled rank arrays
+        :returns: shape: (num_samples,) the metric evaluated on `num_samples` sampled
+            rank arrays
         """
         num_candidates = np.asarray(num_candidates)
         if generator is None:
@@ -343,22 +341,20 @@ class RankBasedMetric(Metric):
         return np.percentile(vs, p)
 
     def numeric_expected_value(self, **kwargs) -> float:
-        r"""
-        Compute expected metric value by summation.
+        r"""Compute expected metric value by summation.
 
-        The expectation is computed under the assumption that each individual rank follows a discrete uniform
-        distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$ denotes the number of candidates for
-        ranking task $r_i$.
+        The expectation is computed under the assumption that each individual rank
+        follows a discrete uniform distribution $\mathcal{U}\left(1, C_i\right)$, where
+        $C_i$ denotes the number of candidates for ranking task $r_i$.
 
-        :param kwargs:
-            keyword-based parameters passed to :func:`get_sampled_values`
+        :param kwargs: keyword-based parameters passed to :func:`get_sampled_values`
 
-        :return:
-            The estimated expected value of this metric
+        :returns: The estimated expected value of this metric
 
-        .. warning ::
+        .. warning::
 
-            Depending on the metric, the estimate may not be very accurate and converge slowly, cf.
+            Depending on the metric, the estimate may not be very accurate and converge
+            slowly, cf.
             https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_discrete.expect.html
         """
         return self.get_sampled_values(**kwargs).mean().item()
@@ -376,30 +372,28 @@ class RankBasedMetric(Metric):
     ) -> float:
         r"""Compute expected metric value.
 
-        The expectation is computed under the assumption that each individual rank follows a
-        discrete uniform distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$ denotes
-        the number of candidates for ranking task $r_i$.
+        The expectation is computed under the assumption that each individual rank
+        follows a discrete uniform distribution $\mathcal{U}\left(1, C_i\right)$, where
+        $C_i$ denotes the number of candidates for ranking task $r_i$.
 
-        :param num_candidates:
-            the number of candidates for each individual rank computation
-        :param num_samples:
-            the number of samples to use for simulation, if no closed form
-            expected value is implemented
-        :param weights: shape: s
-            the weights for the individual ranking tasks
-        :param kwargs:
-            additional keyword-based parameters passed to :func:`get_sampled_values`,
-            if no closed form solution is available
+        :param num_candidates: the number of candidates for each individual rank
+            computation
+        :param num_samples: the number of samples to use for simulation, if no closed
+            form expected value is implemented
+        :param weights: shape: s the weights for the individual ranking tasks
+        :param kwargs: additional keyword-based parameters passed to
+            :func:`get_sampled_values`, if no closed form solution is available
 
-        :return:
-            the expected value of this metric
+        :returns: the expected value of this metric
 
-        :raises NoClosedFormError:
-            raised if a closed form expectation has not been implemented and no number of samples are given
+        :raises NoClosedFormError: raised if a closed form expectation has not been
+            implemented and no number of samples are given
 
         .. note::
+
             Prefers analytical solution, if available, but falls back to numeric
-            estimation via summation, cf. :func:`RankBasedMetric.numeric_expected_value`.
+            estimation via summation, cf.
+            :func:`RankBasedMetric.numeric_expected_value`.
         """
         if num_samples is None:
             raise NoClosedFormError("Numeric estimation requires to specify a number of samples.")
@@ -410,19 +404,18 @@ class RankBasedMetric(Metric):
     def numeric_variance(self, **kwargs) -> float:
         r"""Compute variance by summation.
 
-        The variance is computed under the assumption that each individual rank follows a discrete uniform
-        distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$ denotes the number of candidates for
-        ranking task $r_i$.
+        The variance is computed under the assumption that each individual rank follows
+        a discrete uniform distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$
+        denotes the number of candidates for ranking task $r_i$.
 
-        :param kwargs:
-            keyword-based parameters passed to :func:`get_sampled_values`
+        :param kwargs: keyword-based parameters passed to :func:`get_sampled_values`
 
-        :return:
-            The estimated variance of this metric
+        :returns: The estimated variance of this metric
 
-        .. warning ::
+        .. warning::
 
-            Depending on the metric, the estimate may not be very accurate and converge slowly, cf.
+            Depending on the metric, the estimate may not be very accurate and converge
+            slowly, cf.
             https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_discrete.expect.html
         """
         return self.get_sampled_values(**kwargs).var(ddof=1).item()
@@ -440,29 +433,25 @@ class RankBasedMetric(Metric):
     ) -> float:
         r"""Compute variance.
 
-        The variance is computed under the assumption that each individual rank follows a discrete uniform
-        distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$ denotes the number of candidates for
-        ranking task $r_i$.
+        The variance is computed under the assumption that each individual rank follows
+        a discrete uniform distribution $\mathcal{U}\left(1, C_i\right)$, where $C_i$
+        denotes the number of candidates for ranking task $r_i$.
 
-        :param num_candidates:
-            the number of candidates for each individual rank computation
-        :param num_samples:
-            the number of samples to use for simulation, if no closed form
-            expected value is implemented
-        :param weights: shape: s
-            the weights for the individual ranking tasks
-        :param kwargs:
-            additional keyword-based parameters passed to :func:`get_sampled_values`,
-            if no closed form solution is available
+        :param num_candidates: the number of candidates for each individual rank
+            computation
+        :param num_samples: the number of samples to use for simulation, if no closed
+            form expected value is implemented
+        :param weights: shape: s the weights for the individual ranking tasks
+        :param kwargs: additional keyword-based parameters passed to
+            :func:`get_sampled_values`, if no closed form solution is available
 
-        :return:
-            The variance of this metric
+        :returns: The variance of this metric
 
-        :raises NoClosedFormError:
-            Raised if a closed form variance has not been implemented and no
-            number of samples are given
+        :raises NoClosedFormError: Raised if a closed form variance has not been
+            implemented and no number of samples are given
 
         .. note::
+
             Prefers analytical solution, if available, but falls back to numeric
             estimation via summation, cf. :func:`RankBasedMetric.numeric_variance`.
         """
@@ -477,21 +466,17 @@ class RankBasedMetric(Metric):
         weights: np.ndarray | None = None,
         **kwargs,
     ) -> float:
-        """
-        Compute the standard deviation.
+        """Compute the standard deviation.
 
-        :param num_candidates:
-            the number of candidates for each individual rank computation
-        :param num_samples:
-            the number of samples to use for simulation, if no closed form
-            expected value is implemented
-        :param weights: shape: s
-            the weights for the individual ranking tasks
-        :param kwargs:
-            additional keyword-based parameters passed to :func:`variance`,
+        :param num_candidates: the number of candidates for each individual rank
+            computation
+        :param num_samples: the number of samples to use for simulation, if no closed
+            form expected value is implemented
+        :param weights: shape: s the weights for the individual ranking tasks
+        :param kwargs: additional keyword-based parameters passed to :func:`variance`,
 
-        :return:
-            The standard deviation (i.e. the square root of the variance) of this metric
+        :returns: The standard deviation (i.e. the square root of the variance) of this
+            metric
 
         For a detailed explanation, cf. :func:`RankBasedMetric.variance`.
         """
@@ -518,30 +503,30 @@ class AffineTransformationParameters(NamedTuple):
 
 
 class DerivedRankBasedMetric(RankBasedMetric, ABC):
-    r"""
-    A derived rank-based metric.
+    r"""A derived rank-based metric.
 
-    The derivation is based on an affine transformation of the metric, where scale and bias may depend on the number
-    of candidates. Since the transformation only depends on the number of candidates, but not the ranks of the
-    predictions, this method can also be used to adjust published results without access to the trained models.
+    The derivation is based on an affine transformation of the metric, where scale and
+    bias may depend on the number of candidates. Since the transformation only depends
+    on the number of candidates, but not the ranks of the predictions, this method can
+    also be used to adjust published results without access to the trained models.
     Moreover, we can obtain closed form solutions for expected value and variance.
 
     Let $\alpha, \beta$ denote the scale and offset of the affine transformation, i.e.,
 
-    .. math ::
+    .. math::
 
         M^* = \alpha \cdot M + \beta
 
     Then we have for the expectation
 
-    .. math ::
+    .. math::
 
         \mathbb{E}[M^*] = \mathbb{E}[\alpha \cdot M + \beta]
                         = \alpha \cdot \mathbb{E}[M] + \beta
 
     and for the variance
 
-    .. math ::
+    .. math::
 
         \mathbb{V}[M^*] = \mathbb{V}[\alpha \cdot M + \beta]
                         = \alpha^2 \cdot \mathbb{V}[M]
@@ -558,13 +543,12 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
         base_cls: HintOrType[RankBasedMetric] = None,
         **kwargs,
     ):
-        """
-        Initialize the derived metric.
+        """Initialize the derived metric.
 
-        :param base_cls:
-            the base class, or a hint thereof. If None, use the class-attribute
-        :param kwargs:
-            additional keyword-based parameters used to instantiate the base metric
+        :param base_cls: the base class, or a hint thereof. If None, use the
+            class-attribute
+        :param kwargs: additional keyword-based parameters used to instantiate the base
+            metric
         """
         self.base = rank_based_metric_resolver.make(base_cls or self.base_cls, pos_kwargs=kwargs)
 
@@ -596,23 +580,19 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
         )
 
     def adjust(self, base_metric_result: float, num_candidates: np.ndarray, weights: np.ndarray | None = None) -> float:
-        """
-        Adjust base metric results based on the number of candidates.
+        """Adjust base metric results based on the number of candidates.
 
-        :param base_metric_result:
-            the result of the base metric
-        :param num_candidates:
-            the number of candidates
-        :param weights: shape: s
-            the weights for the individual ranking tasks
+        :param base_metric_result: the result of the base metric
+        :param num_candidates: the number of candidates
+        :param weights: shape: s the weights for the individual ranking tasks
 
-        :return:
-            the adjusted metric
+        :returns: the adjusted metric
 
-        .. note ::
+        .. note::
 
-            since the adjustment only depends on the number of candidates, but not the ranks of the predictions, this
-            method can also be used to adjust published results without access to the trained models.
+            since the adjustment only depends on the number of candidates, but not the
+            ranks of the predictions, this method can also be used to adjust published
+            results without access to the trained models.
         """
         parameters = self.get_coefficients(num_candidates=num_candidates, weights=weights)
         return parameters.scale * base_metric_result + parameters.offset
@@ -652,24 +632,18 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
     def get_coefficients(
         self, num_candidates: np.ndarray, weights: np.ndarray | None = None
     ) -> AffineTransformationParameters:
-        """
-        Compute the scaling coefficients.
+        """Compute the scaling coefficients.
 
-        :param num_candidates:
-            the number of candidates
-        :param weights:
-            the weights for the individual ranking tasks
+        :param num_candidates: the number of candidates
+        :param weights: the weights for the individual ranking tasks
 
-
-        :return:
-            a tuple (scale, offset)
+        :returns: a tuple (scale, offset)
         """
         raise NotImplementedError
 
 
 class ZMetric(DerivedRankBasedMetric):
-    r"""
-    A z-score adjusted metrics.
+    r"""A z-score adjusted metrics.
 
     .. math::
 
@@ -756,18 +730,21 @@ class ZMetric(DerivedRankBasedMetric):
 class ExpectationNormalizedMetric(DerivedRankBasedMetric):
     r"""An adjustment to create an expectation-normalized metric.
 
-    .. math ::
+    .. math::
 
         M^* = \frac{M}{\mathbb{E}[M]}
 
-    In terms of the affine transformation from :class:`DerivedRankBasedMetric`, we obtain the following coefficients:
+    In terms of the affine transformation from :class:`DerivedRankBasedMetric`, we
+    obtain the following coefficients:
 
-    .. math ::
+    .. math::
 
         \alpha &= \frac{1}{\mathbb{E}[M]} \\
         \beta  &= 0
 
-    .. warning:: This requires a closed-form solution to the expected value
+    .. warning::
+
+        This requires a closed-form solution to the expected value
     """
 
     closed_expectation: ClassVar[bool] = True
@@ -796,14 +773,17 @@ class ReindexedMetric(DerivedRankBasedMetric):
 
         \mathbb{M}^{*} = \frac{\mathbb{M} - \mathbb{E}[\mathbb{M}]}{1 - \mathbb{E}[\mathbb{M}]}
 
-    In terms of the affine transformation from DerivedRankBasedMetric, we obtain the following coefficients:
+    In terms of the affine transformation from DerivedRankBasedMetric, we obtain the
+    following coefficients:
 
-    .. math ::
+    .. math::
 
         \alpha &= \frac{1}{1 - \mathbb{E}[\mathbb{M}]} \\
         \beta  &= -\alpha \cdot \mathbb{E}[\mathbb{M}]
 
-    .. warning:: This requires a closed-form solution to the expected value
+    .. warning::
+
+        This requires a closed-form solution to the expected value
     """
 
     #: Expectation/maximum reindexed metrics are formulated to be increasing
@@ -859,10 +839,11 @@ class ArithmeticMeanRank(RankBasedMetric):
         for a candidate set size of 1,000,000, but incredibly poor performance for a
         candidate set size of 20.
 
-    For the expected value, assuming each individual rank $r_i$ follows a discrete uniform
-    distribution $\mathcal{U}(1, C_i)$, where $C_i$ denotes the number of candidates for
-    ranking task $i$, we have $\mathbb{E}[r_i] = \frac{C_i + 1}{2}$ and thus by the
-    linearity of the expectation (see :func:`~pykeen.metrics.utils.weighted_mean_expectation`):
+    For the expected value, assuming each individual rank $r_i$ follows a discrete
+    uniform distribution $\mathcal{U}(1, C_i)$, where $C_i$ denotes the number of
+    candidates for ranking task $i$, we have $\mathbb{E}[r_i] = \frac{C_i + 1}{2}$ and
+    thus by the linearity of the expectation (see
+    :func:`~pykeen.metrics.utils.weighted_mean_expectation`):
 
     .. math::
 
@@ -871,8 +852,8 @@ class ArithmeticMeanRank(RankBasedMetric):
                        &= \frac{1}{W} \sum_{i=1}^{n} w_i \frac{C_i + 1}{2}
 
     For the variance, assuming independent ranks with individual variances
-    $\mathbb{V}[r_i] = \frac{C_i^2 - 1}{12}$, we use the quadratic weight scaling
-    (from $\mathbb{V}[c \cdot X] = c^2 \cdot \mathbb{V}[X]$) as implemented in
+    $\mathbb{V}[r_i] = \frac{C_i^2 - 1}{12}$, we use the quadratic weight scaling (from
+    $\mathbb{V}[c \cdot X] = c^2 \cdot \mathbb{V}[X]$) as implemented in
     :func:`~pykeen.metrics.utils.weighted_mean_variance`:
 
     .. math::
@@ -888,8 +869,8 @@ class ArithmeticMeanRank(RankBasedMetric):
         \mathbb{V}[MR] = \frac{1}{n^2} \sum_{i=1}^{n} \frac{C_i^2 - 1}{12}
                        = \frac{1}{12 n^2} \cdot \left(-n + \sum_{i=1}^{n} C_i^2\right)
 
-    In the simplest case with uniform weights and all ranking tasks having the same number
-    of candidates ($w_i = 1/n$ and $C_i = C$ for all $i$), we obtain:
+    In the simplest case with uniform weights and all ranking tasks having the same
+    number of candidates ($w_i = 1/n$ and $C_i = C$ for all $i$), we obtain:
 
     .. math::
 
@@ -983,7 +964,8 @@ class GeometricMeanRank(RankBasedMetric):
 
         M = \left(\prod \limits_{i=1}^{n} r_i^{w_i}\right)^{1/W}
 
-    with $W = \sum \limits_{i=1}^{n} w_i$. The unweighted GMR is obtained by setting $w_i = 1$.
+    with $W = \sum \limits_{i=1}^{n} w_i$. The unweighted GMR is obtained by setting
+    $w_i = 1$.
 
     For computing the expected value, we first observe that
 
@@ -993,7 +975,8 @@ class GeometricMeanRank(RankBasedMetric):
                       &= \prod \limits_{i=1}^{n} \mathbb{E}[r_i^{w_i/W}] \\
                       &= \exp \sum \limits_{i=1}^{n} \log \mathbb{E}[r_i^{w_i/W}]
 
-    where the last steps permits a numerically more stable computation. Moreover, we have
+    where the last steps permits a numerically more stable computation. Moreover, we
+    have
 
     .. math::
 
@@ -1003,18 +986,20 @@ class GeometricMeanRank(RankBasedMetric):
             &= -\log C_i + \log \sum \limits_{j=1}^{C_i} \exp \log j^{w_i/W} \\
             &= -\log C_i + \log \sum \limits_{j=1}^{C_i} \exp ( \frac{w_i}{W} \cdot \log j )
 
-    For the second summand in the last line, we observe a log-sum-exp term, with known numerically stable
-    implementation.
+    For the second summand in the last line, we observe a log-sum-exp term, with known
+    numerically stable implementation.
 
     Alternatively, we can write
 
     .. math::
+
         \log \mathbb{E}[r_i^{w_i/W}]
             &= \log \frac{1}{C_i} \sum \limits_{j=1}^{C_i} j^{w_i/W} \\
             &= \log \frac{H_{-w_i/W}(C_i)}{C_i} \\
             &= \log H_{-w_i/W}(C_i) - \log C_i
 
     .. math::
+
         \mathbb{E}[M]
             &= \exp \sum \limits_{i=1}^{n} \log \mathbb{E}[r_i^{w_i/W}] \\
             &= \exp \sum \limits_{i=1}^{n} (\log H_{-w_i/W}(C_i) - \log C_i) \\
@@ -1095,11 +1080,12 @@ class GeometricMeanRank(RankBasedMetric):
 class InverseGeometricMeanRank(RankBasedMetric):
     r"""The inverse geometric mean rank.
 
-    The mean rank corresponds to the arithmetic mean, and tends to be more affected by high rank values.
-    The mean reciprocal rank corresponds to the harmonic mean, and tends to be more affected by low rank values.
-    The remaining Pythagorean mean, the geometric mean, lies in the center and therefore could better balance these
-    biases. Therefore, the inverse geometric mean rank (IGMR) is defined as the reciprocal of the geometric mean
-    over individual ranks $\{r_i\}_{i=1}^n$:
+    The mean rank corresponds to the arithmetic mean, and tends to be more affected by
+    high rank values. The mean reciprocal rank corresponds to the harmonic mean, and
+    tends to be more affected by low rank values. The remaining Pythagorean mean, the
+    geometric mean, lies in the center and therefore could better balance these biases.
+    Therefore, the inverse geometric mean rank (IGMR) is defined as the reciprocal of
+    the geometric mean over individual ranks $\{r_i\}_{i=1}^n$:
 
     .. math::
 
@@ -1107,7 +1093,10 @@ class InverseGeometricMeanRank(RankBasedMetric):
 
     with $W = \sum \limits_{i=1}^{n} w_i$.
 
-    .. note:: This metric is novel as of its implementation in PyKEEN and was proposed by Max Berrendorf
+    .. note::
+
+        This metric is novel as of its implementation in PyKEEN and was proposed by Max
+        Berrendorf
 
     ---
     link: https://arxiv.org/abs/2203.07544
@@ -1130,10 +1119,11 @@ class InverseGeometricMeanRank(RankBasedMetric):
 class HarmonicMeanRank(RankBasedMetric):
     r"""The harmonic mean rank.
 
-    The harmonic mean rank (HMR) computes the weighted harmonic mean over individual ranks
-    $\{r_i\}_{i=1}^n$, with weights $\{w_i\}_{i=1}^n$ (defaulting to $w_i = 1/n$ when
-    not explicitly provided). Letting $W = \sum_{i=1}^n w_i$ denote the sum of weights,
-    it is given as the reciprocal of the weighted arithmetic mean of reciprocals:
+    The harmonic mean rank (HMR) computes the weighted harmonic mean over individual
+    ranks $\{r_i\}_{i=1}^n$, with weights $\{w_i\}_{i=1}^n$ (defaulting to $w_i = 1/n$
+    when not explicitly provided). Letting $W = \sum_{i=1}^n w_i$ denote the sum of
+    weights, it is given as the reciprocal of the weighted arithmetic mean of
+    reciprocals:
 
     .. math::
 
@@ -1143,16 +1133,16 @@ class HarmonicMeanRank(RankBasedMetric):
     $\frac{n}{\sum_{i=1}^n r_i^{-1}}$.
 
     The harmonic mean is particularly sensitive to small values (good ranks), making it
-    more robust to outliers with large ranks compared to the arithmetic mean. With PyKEEN's
-    standard 1-based indexing, the harmonic mean rank lies on the interval $[1, \infty)$
-    where lower is better.
+    more robust to outliers with large ranks compared to the arithmetic mean. With
+    PyKEEN's standard 1-based indexing, the harmonic mean rank lies on the interval $[1,
+    \infty)$ where lower is better.
 
     .. note::
 
         The harmonic mean is always less than or equal to the geometric mean, which is
         always less than or equal to the arithmetic mean, assuming positive values. This
-        inequality holds for both weighted and unweighted cases, provided the same weights
-        are used for all three means.
+        inequality holds for both weighted and unweighted cases, provided the same
+        weights are used for all three means.
 
     .. warning::
 
@@ -1177,35 +1167,32 @@ class HarmonicMeanRank(RankBasedMetric):
 
 
 def generalized_harmonic_numbers(n: int, p: float = -1.0) -> np.ndarray:
-    r"""
-    Calculate the generalized harmonic numbers from 1 to n (both inclusive).
+    r"""Calculate the generalized harmonic numbers from 1 to n (both inclusive).
 
     .. math::
 
         \sum \limits_{i=1}^{n} i^{p}
 
     Following the common convention, the generalized harmonic number of order $m$ is
-    $H_m(n) = \sum_{i=1}^{n} i^{-m}$, i.e., this function returns $H_{-p}(n)$.
-    In particular, the default $p=-1$ yields the ordinary harmonic numbers $H_1(n)$,
-    and $p=-2$ yields $H_2(n)$.
+    $H_m(n) = \sum_{i=1}^{n} i^{-m}$, i.e., this function returns $H_{-p}(n)$. In
+    particular, the default $p=-1$ yields the ordinary harmonic numbers $H_1(n)$, and
+    $p=-2$ yields $H_2(n)$.
 
-    :param n:
-        the maximum number for which the generalized harmonic numbers are calculated
-    :param p:
-        the exponent, typically negative
+    :param n: the maximum number for which the generalized harmonic numbers are
+        calculated
+    :param p: the exponent, typically negative
 
-    :return: shape: (n,)
-        the first $n$ generalized harmonic numbers
+    :returns: shape: (n,) the first $n$ generalized harmonic numbers
 
     .. seealso::
+
         https://en.wikipedia.org/wiki/Harmonic_number#Generalizations
     """
     return np.cumsum(np.power(np.arange(1, n + 1, dtype=float), p))
 
 
 def harmonic_variances(n: int) -> np.ndarray:
-    r"""
-    Pre-calculate variances of inverse rank distributions.
+    r"""Pre-calculate variances of inverse rank distributions.
 
     With
 
@@ -1213,8 +1200,8 @@ def harmonic_variances(n: int) -> np.ndarray:
 
         H_m(n) = \sum \limits_{i=1}^{n} i^{-m}
 
-    denoting the generalized harmonic numbers (cf. :func:`generalized_harmonic_numbers`, which is called with
-    exponent $p = -m$), and abbreviating $H(n) := H_1(n)$, we have
+    denoting the generalized harmonic numbers (cf. :func:`generalized_harmonic_numbers`,
+    which is called with exponent $p = -m$), and abbreviating $H(n) := H_1(n)$, we have
 
     .. math::
 
@@ -1222,11 +1209,10 @@ def harmonic_variances(n: int) -> np.ndarray:
             &= \frac{1}{n} \sum \limits_{i=1}^n \left( i^{-1} - \frac{H(n)}{n} \right)^2 \\
             &= \frac{n \cdot H_2(n) - H(n)^2}{n^2}
 
-    :param n:
-        the maximum rank number
+    :param n: the maximum rank number
 
-    :return: shape: (n,)
-        the variances for the discrete uniform distribution over $\{\frac{1}{1}, \dots, \frac{1}{k}\}$
+    :returns: shape: (n,) the variances for the discrete uniform distribution over
+        $\{\frac{1}{1}, \dots, \frac{1}{k}\}$
     """
     h = generalized_harmonic_numbers(n)
     h2 = generalized_harmonic_numbers(n, p=-2)
@@ -1241,34 +1227,36 @@ def harmonic_variances(n: int) -> np.ndarray:
 class InverseHarmonicMeanRank(RankBasedMetric):
     r"""The inverse harmonic mean rank.
 
-    The mean reciprocal rank (MRR) is the arithmetic mean of reciprocal ranks, and thus the inverse of the harmonic mean
-    of the ranks. For individual ranks $\{r_i\}_{i=1}^n$, it is defined as:
+    The mean reciprocal rank (MRR) is the arithmetic mean of reciprocal ranks, and thus
+    the inverse of the harmonic mean of the ranks. For individual ranks
+    $\{r_i\}_{i=1}^n$, it is defined as:
 
     .. math::
 
         IHMR = MRR = \frac{1}{n} \sum_{i=1}^{n} r_i^{-1}
 
-    Optionally, individual weights $\{w_i\}_{i=1}^n$ can be provided, in which case the (weighted)
-    mean is defined as:
+    Optionally, individual weights $\{w_i\}_{i=1}^n$ can be provided, in which case the
+    (weighted) mean is defined as:
 
     .. math::
 
         IHMR = MRR = \frac{\sum_{i=1}^{n} w_i r_i^{-1}}{\sum_{i=1}^{n} w_i}
 
-    For the variance, the weights are scaled quadratically,
-    cf. :func:`~pykeen.metrics.utils.weighted_mean_variance`.
+    For the variance, the weights are scaled quadratically, cf.
+    :func:`~pykeen.metrics.utils.weighted_mean_variance`.
 
     .. warning::
 
-        It has been argued that the mean reciprocal rank has theoretical flaws by [fuhr2018]_. However, this opinion
-        is not undisputed, cf. [sakai2021]_.
+        It has been argued that the mean reciprocal rank has theoretical flaws by
+        [fuhr2018]_. However, this opinion is not undisputed, cf. [sakai2021]_.
 
-    Despite its flaws, MRR is still often used during early stopping due to its behavior related to low rank values.
-    While the hits @ k ignores changes among high rank values completely and the mean rank changes uniformly
-    across the full value range, the mean reciprocal rank is more affected by changes of low rank values than high ones
-    (without disregarding them completely like hits @ k does for low rank values)
-    Therefore, it can be considered as soft a version of hits @ k that is less sensitive to outliers.
-    It is bound on $(0, 1]$ where closer to 1 is better.
+    Despite its flaws, MRR is still often used during early stopping due to its behavior
+    related to low rank values. While the hits @ k ignores changes among high rank
+    values completely and the mean rank changes uniformly across the full value range,
+    the mean reciprocal rank is more affected by changes of low rank values than high
+    ones (without disregarding them completely like hits @ k does for low rank values)
+    Therefore, it can be considered as soft a version of hits @ k that is less sensitive
+    to outliers. It is bound on $(0, 1]$ where closer to 1 is better.
 
     Let
 
@@ -1277,8 +1265,7 @@ class InverseHarmonicMeanRank(RankBasedMetric):
         H_m(c) = \sum \limits_{j=1}^{c} j^{-m}
 
     denote the generalized harmonic number, with $H(c) := H_{1}(c)$ for brevity, and let
-    $C_i$ denote the number of candidates for ranking task $i$.
-    Thus, we have
+    $C_i$ denote the number of candidates for ranking task $i$. Thus, we have
 
     .. math::
 
@@ -1311,6 +1298,7 @@ class InverseHarmonicMeanRank(RankBasedMetric):
             &= \frac{1}{n^2} \sum \limits_{i=1}^n \frac{C_i \cdot H_2(C_i) - H(C_i)^2}{C_i^2}
 
     .. seealso::
+
         https://en.wikipedia.org/wiki/Inverse_distribution#Inverse_uniform_distribution
 
     ---
@@ -1361,9 +1349,11 @@ class InverseHarmonicMeanRank(RankBasedMetric):
 class AdjustedInverseHarmonicMeanRank(ReindexedMetric):
     r"""The adjusted MRR index.
 
-    .. note ::
-        the actual lower bound is $\frac{-\mathbb{E}[\text{MRR}]}{1-\mathbb{E}[\text{MRR}]}$,
-        and thus data dependent.
+    .. note::
+
+        the actual lower bound is
+        $\frac{-\mathbb{E}[\text{MRR}]}{1-\mathbb{E}[\text{MRR}]}$, and thus data
+        dependent.
 
     ---
     link: https://arxiv.org/abs/2203.07544
@@ -1412,83 +1402,87 @@ class ZGeometricMeanRank(ZMetric):
 class MedianRank(RankBasedMetric):
     r"""The median rank.
 
-    The median rank is a robust measure of central tendency that is less sensitive to outliers than
-    the arithmetic mean. For a set of ranks $\mathcal{I}$, the median is the middle value when ranks
-    are sorted.
+    The median rank is a robust measure of central tendency that is less sensitive to
+    outliers than the arithmetic mean. For a set of ranks $\mathcal{I}$, the median is
+    the middle value when ranks are sorted.
 
     .. warning::
 
-        Like other rank-based metrics, the median rank is dependent on the number of candidates. A
-        median rank of 10 has different interpretations for a candidate set size of 100 versus
-        1,000,000.
+        Like other rank-based metrics, the median rank is dependent on the number of
+        candidates. A median rank of 10 has different interpretations for a candidate
+        set size of 100 versus 1,000,000.
 
     **Weighted Median**
 
-    When weights $w_1, \ldots, w_n$ are provided, the weighted median is computed as the value $m$
-    such that the cumulative weight of all ranks less than or equal to $m$ is at least half of the
-    total weight, and the cumulative weight of all ranks greater than or equal to $m$ is also at
-    least half of the total weight. Formally, the weighted median $m$ satisfies:
+    When weights $w_1, \ldots, w_n$ are provided, the weighted median is computed as the
+    value $m$ such that the cumulative weight of all ranks less than or equal to $m$ is
+    at least half of the total weight, and the cumulative weight of all ranks greater
+    than or equal to $m$ is also at least half of the total weight. Formally, the
+    weighted median $m$ satisfies:
 
     .. math::
 
         \sum_{r_i \leq m} w_i \geq \frac{1}{2} \sum_j w_j \quad
             \text{and} \quad \sum_{r_i \geq m} w_i \geq \frac{1}{2} \sum_j w_j
 
-    The weighted median generalizes the standard median: when all weights are equal, it reduces to
-    the unweighted median. The implementation uses PyKEEN's
+    The weighted median generalizes the standard median: when all weights are equal, it
+    reduces to the unweighted median. The implementation uses PyKEEN's
     :func:`~pykeen.metrics.utils.weighted_median` utility function.
 
     **Expected Value (Unweighted Case)**
 
-    For the unweighted case, the expected value $\mathbb{E}[\text{Median}]$ can be computed exactly.
-    We model each rank as $r_i \sim \mathcal{U}(1, N_i)$ and denote by $C(x) = \|\{i : r_i \leq
-    x\}\|$ the number of ranks not larger than $x$. The $j$-th smallest rank $X_{(j)}$ exceeds $x$
-    if and only if $C(x) \leq j - 1$. The count $C(x)$ is a sum of independent binomial variables,
-    one for each group of ranking tasks with identical number of candidates $N$, with success
-    probability $\min(1, x / N)$. The expected value then follows from $\mathbb{E}[X] =
-    \sum_{x=0}^{\infty} P(X > x)$.
+    For the unweighted case, the expected value $\mathbb{E}[\text{Median}]$ can be
+    computed exactly. We model each rank as $r_i \sim \mathcal{U}(1, N_i)$ and denote by
+    $C(x) = \|\{i : r_i \leq x\}\|$ the number of ranks not larger than $x$. The $j$-th
+    smallest rank $X_{(j)}$ exceeds $x$ if and only if $C(x) \leq j - 1$. The count
+    $C(x)$ is a sum of independent binomial variables, one for each group of ranking
+    tasks with identical number of candidates $N$, with success probability $\min(1, x /
+    N)$. The expected value then follows from $\mathbb{E}[X] = \sum_{x=0}^{\infty} P(X >
+    x)$.
 
     The median follows :func:`numpy.median`: for an odd number $n$ of ranks it is
-    $X_{(\frac{n+1}{2})}$, and for an even number of ranks it is the average $\frac{1}{2}(X_{(n/2)}
-    + X_{(n/2 + 1)})$ of the two middle order statistics.
+    $X_{(\frac{n+1}{2})}$, and for an even number of ranks it is the average
+    $\frac{1}{2}(X_{(n/2)} + X_{(n/2 + 1)})$ of the two middle order statistics.
 
     **Variance (Unweighted Case)**
 
-    The variance is computed from the first and second moments, where for non-negative integer
-    variables
+    The variance is computed from the first and second moments, where for non-negative
+    integer variables
 
     .. math::
 
         \mathbb{E}[X^2] = \sum_{x=0}^{\infty} (2x + 1) \cdot P(X > x)
 
-    For an even number of ranks, the second moment of the average of the two middle order statistics
-    $A \leq B$ additionally requires $\mathbb{E}[AB] = \sum_{a, b \geq 0} P(A > a, B > b)$, which
-    reduces to terms of the form $P(C(a) = m, C(b) = m)$ with $m = n / 2$, cf.
-    :func:`~pykeen.metrics.utils.compute_median_moments`. The result is clamped to be non-negative.
+    For an even number of ranks, the second moment of the average of the two middle
+    order statistics $A \leq B$ additionally requires $\mathbb{E}[AB] = \sum_{a, b \geq
+    0} P(A > a, B > b)$, which reduces to terms of the form $P(C(a) = m, C(b) = m)$ with
+    $m = n / 2$, cf. :func:`~pykeen.metrics.utils.compute_median_moments`. The result is
+    clamped to be non-negative.
 
     **Complexity**
 
-    Let $n$ be the number of ranks, $K = \max_i N_i$, and $g$ the number of distinct numbers of
-    candidates.
+    Let $n$ be the number of ranks, $K = \max_i N_i$, and $g$ the number of distinct
+    numbers of candidates.
 
-    - For $g = 1$ (e.g., full ranking against all entities), the expected value and the variance are
-      computed in $O(K)$ time, irrespective of $n$.
-    - For $g > 1$, the expected value, and the variance for odd $n$, take $O(K \cdot g \cdot n \log
-      n)$ time. Memory is bounded, as the values of $x$ are processed in chunks.
-    - For the variance with even $n$ and $g > 1$, the exact computation additionally needs $O(K^2
-      \cdot g \cdot n)$ time. If this exceeds a fixed work limit, it falls back to **numeric
-      estimation via sampling** (which requires ``num_samples`` to be given, and raises
-      :class:`NoClosedFormError` otherwise).
+    - For $g = 1$ (e.g., full ranking against all entities), the expected value and the
+      variance are computed in $O(K)$ time, irrespective of $n$.
+    - For $g > 1$, the expected value, and the variance for odd $n$, take $O(K \cdot g
+      \cdot n \log n)$ time. Memory is bounded, as the values of $x$ are processed in
+      chunks.
+    - For the variance with even $n$ and $g > 1$, the exact computation additionally
+      needs $O(K^2 \cdot g \cdot n)$ time. If this exceeds a fixed work limit, it falls
+      back to **numeric estimation via sampling** (which requires ``num_samples`` to be
+      given, and raises :class:`NoClosedFormError` otherwise).
 
     **Weighted Case**
 
     .. warning::
 
-        Computing the expected value and variance for the weighted median is computationally
-        intractable, as it reduces to a variant of the `Subset Sum Problem
-        <https://en.wikipedia.org/wiki/Subset_sum_problem>`_ (NP-complete). Therefore, when weights
-        are provided, the metric falls back to **numeric estimation via sampling**, which may be
-        slow and less accurate.
+        Computing the expected value and variance for the weighted median is
+        computationally intractable, as it reduces to a variant of the `Subset Sum
+        Problem <https://en.wikipedia.org/wiki/Subset_sum_problem>`_ (NP-complete).
+        Therefore, when weights are provided, the metric falls back to **numeric
+        estimation via sampling**, which may be slow and less accurate.
 
     ---
     link: https://arxiv.org/abs/2203.07544
@@ -1609,8 +1603,9 @@ class Variance(RankBasedMetric):
 
     .. note::
 
-        This computes the variance of the **observed weighted sample**, not the variance of the weighted mean
-        (which is computed by :func:`~pykeen.metrics.utils.weighted_mean_variance` and used in metric expected
+        This computes the variance of the **observed weighted sample**, not the variance
+        of the weighted mean (which is computed by
+        :func:`~pykeen.metrics.utils.weighted_mean_variance` and used in metric expected
         value/variance calculations).
 
     ---
@@ -1688,9 +1683,9 @@ class Count(RankBasedMetric):
 
     .. note::
 
-        This metric does not support weights. The count is defined as the number of rank observations,
-        not a weighted sum. If you need to track weighted sample sizes, consider using the sum of weights
-        separately.
+        This metric does not support weights. The count is defined as the number of rank
+        observations, not a weighted sum. If you need to track weighted sample sizes,
+        consider using the sum of weights separately.
 
     ---
     link: https://pykeen.readthedocs.io/en/stable/reference/evaluation.html
@@ -1717,8 +1712,9 @@ class Count(RankBasedMetric):
 class HitsAtK(RankBasedMetric):
     r"""The Hits @ k.
 
-    The hits @ k describes the fraction of true entities that appear in the first $k$ entities of the sorted rank list.
-    For individual ranks $\{r_i\}_{i=1}^n$, it is given as:
+    The hits @ k describes the fraction of true entities that appear in the first $k$
+    entities of the sorted rank list. For individual ranks $\{r_i\}_{i=1}^n$, it is
+    given as:
 
     .. math::
 
@@ -1733,15 +1729,16 @@ class HitsAtK(RankBasedMetric):
     For the variance, the weights are scaled quadratically, cf.
     :func:`~pykeen.metrics.utils.weighted_mean_variance`.
 
-    For example, if Google shows 20 results on the first page, then the percentage of results that are relevant is the
-    hits @ 20. The hits @ k, regardless of $k$, lies on the $[0, 1]$ where closer to 1 is better.
+    For example, if Google shows 20 results on the first page, then the percentage of
+    results that are relevant is the hits @ 20. The hits @ k, regardless of $k$, lies on
+    the $[0, 1]$ where closer to 1 is better.
 
     .. warning::
 
-        This metric does not differentiate between cases when the rank is larger than $k$.
-        This means that a miss with rank $k+1$ and $k+d$ where $d \gg 1$ have the same
-        effect on the final score. Therefore, it is less suitable for the comparison of different
-        models.
+        This metric does not differentiate between cases when the rank is larger than
+        $k$. This means that a miss with rank $k+1$ and $k+d$ where $d \gg 1$ have the
+        same effect on the final score. Therefore, it is less suitable for the
+        comparison of different models.
 
     For the expected values, we first note that
 
@@ -1749,8 +1746,8 @@ class HitsAtK(RankBasedMetric):
 
         \mathbb{I}[r_i \leq k] \sim \textit{Bernoulli}(p_i)
 
-    with $p_i = \min\{\frac{k}{C_i}, 1\}$, where $C_i$ denotes the number of candidates for
-    ranking task $i$. Thus, we have
+    with $p_i = \min\{\frac{k}{C_i}, 1\}$, where $C_i$ denotes the number of candidates
+    for ranking task $i$. Thus, we have
 
     .. math::
 
@@ -1792,11 +1789,9 @@ class HitsAtK(RankBasedMetric):
     closed_variance: ClassVar[bool] = True
 
     def __init__(self, k: int = 10) -> None:
-        """
-        Initialize the metric.
+        """Initialize the metric.
 
-        :param k:
-            the parameter $k$ of number of top entries to consider
+        :param k: the parameter $k$ of number of top entries to consider
         """
         super().__init__()
         self.k = k
@@ -1891,8 +1886,9 @@ class ZHitsAtK(ZMetric):
 class AdjustedArithmeticMeanRank(ExpectationNormalizedMetric):
     """The adjusted arithmetic mean rank (AMR).
 
-    The adjusted (arithmetic) mean rank (AMR) was introduced by [berrendorf2020]_. It is defined as the ratio of the
-    mean rank to the expected mean rank. It lies on the open interval $(0, 2)$ where lower is better.
+    The adjusted (arithmetic) mean rank (AMR) was introduced by [berrendorf2020]_. It is
+    defined as the ratio of the mean rank to the expected mean rank. It lies on the open
+    interval $(0, 2)$ where lower is better.
 
     ---
     description: The mean over all ranks divided by its expected value.
@@ -1913,8 +1909,9 @@ class AdjustedArithmeticMeanRank(ExpectationNormalizedMetric):
 class AdjustedArithmeticMeanRankIndex(ReindexedMetric):
     """The adjusted arithmetic mean rank index (AMRI).
 
-    The adjusted (arithmetic) mean rank index (AMRI) was introduced by [berrendorf2020]_ to make the AMR more intuitive.
-    The AMRI has a bounded value range of $[-1, 1]$ where closer to 1 is better.
+    The adjusted (arithmetic) mean rank index (AMRI) was introduced by [berrendorf2020]_
+    to make the AMR more intuitive. The AMRI has a bounded value range of $[-1, 1]$
+    where closer to 1 is better.
 
     ---
     link: https://arxiv.org/abs/2002.06914
@@ -1950,8 +1947,6 @@ rank_based_metric_resolver: ClassResolver[RankBasedMetric] = ClassResolver.from_
     default=InverseHarmonicMeanRank,  # mrr
     skip={ExpectationNormalizedMetric, ReindexedMetric, ZMetric, DerivedRankBasedMetric},  # type: ignore[type-abstract]
 )
-"""The rank-based metric resolver allows for the lookup and instantiation of classes
-deriving from :class:`RankBasedMetric` via the :mod:`class_resolver`.
-"""
+"""The rank-based metric resolver allows for the lookup and instantiation of classes deriving from :class:`RankBasedMetric` via the :mod:`class_resolver`."""
 
 HITS_METRICS: tuple[type[RankBasedMetric], ...] = (HitsAtK, ZHitsAtK, AdjustedHitsAtK)
