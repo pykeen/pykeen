@@ -45,16 +45,13 @@ When training under the local closed world assumption (LCWA; introduced in [dong
 a particular subset of triples that are not part of the knowledge graph are considered
 as negative.
 
-======== =========================================================================== ================================================================
-Strategy Local Generator                                                             Global Generator
-======== =========================================================================== ================================================================
-Head     $\mathcal{T}_h^-(r,t)=\{(h,r,t) \mid h \in \mathcal{E} \land (h,r,t) \notin $\bigcup\limits_{(\_,r,t) \in \mathcal{K}} \mathcal{T}_h^-(r,t)$
-         \mathcal{K} \}$
-Relation $\mathcal{T}_r^-(h,t)=\{(h,r,t) \mid r \in \mathcal{R} \land (h,r,t) \notin $\bigcup\limits_{(h,\_,t) \in \mathcal{K}} \mathcal{T}_r^-(h,t)$
-         \mathcal{K} \}$
-Tail     $\mathcal{T}_t^-(h,r)=\{(h,r,t) \mid t \in \mathcal{E} \land (h,r,t) \notin $\bigcup\limits_{(h,r,\_) \in \mathcal{K}} \mathcal{T}_t^-(h,r)$
-         \mathcal{K} \}$
-======== =========================================================================== ================================================================
+===========  =================================================================================================  ================================================================
+Strategy     Local Generator                                                                                    Global Generator
+===========  =================================================================================================  ================================================================
+Head         $\mathcal{T}_h^-(r,t)=\{(h,r,t) \mid h \in \mathcal{E} \land (h,r,t) \notin \mathcal{K} \}$        $\bigcup\limits_{(\_,r,t) \in \mathcal{K}} \mathcal{T}_h^-(r,t)$
+Relation     $\mathcal{T}_r^-(h,t)=\{(h,r,t) \mid r \in \mathcal{R} \land (h,r,t) \notin \mathcal{K} \}$        $\bigcup\limits_{(h,\_,t) \in \mathcal{K}} \mathcal{T}_r^-(h,t)$
+Tail         $\mathcal{T}_t^-(h,r)=\{(h,r,t) \mid t \in \mathcal{E} \land (h,r,t) \notin \mathcal{K} \}$        $\bigcup\limits_{(h,r,\_) \in \mathcal{K}} \mathcal{T}_t^-(h,r)$
+===========  =================================================================================================  ================================================================
 
 Most articles refer exclusively to the tail generation strategy when discussing LCWA.
 However, the relation generation strategy is a popular choice in visual relation
