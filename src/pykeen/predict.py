@@ -807,9 +807,8 @@ class PartiallyRestrictedPredictionDataset(PredictionDataset):
 
         \mathcal{T}_{interest} = \mathcal{E}_{h} \times \mathcal{R}_{r} \times \mathcal{E}_{t}
 
-    .. note::
-
     Example
+
     .. code-block:: python
 
         # train model; note: needs larger number of epochs to do something useful ;-)
