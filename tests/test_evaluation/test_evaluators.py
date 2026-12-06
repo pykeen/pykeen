@@ -413,8 +413,8 @@ class EvaluatorUtilsTests(unittest.TestCase):
             same = batch[batch_id, 1:]
             assert (int(entity_id), *tuple(map(int, same))) in triples
 
-    def test_create_sparse_positive_filter_relation(self):
-        """Test relation-based filtering."""
+    def test_create_sparse_positive_filter_relation_2(self):
+        """Test relation-based filtering against a brute-force reference."""
         batch_size = 8
         all_triples = Nations().training.mapped_triples
         batch = all_triples[:batch_size, :]
@@ -439,8 +439,8 @@ class EvaluatorUtilsTests(unittest.TestCase):
         # each batch triple is itself a positive
         assert all((i, r) in found for i, (_, r, _) in enumerate(hrts))
 
-    def test_create_sparse_positive_filter_relation_2(self):
-        """Test relation-based filtering against a brute-force reference."""
+    def test_create_sparse_positive_filter_relation(self):
+        """Test relation-based filtering."""
         batch_size = 8
         all_triples = Nations().training.mapped_triples
         batch = all_triples[:batch_size, :]

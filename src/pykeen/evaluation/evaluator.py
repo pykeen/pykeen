@@ -665,8 +665,7 @@ def _evaluate_batch(
         masks).
     """
     if target == LABEL_RELATION:
-        # the entity restriction does not apply to relation prediction. Note that the relation filter is not used for
-        # relation prediction either; it is passed through unchanged so that it can be re-used by later targets.
+        # the entity restriction does not apply to relation prediction scores
         restrict_entities_to = None
 
     scores = model.predict(hrt_batch=batch, target=target, slice_size=slice_size, mode=mode)
