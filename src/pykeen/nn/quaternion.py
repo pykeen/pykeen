@@ -59,9 +59,7 @@ def multiplication_table() -> FloatTensor:
 
     :returns: shape: (4, 4, 4) the table of products of basis elements.
 
-    ..seealso::
-
-        https://en.wikipedia.org/wiki/Quaternion#Multiplication_of_basis_elements
+    See also https://en.wikipedia.org/wiki/Quaternion#Multiplication_of_basis_elements
     """
     _1, _i, _j, _k = 0, 1, 2, 3
     table = torch.zeros(4, 4, 4)

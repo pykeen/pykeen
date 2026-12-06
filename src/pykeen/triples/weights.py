@@ -28,7 +28,6 @@ where the loss weight of a triple depends only on the relation type involved:
 
 Example
 -------
-
 Below is a minimal example of how to use it via the high-level
 :func:`~pykeen.pipeline.pipeline` API:
 
