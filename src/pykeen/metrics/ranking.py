@@ -1947,6 +1947,6 @@ rank_based_metric_resolver: ClassResolver[RankBasedMetric] = ClassResolver.from_
     default=InverseHarmonicMeanRank,  # mrr
     skip={ExpectationNormalizedMetric, ReindexedMetric, ZMetric, DerivedRankBasedMetric},  # type: ignore[type-abstract]
 )
-"""The rank-based metric resolver allows for the lookup and instantiation of classes deriving from :class:`RankBasedMetric` via the :mod:`class_resolver`."""
+"""The rank-based metric resolver allows for the lookup and instantiation of classes deriving from :class:`RankBasedMetric` via the :mod:`class_resolver`."""  # noqa:E501
 
 HITS_METRICS: tuple[type[RankBasedMetric], ...] = (HitsAtK, ZHitsAtK, AdjustedHitsAtK)
