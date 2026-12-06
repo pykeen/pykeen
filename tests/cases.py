@@ -950,7 +950,7 @@ class RegularizerTestCase(GenericTestCase[Regularizer]):
         assert self.instance.term == 0.0
 
     def _check_reset(self, instance: Regularizer | None = None):
-        """Verify that the regularizer is in resetted state."""
+        """Verify that the regularizer is in reset state."""
         if instance is None:
             instance = self.instance
         # regularization term should be zero
@@ -1148,6 +1148,27 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         # Try to initialize an optimizer
         optimizer = SGD(params=self.instance.get_grad_params(), lr=1.0)
         assert optimizer is not None
+
+    def test_forbidden_kwargs(self) -> None:
+        """Test that the model rejects parameters of :class:`ERModel` which it fills in itself with an explanation.
+
+        cf. :func:`pykeen.utils.forbid_kwargs`
+        """
+        if not issubclass(self.cls, ERModel):
+            raise SkipTest(f"{self.cls.__name__} is not an ERModel")
+        for name in inspect.signature(ERModel.__init__).parameters:
+            if name in {"self", "kwargs", "triples_factory"} or name in self.instance_kwargs:
+                continue
+            with self.subTest(name=name):
+                kwargs: dict[str, Any] = {**self.instance_kwargs, name: None}
+                error: Exception | None = None
+                try:
+                    self.cls(**kwargs)
+                except Exception as e:  # noqa: BLE001 -- other errors, e.g., due to the invalid value, are fine
+                    error = e
+                assert not (isinstance(error, TypeError) and "multiple values for keyword argument" in str(error)), (
+                    f"{self.cls.__name__} sets {name!r} itself, but does not forbid it via forbid_kwargs"
+                )
 
     def test_reset_parameters_(self):
         """Test :func:`Model.reset_parameters_`."""
@@ -1899,18 +1920,18 @@ class SplitterTestCase(GenericTestCase[Splitter]):
 
     def _test_split(self, ratios: float | Sequence[float], exp_parts: int):
         """Test splitting."""
-        splitted = self.instance.split(
+        split_triples = self.instance.split(
             mapped_triples=self.mapped_triples,
             ratios=ratios,
             random_state=None,
         )
-        assert len(splitted) == exp_parts
+        assert len(split_triples) == exp_parts
         # check that no triple got lost
         assert triple_tensor_to_set(self.mapped_triples) == set().union(
-            *(triple_tensor_to_set(triples) for triples in splitted)
+            *(triple_tensor_to_set(triples) for triples in split_triples)
         )
         # check that all entities are covered in first part
-        assert get_entities(splitted[0]) == self.all_entities
+        assert get_entities(split_triples[0]) == self.all_entities
 
     def test_split_two(self):
         """Test splitting into two parts."""
@@ -1960,7 +1981,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
 
         # Compute mask only if required
         if self.instance.requires_positive_mask:
-            # TODO: Re-use filtering code
+            # TODO: Reuse filtering code
             triples = self.factory.mapped_triples.to(self.model.device)
             if inverse:
                 sel_col, start_col = 0, 1

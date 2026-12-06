@@ -7,11 +7,12 @@ from typing import Any, ClassVar
 from class_resolver import HintOrType, OptionalKwargs
 from torch.nn import functional, init
 
-from ..nbase import ERModel
+from ..nbase import CUSTOMIZING_REPRESENTATIONS_HINT, ERModel
 from ...constants import DEFAULT_EMBEDDING_HPO_EMBEDDING_DIM_RANGE
 from ...nn import TransHInteraction
 from ...regularizers import NormLimitRegularizer, OrthogonalityRegularizer, Regularizer
 from ...typing import FloatTensor, Hint, Initializer
+from ...utils import forbid_kwargs
 
 __all__ = [
     "TransH",
@@ -63,6 +64,13 @@ class TransH(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor])
         "epsilon": 1e-5,
     }
 
+    @forbid_kwargs(
+        "entity_representations_kwargs",
+        "interaction",
+        "interaction_kwargs",
+        "relation_representations_kwargs",
+        message=CUSTOMIZING_REPRESENTATIONS_HINT,
+    )
     def __init__(
         self,
         *,
@@ -70,7 +78,7 @@ class TransH(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor])
         scoring_fct_norm: int = 2,
         power_norm: bool = False,
         entity_initializer: Hint[Initializer] = init.xavier_normal_,
-        # note: this parameter is not named "entity_regularizer" for compatability with the
+        # note: this parameter is not named "entity_regularizer" for compatibility with the
         #       regularizer-specific HPO code
         regularizer: HintOrType[Regularizer] = None,
         regularizer_kwargs: OptionalKwargs = None,

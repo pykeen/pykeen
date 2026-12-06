@@ -158,7 +158,7 @@ class LCWATrainingLoop(TrainingLoop[LCWABatch]):
         return ceil(self.num_targets / 2)
 
 
-# note: we use Tuple[Tensor] here, so we can re-use TensorDataset instead of having to create a custom one
+# note: we use Tuple[Tensor] here, so we can reuse TensorDataset instead of having to create a custom one
 class SymmetricLCWATrainingLoop(TrainingLoop[tuple[MappedTriples]]):
     r"""A "symmetric" LCWA scoring heads *and* tails at once.
 
@@ -186,7 +186,12 @@ class SymmetricLCWATrainingLoop(TrainingLoop[tuple[MappedTriples]]):
     ) -> DataLoader[tuple[MappedTriples]]:
         if sampler is not None:
             raise ValueError("Expected sampler is None.")
-        return DataLoader(dataset=TensorDataset(triples_factory.mapped_triples), **kwargs)
+        mapped_triples = triples_factory.mapped_triples
+        # the model's scoring methods operate on its internal relation IDs, which differ from the ones stored in the
+        # triples factory when using inverse relations
+        if self.model.use_inverse_triples:
+            mapped_triples = self.model.relation_inverter.to_internal_batch(batch=mapped_triples)
+        return DataLoader(dataset=TensorDataset(mapped_triples), **kwargs)
 
     def _process_batch(
         self,
