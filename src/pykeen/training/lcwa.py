@@ -27,14 +27,15 @@ logger = logging.getLogger(__name__)
 class LCWATrainingLoop(TrainingLoop[LCWABatch]):
     r"""A training loop that is based upon the local closed world assumption (LCWA).
 
-    Under the LCWA, for a given true training triple $(h, r, t) \in \mathcal{T}_{train}$, all triples
-    $(h, r, t') \notin \mathcal{T}_{train}$ are assumed to be false. The training approach thus uses a 1-n scoring,
-    where it efficiently computes scores for all triples $(h, r, t')$ for $t' \in \mathcal{E}$, i.e., sharing the
-    same (head, relation)-pair.
+    Under the LCWA, for a given true training triple $(h, r, t) \in
+    \mathcal{T}_{train}$, all triples $(h, r, t') \notin \mathcal{T}_{train}$ are
+    assumed to be false. The training approach thus uses a 1-n scoring, where it
+    efficiently computes scores for all triples $(h, r, t')$ for $t' \in \mathcal{E}$,
+    i.e., sharing the same (head, relation)-pair.
 
-    This implementation slightly generalizes the original LCWA, and allows to make the same assumption for relation, or
-    head entity. In particular the second, i.e., predicting the relation, is commonly encountered in visual relation
-    prediction.
+    This implementation slightly generalizes the original LCWA, and allows to make the
+    same assumption for relation, or head entity. In particular the second, i.e.,
+    predicting the relation, is commonly encountered in visual relation prediction.
 
     [ruffinelli2020]_ call the LCWA ``KvsAll`` in their work.
     """
@@ -43,15 +44,13 @@ class LCWATrainingLoop(TrainingLoop[LCWABatch]):
     num_targets: int
 
     def __init__(self, *, target: TargetHint = None, **kwargs) -> None:
-        """
-        Initialize the training loop.
+        """Initialize the training loop.
 
-        :param target:
-            The target column. Defaults to tail prediction.
-        :param kwargs:
-            Additional keyword-based parameters passed to TrainingLoop.__init__
-        :raises ValueError:
-            If an invalid target column is given
+        :param target: The target column. Defaults to tail prediction.
+        :param kwargs: Additional keyword-based parameters passed to
+            :meth:`TrainingLoop.__init__`
+
+        :raises ValueError: If an invalid target column is given
         """
         super().__init__(**kwargs)
 
@@ -164,7 +163,7 @@ class SymmetricLCWATrainingLoop(TrainingLoop[tuple[MappedTriples]]):
 
     This objective was introduced by [lacroix2018]_ as
 
-    .. math ::
+    .. math::
 
         l_{i,j,k}(X) = - X_{i,j,k} + \log \left(
             \sum_{k'} \exp(X_{i,j,k'})
@@ -172,13 +171,14 @@ class SymmetricLCWATrainingLoop(TrainingLoop[tuple[MappedTriples]]):
             \sum_{i'} \exp (X_{k, j+P, i'})
         \right)
 
+    which can be seen as a "symmetric LCWA", where for one batch of triples, we score
+    both, heads *and* tails, given the remainder of the triple.
 
-    which can be seen as a "symmetric LCWA", where for one batch of triples, we score both, heads *and* tails, given
-    the remainder of the triple.
+    .. note::
 
-    .. note ::
-        at the same time, there is a also a difference to the :class:`LCWATrainingLoop`: we do not group by e.g.,
-        head+relation pairs. Thus, the name might be suboptimal and change in the future.
+        at the same time, there is a also a difference to the :class:`LCWATrainingLoop`:
+        we do not group by e.g., head+relation pairs. Thus, the name might be suboptimal
+        and change in the future.
     """
 
     def _create_training_data_loader(

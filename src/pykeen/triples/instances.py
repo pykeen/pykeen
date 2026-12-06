@@ -128,8 +128,9 @@ class BaseBatchedSLCWAInstances(
 
     .. note::
 
-        this class is intended to be used with automatic batching disabled, i.e., both parameters `batch_size` and
-        `batch_sampler` of torch.utils.data.DataLoader` are set to `None`.
+        this class is intended to be used with automatic batching disabled, i.e., both
+        parameters `batch_size` and `batch_sampler` of torch.utils.data.DataLoader` are
+        set to `None`.
     """
 
     #: the batch size
@@ -160,14 +161,18 @@ class BaseBatchedSLCWAInstances(
         :param num_entities: >0 the number of entities, passed to the negative sampler
         :param num_relations: >0 the number of relations, passed to the negative sampler
         :param negative_sampler: the negative sampler, or a hint thereof
-        :param negative_sampler_kwargs: additional keyword-based parameters used to instantiate the negative sampler
+        :param negative_sampler_kwargs: additional keyword-based parameters used to
+            instantiate the negative sampler
         :param loss_weighter: The method to determine sample weights.
-        :param loss_weighter_kwargs: Parameters for the method to determine sample weights.
-        :param grouped: whether to keep the negative samples grouped by corrupted target instead of materialising
-            them as dense triples. This requires a negative sampler which supports grouped corruption, cf.
+        :param loss_weighter_kwargs: Parameters for the method to determine sample
+            weights.
+        :param grouped: whether to keep the negative samples grouped by corrupted target
+            instead of materialising them as dense triples. This requires a negative
+            sampler which supports grouped corruption, cf.
             :data:`~pykeen.sampling.NegativeSampler.supports_grouped_corruption`.
 
-        :raises ValueError: if `grouped` is `True`, but the negative sampler does not support grouped corruption.
+        :raises ValueError: if `grouped` is `True`, but the negative sampler does not
+            support grouped corruption.
         """
         self.mapped_triples = mapped_triples
         self.batch_size = batch_size
@@ -254,8 +259,7 @@ class BaseBatchedSLCWAInstances(
         """Create sLCWA instances for triples factory.
 
         :param tf: The triples factory.
-        :param create_inverse_triples:
-            Whether to add inverse triples.
+        :param create_inverse_triples: Whether to add inverse triples.
         :param kwargs: Additional keyword-based parameters passed to :meth:`__init__`
 
         :returns: The instances.
@@ -326,12 +330,14 @@ class SubGraphSLCWAInstances(BaseBatchedSLCWAInstances):
     def __init__(self, fraction_visited_candidates: float = 0.9, **kwargs: Any) -> None:
         r"""Initialize the instances.
 
-        :param fraction_visited_candidates: rejection sampling costs $O(1)$ per draw with an
-            expected $\frac{1}{1 - f}$ draws, where $f$ is the fraction of visited candidates,
-            whereas exact sampling costs $O(n \log n)$ for $n$ candidates, independent of $f$. Both
-            are equal only for $f$ very close to 1. For example, when $f = 0.9$, we switch at most
-            $\frac{1}{1-0.9}=10$ expected draws, to bound the rejection loop.
-        :param kwargs: keyword-based parameters passed to :meth:`BaseBatchedSLCWAInstances.__init__`
+        :param fraction_visited_candidates: rejection sampling costs $O(1)$ per draw
+            with an expected $\frac{1}{1 - f}$ draws, where $f$ is the fraction of
+            visited candidates, whereas exact sampling costs $O(n \log n)$ for $n$
+            candidates, independent of $f$. Both are equal only for $f$ very close to 1.
+            For example, when $f = 0.9$, we switch at most $\frac{1}{1-0.9}=10$ expected
+            draws, to bound the rejection loop.
+        :param kwargs: keyword-based parameters passed to
+            :meth:`BaseBatchedSLCWAInstances.__init__`
         """
         super().__init__(**kwargs)
         # indexing
@@ -368,29 +374,32 @@ class SubGraphSLCWAInstances(BaseBatchedSLCWAInstances):
     def subgraph_sample(self, *, size: int | None = None, generator: np.random.Generator | None = None) -> list[int]:
         """Sample one subgraph.
 
-        The subgraph is grown iteratively: in each step, a vertex is chosen among the visited
-        vertices with probability proportional to its number of not yet picked incident edges, and
-        one of these edges is chosen uniformly at random. If no visited vertex has any remaining
-        incident edges, a not yet visited vertex is chosen uniformly at random (among those with at
-        least one incident edge) instead. The other end of the chosen edge becomes visited, too.
+        The subgraph is grown iteratively: in each step, a vertex is chosen among the
+        visited vertices with probability proportional to its number of not yet picked
+        incident edges, and one of these edges is chosen uniformly at random. If no
+        visited vertex has any remaining incident edges, a not yet visited vertex is
+        chosen uniformly at random (among those with at least one incident edge)
+        instead. The other end of the chosen edge becomes visited, too.
 
-        Choosing a vertex proportionally to its number of remaining incident edges, and then one of
-        these uniformly, is the same as choosing uniformly among all remaining *half-edges* (i.e.,
-        adjacency list entries) of visited vertices. Thus, we maintain a pool of half-edges of
-        visited vertices, from which we draw uniformly. Half-edges whose edge has already been
-        picked via its other half are removed lazily when drawn. Since every draw removes one entry
-        from the pool, and each picked edge leaves at most one stale half-edge, sampling a batch
-        requires at most `2 * size` half-edge draws.
+        Choosing a vertex proportionally to its number of remaining incident edges, and
+        then one of these uniformly, is the same as choosing uniformly among all
+        remaining *half-edges* (i.e., adjacency list entries) of visited vertices. Thus,
+        we maintain a pool of half-edges of visited vertices, from which we draw
+        uniformly. Half-edges whose edge has already been picked via its other half are
+        removed lazily when drawn. Since every draw removes one entry from the pool, and
+        each picked edge leaves at most one stale half-edge, sampling a batch requires
+        at most `2 * size` half-edge draws.
 
-        :param size: the number of edges to sample; defaults to ``batch_size``. If it exceeds the
-            number of triples, all triples are returned (in the order in which the sampling process
-            picks them).
-        :param generator: a NumPy generator. If not given, is derived from torch's global RNG, such
-            that sampling is reproducible via :func:`torch.manual_seed`, and data loader worker
-            processes, which PyTorch seeds differently, obtain different streams
+        :param size: the number of edges to sample; defaults to ``batch_size``. If it
+            exceeds the number of triples, all triples are returned (in the order in
+            which the sampling process picks them).
+        :param generator: a NumPy generator. If not given, is derived from torch's
+            global RNG, such that sampling is reproducible via
+            :func:`torch.manual_seed`, and data loader worker processes, which PyTorch
+            seeds differently, obtain different streams
 
-        :returns: the triple IDs of the subgraph's edges, a list of `min(size, num_triples)` unique
-            IDs
+        :returns: the triple IDs of the subgraph's edges, a list of `min(size,
+            num_triples)` unique IDs
 
         :raises ValueError: if `size` is negative
         """
@@ -449,16 +458,18 @@ class SubGraphSLCWAInstances(BaseBatchedSLCWAInstances):
     def iter_triple_ids(self) -> Iterable[list[int]]:
         """Iterate over batches of IDs of positive triples.
 
-        Each batch is an independently sampled subgraph; hence, a triple may occur in multiple
-        batches of an epoch, or not at all. To keep the total number of sampled triples per epoch
-        consistent with :class:`BatchedSLCWAInstances`, there are ``len(self)`` batches of size
-        ``batch_size``, except for the last batch, which has size ``num_triples % batch_size`` if
-        this is non-zero and ``drop_last=False``. This last subgraph is sampled with this smaller
-        size, cf. :meth:`subgraph_sample`. In particular, if ``batch_size`` exceeds the number of
+        Each batch is an independently sampled subgraph; hence, a triple may occur in
+        multiple batches of an epoch, or not at all. To keep the total number of sampled
+        triples per epoch consistent with :class:`BatchedSLCWAInstances`, there are
+        ``len(self)`` batches of size ``batch_size``, except for the last batch, which
+        has size ``num_triples % batch_size`` if this is non-zero and
+        ``drop_last=False``. This last subgraph is sampled with this smaller size, cf.
+        :meth:`subgraph_sample`. In particular, if ``batch_size`` exceeds the number of
         triples and ``drop_last=False``, there is a single batch containing all triples.
 
-        For multi-process data loading, the batch indices are partitioned among the workers, such
-        that the batches of all workers add up to the same batches as for single-process loading.
+        For multi-process data loading, the batch indices are partitioned among the
+        workers, such that the batches of all workers add up to the same batches as for
+        single-process loading.
 
         :yields: the triple IDs of a single batch
         """
@@ -487,7 +498,8 @@ class LCWAInstances(Instances[LCWABatch]):
         :param compressed: The compressed triples in CSR format
         :param target: The prediction target.
         :param loss_weighter: The method to determine sample weights.
-        :param loss_weighter_kwargs: Parameters for the method to determine sample weights.
+        :param loss_weighter_kwargs: Parameters for the method to determine sample
+            weights.
         """
         self.pairs = pairs
         self.compressed = compressed
@@ -512,7 +524,8 @@ class LCWAInstances(Instances[LCWABatch]):
         :param num_relations: The number of relations.
         :param target: The column to predict
         :param loss_weighter: The method to determine sample weights.
-        :param loss_weighter_kwargs: Parameters for the method to determine sample weights.
+        :param loss_weighter_kwargs: Parameters for the method to determine sample
+            weights.
 
         :returns: The instances.
         """
@@ -550,11 +563,11 @@ class LCWAInstances(Instances[LCWABatch]):
         """Create LCWA instances for triples factory.
 
         :param tf: The triples factory.
-        :param create_inverse_triples:
-            Whether to add inverse triples.
+        :param create_inverse_triples: Whether to add inverse triples.
         :param target: The column to predict
         :param loss_weighter: The method to determine sample weights.
-        :param loss_weighter_kwargs: Parameters for the method to determine sample weights.
+        :param loss_weighter_kwargs: Parameters for the method to determine sample
+            weights.
 
         :returns: The instances.
         """

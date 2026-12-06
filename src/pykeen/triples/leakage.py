@@ -1,8 +1,9 @@
 """Tools for removing the leakage from datasets.
 
-Leakage is when the inverse of a given training triple appears in either the testing or validation set. This scenario
-generally leads to inflated and misleading evaluation because predicting an inverse triple is usually very easy and not
-a sign of the generalizability of a model to predict novel triples.
+Leakage is when the inverse of a given training triple appears in either the testing or
+validation set. This scenario generally leads to inflated and misleading evaluation
+because predicting an inverse triple is usually very easy and not a sign of the
+generalizability of a model to predict novel triples.
 """
 
 import logging
@@ -76,12 +77,13 @@ def triples_factory_to_sparse_matrices(
 
     .. note::
 
-        Both sets, head-tail-set, tail-head-set, have to be created at once since they need to share the same entity
-        pair to Id mapping.
+        Both sets, head-tail-set, tail-head-set, have to be created at once since they
+        need to share the same entity pair to Id mapping.
 
     :param triples_factory: The triples factory.
 
-    :returns: shape: (num_relations, num_entity_pairs) head-tail-set, tail-head-set matrices as {0, 1} integer matrices.
+    :returns: shape: (num_relations, num_entity_pairs) head-tail-set, tail-head-set
+        matrices as {0, 1} integer matrices.
     """
     return mapped_triples_to_sparse_matrices(
         triples_factory.mapped_triples,
@@ -112,13 +114,14 @@ def mapped_triples_to_sparse_matrices(
 
     .. note::
 
-        Both sets, head-tail-set, tail-head-set, have to be created at once since they need to share the same entity
-        pair to Id mapping.
+        Both sets, head-tail-set, tail-head-set, have to be created at once since they
+        need to share the same entity pair to Id mapping.
 
     :param mapped_triples: The input triples.
     :param num_relations: The number of input relations
 
-    :returns: shape: (num_relations, num_entity_pairs) head-tail-set, tail-head-set matrices as {0, 1} integer matrices.
+    :returns: shape: (num_relations, num_entity_pairs) head-tail-set, tail-head-set
+        matrices as {0, 1} integer matrices.
     """
     num_triples = mapped_triples.shape[0]
     # compute unique pairs in triples *and* inverted triples for consistent pair-to-id mapping
@@ -183,9 +186,10 @@ class Sealant:
         """Index the inverse frequencies and the inverse relations in the triples factory.
 
         :param triples_factory: The triples factory to index.
-        :param minimum_frequency: The minimum overlap between two relations' triples to consider them as inverses. The
-            default value, 0.97, is taken from `Toutanova and Chen (2015)
-            <https://www.aclweb.org/anthology/W15-4007/>`_, who originally described the generation of FB15k-237.
+        :param minimum_frequency: The minimum overlap between two relations' triples to
+            consider them as inverses. The default value, 0.97, is taken from `Toutanova
+            and Chen (2015) <https://www.aclweb.org/anthology/W15-4007/>`_, who
+            originally described the generation of FB15k-237.
         :param symmetric: If the similarities are computed as symmetric
 
         :raises NotImplementedError: If symmetric is False
@@ -233,11 +237,13 @@ def unleak(
 
     :param train: The target triples factory
     :param triples_factories: All other triples factories (test, validate, etc.)
-    :param n: Either the (integer) number of top relations to keep or the (float) percentage of top relationships to
-        keep. If left none, frequent relations are not removed.
-    :param minimum_frequency: The minimum overlap between two relations' triples to consider them as inverses or
-        duplicates. The default value, 0.97, is taken from `Toutanova and Chen (2015)
-        <https://www.aclweb.org/anthology/W15-4007/>`_, who originally described the generation of FB15k-237.
+    :param n: Either the (integer) number of top relations to keep or the (float)
+        percentage of top relationships to keep. If left none, frequent relations are
+        not removed.
+    :param minimum_frequency: The minimum overlap between two relations' triples to
+        consider them as inverses or duplicates. The default value, 0.97, is taken from
+        `Toutanova and Chen (2015) <https://www.aclweb.org/anthology/W15-4007/>`_, who
+        originally described the generation of FB15k-237.
 
     :returns: A sequence of reindexed triples factories
     """
@@ -267,9 +273,10 @@ def _generate_compact_vectorized_lookup(
 ) -> tuple[Mapping[str, int], LongTensor]:
     """Given a tensor of IDs and a label to ID mapping, retain only occurring IDs, and compact the mapping.
 
-    Additionally, returns a vectorized translation, i.e. a tensor `translation` of shape (max_old_id,) with
-    `translation[old_id] = new_id` for all translated IDs and `translation[old_id] = -1` for non-occurring IDs. This
-    allows to use `translation[ids]` to translate the IDs as a simple integer index based lookup.
+    Additionally, returns a vectorized translation, i.e. a tensor `translation` of shape
+    (max_old_id,) with `translation[old_id] = new_id` for all translated IDs and
+    `translation[old_id] = -1` for non-occurring IDs. This allows to use
+    `translation[ids]` to translate the IDs as a simple integer index based lookup.
 
     :param ids: The tensor of IDs.
     :param label_to_id: The label to ID mapping.
@@ -297,8 +304,10 @@ def _translate_triples(
     """Translate triples given vectorized translations for entities and relations.
 
     :param triples: shape: (num_triples, 3) The original triples
-    :param entity_translation: shape: (num_old_entity_ids,) The translation from old to new entity IDs.
-    :param relation_translation: shape: (num_old_relation_ids,) The translation from old to new relation IDs.
+    :param entity_translation: shape: (num_old_entity_ids,) The translation from old to
+        new entity IDs.
+    :param relation_translation: shape: (num_old_relation_ids,) The translation from old
+        to new relation IDs.
 
     :returns: shape: (num_triples, 3) The translated triples.
     """

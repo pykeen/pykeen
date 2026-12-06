@@ -36,8 +36,7 @@ class BatchCWADataset(Dataset[LongTensor]):
     def __init__(self, mapped_triples: MappedTriples) -> None:
         """Initialize the dataset.
 
-        :param mapped_triples: shape: (num_triples, 3)
-            The ID-based training triples.
+        :param mapped_triples: shape: (num_triples, 3) The ID-based training triples.
         """
         super().__init__()
         self.mapped_triples = mapped_triples
@@ -61,8 +60,7 @@ class _HeadIndex:
     def __init__(self, mapped_triples: MappedTriples) -> None:
         """Initialize the index.
 
-        :param mapped_triples: shape: (num_triples, 3)
-            The ID-based triples.
+        :param mapped_triples: shape: (num_triples, 3) The ID-based triples.
         """
         heads = mapped_triples[:, COLUMN_HEAD]
         self.mapped_triples = mapped_triples[heads.argsort()]
@@ -72,15 +70,11 @@ class _HeadIndex:
     def find(self, hs: LongTensor, rs: LongTensor, ts: LongTensor) -> MappedTriples:
         """Find all triples which solely consist of the given heads, relations, and tails.
 
-        :param hs: shape: (num_heads,)
-            The unique head indices.
-        :param rs: shape: (num_relations,)
-            The relation indices.
-        :param ts: shape: (num_tails,)
-            The tail indices.
+        :param hs: shape: (num_heads,) The unique head indices.
+        :param rs: shape: (num_relations,) The relation indices.
+        :param ts: shape: (num_tails,) The tail indices.
 
-        :return: shape: (num_found_triples, 3)
-            The triples.
+        :returns: shape: (num_found_triples, 3) The triples.
         """
         # heads beyond the indexed ones do not have any triples
         hs = hs[hs < len(self.offsets) - 1]
@@ -99,15 +93,12 @@ class _HeadIndex:
 def _convert_to_batch_local(xs: LongTensor) -> tuple[Sequence[LongTensor], LongTensor]:
     """Convert to batch local indices.
 
-    :param xs: shape: (n, d)
-        The input tensor.
+    :param xs: shape: (n, d) The input tensor.
 
-    :return:
-        A tuple (unique, inverse) containing the unique indices per column, and the local tensor.
-        The unique indices per column can have different lengths.
+    :returns: A tuple (unique, inverse) containing the unique indices per column, and the local tensor. The unique
+        indices per column can have different lengths.
 
-    :raises ValueError:
-        If the input is not two-dimensional.
+    :raises ValueError: If the input is not two-dimensional.
     """
     if xs.ndimension() != 2:
         raise ValueError(f"Invalid shape: {xs.shape=}")
@@ -129,10 +120,8 @@ class BatchCWACollator:
     def __init__(self, mapped_triples: MappedTriples, loss_weighter: LossWeighter | None = None) -> None:
         """Initialize the collator.
 
-        :param mapped_triples: shape: (num_triples, 3)
-            The ID-based training triples.
-        :param loss_weighter:
-            The method to determine sample weights.
+        :param mapped_triples: shape: (num_triples, 3) The ID-based training triples.
+        :param loss_weighter: The method to determine sample weights.
         """
         self.index = _HeadIndex(mapped_triples=mapped_triples)
         self.loss_weighter = loss_weighter
@@ -187,11 +176,11 @@ class _SubGraphBatchSampler:
 class BatchCWATrainingLoop(TrainingLoop[BatchCWABatch]):
     r"""A training loop that is based upon the batch-local closed world assumption (BCWA).
 
-    For a batch of training triples, it collects the sets of heads $\mathcal{H}_B$, relations $\mathcal{R}_B$, and
-    tails $\mathcal{T}_B$ occurring in it, and scores all triples in $\mathcal{H}_B \times \mathcal{R}_B \times
-    \mathcal{T}_B$ at once. All of these triples which are training triples are considered as positive, and all others
-    as negative. This makes better use of the calculated representations, similar to the in-batch negatives commonly
-    used in contrastive learning (e.g., [zhai2023]_).
+    For a batch of training triples, it collects the sets of heads $\mathcal{H}_B$, relations $\mathcal{R}_B$, and tails
+    $\mathcal{T}_B$ occurring in it, and scores all triples in $\mathcal{H}_B \times \mathcal{R}_B \times \mathcal{T}_B$
+    at once. All of these triples which are training triples are considered as positive, and all others as negative.
+    This makes better use of the calculated representations, similar to the in-batch negatives commonly used in
+    contrastive learning (e.g., [zhai2023]_).
 
     The loss is computed by :meth:`~pykeen.losses.Loss.process_bcwa_scores`, which treats each combination of the two
     non-target positions as a row of 1:n scores over the batch's candidates for the target position. Like for
@@ -201,16 +190,17 @@ class BatchCWATrainingLoop(TrainingLoop[BatchCWABatch]):
     combinations, there is no batch dimension left to split, and thus, sub-batching is not supported. To reduce the
     memory requirements, slicing splits the score computation along the target position.
 
-    .. todo::
-        The loss decomposes over the combinations of the two non-target positions. Thus, the grid could be split along
-        these two positions, as long as each part keeps all target candidates, and the loss is normalized by the number
-        of rows in the full batch.
+    .. todo:: The loss decomposes over the combinations of the two non-target positions. Thus, the grid could be split along
+    these two positions, as long as each part keeps all target candidates, and the loss is normalized by the number
+    of rows in the full batch.
 
     .. note::
+
         This training loop requires an :class:`~pykeen.models.ERModel`.
 
     Example
     -------
+
     .. literalinclude:: ../examples/training/bcwa.py
     """
 
@@ -218,16 +208,12 @@ class BatchCWATrainingLoop(TrainingLoop[BatchCWABatch]):
     supports_sub_batching: ClassVar[bool] = False
 
     def __init__(self, *, target: TargetHint = None, **kwargs: Any) -> None:
-        """
-        Initialize the training loop.
+        """Initialize the training loop.
 
-        :param target:
-            The target column. Defaults to tail prediction.
-        :param kwargs:
-            Keyword-based parameters passed to :meth:`TrainingLoop.__init__`
+        :param target: The target column. Defaults to tail prediction.
+        :param kwargs: Keyword-based parameters passed to :meth:`TrainingLoop.__init__`
 
-        :raises TypeError:
-            If the model is not an :class:`~pykeen.models.ERModel`.
+        :raises TypeError: If the model is not an :class:`~pykeen.models.ERModel`.
         """
         super().__init__(**kwargs)
         if not isinstance(self.model, ERModel):

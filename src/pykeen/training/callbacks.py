@@ -1,24 +1,28 @@
 """Training callbacks.
 
-Training callbacks allow for arbitrary extension of the functionality of the :class:`~pykeen.training.TrainingLoop`
-without subclassing it. Each callback instance has a ``loop`` attribute that allows access to the parent training
-loop and all of its attributes, including the model. The interaction points are similar to those of
-`Keras <https://keras.io/guides/writing_your_own_callbacks/#an-overview-of-callback-methods>`_.
+Training callbacks allow for arbitrary extension of the functionality of the
+:class:`~pykeen.training.TrainingLoop` without subclassing it. Each callback instance
+has a ``loop`` attribute that allows access to the parent training loop and all of its
+attributes, including the model. The interaction points are similar to those of `Keras
+<https://keras.io/guides/writing_your_own_callbacks/#an-overview-of-callback-methods>`_.
 
 Examples
 --------
-The following are vignettes showing how PyKEEN's training loop can be arbitrarily extended
-using callbacks. If you find that none of the hooks in the :class:`TrainingCallback`
-help do what you want, feel free to open an issue.
+
+The following are vignettes showing how PyKEEN's training loop can be arbitrarily
+extended using callbacks. If you find that none of the hooks in the
+:class:`TrainingCallback` help do what you want, feel free to open an issue.
 
 Reporting Batch Loss
 ~~~~~~~~~~~~~~~~~~~~
-It was suggested in `Issue #333 <https://github.com/pykeen/pykeen/issues/333>`_ that it might
-be useful to log all batch losses. This could be accomplished with the following:
+
+It was suggested in `Issue #333 <https://github.com/pykeen/pykeen/issues/333>`_ that it
+might be useful to log all batch losses. This could be accomplished with the following:
 
 .. code-block:: python
 
     from pykeen.training import TrainingCallback
+
 
     class BatchLossReportCallback(TrainingCallback):
         def on_batch(self, epoch: int, batch, batch_loss: float):
@@ -26,19 +30,22 @@ be useful to log all batch losses. This could be accomplished with the following
 
 Implementing Gradient Clipping
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-`Gradient
-clipping <https://neptune.ai/blog/understanding-gradient-clipping-and-how-it-can-fix-exploding-gradients-problem>`_
-is one technique used to avoid the exploding gradient problem. Despite it being a very simple, it has several
-`theoretical implications <https://openreview.net/forum?id=BJgnXpVYwS>`_.
 
-In order to reproduce the reference experiments on R-GCN performed by [schlichtkrull2018]_,
-gradient clipping must be used before each step of the optimizer. The following example shows how
-to implement a gradient clipping callback:
+`Gradient clipping
+<https://neptune.ai/blog/understanding-gradient-clipping-and-how-it-can-fix-exploding-gradients-problem>`_
+is one technique used to avoid the exploding gradient problem. Despite it being a very
+simple, it has several `theoretical implications
+<https://openreview.net/forum?id=BJgnXpVYwS>`_.
+
+In order to reproduce the reference experiments on R-GCN performed by
+[schlichtkrull2018]_, gradient clipping must be used before each step of the optimizer.
+The following example shows how to implement a gradient clipping callback:
 
 .. code-block:: python
 
     from pykeen.training import TrainingCallback
     from pykeen.nn.utils import clip_grad_value_
+
 
     class GradientClippingCallback(TrainingCallback):
         def __init__(self, clip_value: float = 1.0):
@@ -151,8 +158,7 @@ class TrainingCallback:
 
 
 class TrackerTrainingCallback(TrainingCallback):
-    """
-    An adapter for the :class:`~pykeen.trackers.ResultTracker`.
+    """An adapter for the :class:`~pykeen.trackers.ResultTracker`.
 
     It logs the loss after each epoch to the given result tracker,
     """
@@ -165,13 +171,11 @@ class GradientNormClippingTrainingCallback(TrainingCallback):
     """A callback for gradient clipping before stepping the optimizer with :func:`torch.nn.utils.clip_grad_norm_`."""
 
     def __init__(self, max_norm: float, norm_type: float | None = None):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param max_norm:
-            The maximum gradient norm for use with gradient clipping.
-        :param norm_type:
-            The gradient norm type to use for maximum gradient norm, cf. :func:`torch.nn.utils.clip_grad_norm_`
+        :param max_norm: The maximum gradient norm for use with gradient clipping.
+        :param norm_type: The gradient norm type to use for maximum gradient norm, cf.
+            :func:`torch.nn.utils.clip_grad_norm_`
         """
         super().__init__()
         self.max_norm = max_norm
@@ -190,12 +194,11 @@ class GradientAbsClippingTrainingCallback(TrainingCallback):
     """A callback for gradient clipping before stepping the optimizer with :func:`torch.nn.utils.clip_grad_value_`."""
 
     def __init__(self, clip_value: float):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param clip_value:
-            The maximum absolute value in gradients, cf. :func:`torch.nn.utils.clip_grad_value_`. If None, no
-            gradient clipping will be used.
+        :param clip_value: The maximum absolute value in gradients, cf.
+            :func:`torch.nn.utils.clip_grad_value_`. If None, no gradient clipping will
+            be used.
         """
         super().__init__()
         self.clip_value = clip_value
@@ -205,8 +208,7 @@ class GradientAbsClippingTrainingCallback(TrainingCallback):
 
 
 class EvaluationTrainingCallback(TrainingCallback):
-    """
-    A callback for regular evaluation.
+    """A callback for regular evaluation.
 
     Example: evaluate training performance
 
@@ -243,21 +245,14 @@ class EvaluationTrainingCallback(TrainingCallback):
         prefix: str | None = None,
         **kwargs,
     ):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param evaluation_triples:
-            the triples on which to evaluate
-        :param frequency:
-            the evaluation frequency in epochs
-        :param evaluator:
-            the evaluator to use for evaluation, cf. `evaluator_resolver`
-        :param evaluator_kwargs:
-            additional keyword-based parameters for the evaluator
-        :param prefix:
-            the prefix to use for logging the metrics
-        :param kwargs:
-            additional keyword-based parameters passed to `evaluate`
+        :param evaluation_triples: the triples on which to evaluate
+        :param frequency: the evaluation frequency in epochs
+        :param evaluator: the evaluator to use for evaluation, cf. `evaluator_resolver`
+        :param evaluator_kwargs: additional keyword-based parameters for the evaluator
+        :param prefix: the prefix to use for logging the metrics
+        :param kwargs: additional keyword-based parameters passed to `evaluate`
         """
         super().__init__()
         self.frequency = frequency
@@ -293,23 +288,19 @@ class EvaluationLoopTrainingCallback(TrainingCallback):
         additional_filter_triples: AdditionalFilterTriplesHint = None,
         **kwargs,
     ):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param factory:
-            the triples factory comprising the evaluation triples
-        :param frequency:
-            the evaluation frequency
-        :param prefix:
-            a prefix to use for logging (e.g., to distinguish between different splits)
-        :param evaluator:
-            the evaluator, or a hint thereof
-        :param evaluator_kwargs:
-            additional keyword-based parameters used for the evaluation instantiation
-        :param additional_filter_triples:
-            additional filter triples to use for creating the filter
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`~pykeen.evaluation.EvaluationLoop.evaluate`
+        :param factory: the triples factory comprising the evaluation triples
+        :param frequency: the evaluation frequency
+        :param prefix: a prefix to use for logging (e.g., to distinguish between
+            different splits)
+        :param evaluator: the evaluator, or a hint thereof
+        :param evaluator_kwargs: additional keyword-based parameters used for the
+            evaluation instantiation
+        :param additional_filter_triples: additional filter triples to use for creating
+            the filter
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`~pykeen.evaluation.EvaluationLoop.evaluate`
         """
         super().__init__()
         self.frequency = frequency
@@ -352,17 +343,13 @@ class StopperTrainingCallback(TrainingCallback):
         last_best_epoch: int | None = None,
         best_epoch_model_file_path: pathlib.Path | None,
     ):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param stopper:
-            the stopper
-        :param triples_factory:
-            the triples factory used for saving the state
-        :param last_best_epoch:
-            the last best epoch
-        :param best_epoch_model_file_path:
-            the path under which to store the best model checkpoint
+        :param stopper: the stopper
+        :param triples_factory: the triples factory used for saving the state
+        :param last_best_epoch: the last best epoch
+        :param best_epoch_model_file_path: the path under which to store the best model
+            checkpoint
         """
         super().__init__()
         self.stopper = stopper
@@ -390,8 +377,8 @@ class OptimizerTrainingCallback(TrainingCallback):
     def __init__(self, pre_step_callbacks: Sequence[TrainingCallback] | None = None):
         """Initialize the callback.
 
-        :param pre_step_callbacks:
-            callbacks to apply before making the step, e.g., for gradient clipping.
+        :param pre_step_callbacks: callbacks to apply before making the step, e.g., for
+            gradient clipping.
         """
         super().__init__()
         self.pre_step_callbacks = tuple(pre_step_callbacks or [])
@@ -468,10 +455,9 @@ def _validation_loss_amo_wrapper(
 
 
 class EvaluationLossTrainingCallback(TrainingCallback):
-    """
-    Calculate loss on an evaluation set.
+    """Calculate loss on an evaluation set.
 
-    .. code-block ::
+    .. code-block:: python
 
         from pykeen.datasets import get_dataset
         from pykeen.pipeline import pipeline
@@ -499,23 +485,17 @@ class EvaluationLossTrainingCallback(TrainingCallback):
         data_loader_kwargs: Mapping[str, Any] | None = None,
         prefix: str = "validation",
     ):
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        :param triples_factory:
-            the evaluation triples factory
-        :param callbacks:
-            callbacks for the validation loss loop
-        :param callbacks_kwargs:
-            keyword-based parameters for the callbacks of the validation loss loop
-        :param maximum_batch_size:
-            the maximum batch size
-        :param label_smoothing:
-            the label smoothing to use; usually this should be matched with the training settings
-        :param data_loader_kwargs:
-            the keyword based parameters for the data loader
-        :param prefix:
-            the prefix to use for logging
+        :param triples_factory: the evaluation triples factory
+        :param callbacks: callbacks for the validation loss loop
+        :param callbacks_kwargs: keyword-based parameters for the callbacks of the
+            validation loss loop
+        :param maximum_batch_size: the maximum batch size
+        :param label_smoothing: the label smoothing to use; usually this should be
+            matched with the training settings
+        :param data_loader_kwargs: the keyword based parameters for the data loader
+        :param prefix: the prefix to use for logging
         """
         super().__init__()
         self.triples_factory = triples_factory
@@ -575,18 +555,17 @@ class MultiTrainingCallback(TrainingCallback):
         callbacks: TrainingCallbackHint = None,
         callbacks_kwargs: TrainingCallbackKwargsHint = None,
     ) -> None:
-        """
-        Initialize the callback.
+        """Initialize the callback.
 
-        .. note ::
-            the constructor allows "broadcasting" of callbacks, i.e., proving a single callback,
-            but a list of callback kwargs. In this case, for each element of this list the given
-            callback is instantiated.
+        .. note::
 
-        :param callbacks:
+            the constructor allows "broadcasting" of callbacks, i.e., proving a single
+            callback, but a list of callback kwargs. In this case, for each element of
+            this list the given callback is instantiated.
+
+        :param callbacks: the callbacks
+        :param callbacks_kwargs: additional keyword-based parameters for instantiating
             the callbacks
-        :param callbacks_kwargs:
-            additional keyword-based parameters for instantiating the callbacks
         """
         super().__init__()
         self.callbacks = callback_resolver.make_many(callbacks, callbacks_kwargs) if callbacks else []
@@ -639,27 +618,23 @@ class CheckpointTrainingCallback(TrainingCallback):
         root: pathlib.Path | str | None = None,
         name_template: str = "checkpoint_{epoch:07d}.pt",
     ):
-        """
-        Create callback.
+        """Create callback.
 
-        :param schedule:
-            a selection of the checkpoint schedule, cf. :const:`~pykeen.checkpoints.schedule_resolver`
-        :param schedule_kwargs:
-            keyword-based parameters to instantiate the checkpoint schedule, if necessary,
-            cf. :const:`~pykeen.checkpoints.schedule_resolver`
-        :param keeper:
-            a selection of the checkpoint retention logic, cf. :const:`~pykeen.checkpoints.keeper_resolver`.
-            `None` corresponds to keeping all checkpoints (which were created).
-        :param keeper_kwargs:
-            keyword-based parameters to instantiate the retention policy, if necessary,
-            cf. :const:`~pykeen.checkpoints.keeper_resolver`
-        :param root:
-            the checkpoint root directory. Defaults to a fresh sub-directory of
+        :param schedule: a selection of the checkpoint schedule, cf.
+            :const:`~pykeen.checkpoints.schedule_resolver`
+        :param schedule_kwargs: keyword-based parameters to instantiate the checkpoint
+            schedule, if necessary, cf. :const:`~pykeen.checkpoints.schedule_resolver`
+        :param keeper: a selection of the checkpoint retention logic, cf.
+            :const:`~pykeen.checkpoints.keeper_resolver`. `None` corresponds to keeping
+            all checkpoints (which were created).
+        :param keeper_kwargs: keyword-based parameters to instantiate the retention
+            policy, if necessary, cf. :const:`~pykeen.checkpoints.keeper_resolver`
+        :param root: the checkpoint root directory. Defaults to a fresh sub-directory of
             :const:`~pykeen.constants.PYKEEN_CHECKPOINTS`
-        :param name_template:
-            a name template for the checkpoint file. Can contain a format key `{epoch}` which is replaced by the actual
-            epoch. This callback does not take care of overwriting existing files, i.e., if you want to keep multiple
-            checkpoints make sure to choose unique filenames.
+        :param name_template: a name template for the checkpoint file. Can contain a
+            format key `{epoch}` which is replaced by the actual epoch. This callback
+            does not take care of overwriting existing files, i.e., if you want to keep
+            multiple checkpoints make sure to choose unique filenames.
         """
         super().__init__()
         self.schedule = schedule_resolver.make(schedule, schedule_kwargs)
