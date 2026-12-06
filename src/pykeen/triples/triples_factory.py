@@ -367,7 +367,7 @@ class Condenser:
     # TODO: deduplicate with compact_mapping?
 
     condensation: LongTensor | None
-    """The condensation mapping, a dense tensor of shape (max_old_id,) with entries between 0 (incl.) and max_new_id (excl.) as well as -1 for dropped indices."""
+    """The condensation mapping, a dense tensor of shape (max_old_id,) with entries between 0 (incl.) and max_new_id (excl.) as well as -1 for dropped indices."""  # noqa:E501
 
     def __post_init__(self) -> None:
         if self.condensation is None:
