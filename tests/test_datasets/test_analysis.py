@@ -249,10 +249,10 @@ def _reference_iter_patterns(
 ) -> Iterable[triple_analysis.PatternMatch]:
     r"""Mine patterns with a pure-Python reference implementation.
 
-    For unary and ternary patterns, this is the implementation prior to vectorization. For
-    inversion, it is a straightforward set-based implementation of
-    $r'(x, y) \implies r(y, x)$ (inversion) and $r'(x, y) \implies r(x, y)$ (implication) for
-    all ordered pairs $r' \neq r$.
+    For unary and ternary patterns, this is the implementation prior to vectorization.
+    For inversion, it is a straightforward set-based implementation of $r'(x, y)
+    \implies r(y, x)$ (inversion) and $r'(x, y) \implies r(x, y)$ (implication) for all
+    ordered pairs $r' \neq r$.
     """
     pairs: dict[int, set[tuple[int, int]]] = defaultdict(set)
     adj: dict[int, dict[int, set[int]]] = defaultdict(lambda: defaultdict(set))

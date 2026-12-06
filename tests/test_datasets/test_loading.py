@@ -20,7 +20,7 @@ class TestAnnotated(unittest.TestCase):
     """Test all datasets are annotated."""
 
     def test_annotated(self):
-        """Check :func:`pykeen.utils_docs.with_structured_docstr`` was properly applied to all datasets."""
+        """Check :func:`pykeen.utils_docs.with_structured_docstr` was properly applied to all datasets."""
         for name, cls in sorted(dataset_resolver.lookup_dict.items()):
             with self.subTest(name=name):
                 try:

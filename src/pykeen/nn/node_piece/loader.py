@@ -62,7 +62,8 @@ class TorchPrecomputedTokenizerLoader(PrecomputedTokenizerLoader):
         """Save tokenization to path.
 
         :param path: the output path
-        :param order: shape: (num_entities, num_anchors) the sorted `anchor_ids`' ids per entity
+        :param order: shape: (num_entities, num_anchors) the sorted `anchor_ids`' ids
+            per entity
         :param anchor_ids: shape: (num_anchors,) the anchor entity IDs
         """
         # ensure parent directory exists

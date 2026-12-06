@@ -63,8 +63,8 @@ _SKIP_HINTS = {
 def build_cli_from_cls(model: type[Model]) -> click.Command:
     """Build a :mod:`click` command line interface for a KGE model.
 
-    Allows users to specify all of the (hyper)parameters to the model via command line options using
-    :class:`click.Option`.
+    Allows users to specify all of the (hyper)parameters to the model via command line
+    options using :class:`click.Option`.
 
     :param model: the model class
 

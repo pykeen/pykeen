@@ -35,7 +35,8 @@ def get_csr_matrix(
     :param col_indices: shape: (nnz,) the non-zero column indices
     :param shape: the matrix' shape
     :param dtype: the data type to use
-    :param norm: if not None, perform row-wise normalization with :func:`sklearn.preprocessing.normalize`
+    :param norm: if not None, perform row-wise normalization with
+        :func:`sklearn.preprocessing.normalize`
 
     :returns: shape: shape a sparse csr matrix
     """

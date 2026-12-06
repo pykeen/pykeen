@@ -64,7 +64,8 @@ class CSGraphAnchorSearcher(AnchorSearcher):
         :param array: shape: (n, m) the array
         :param k: the value of $k$
 
-        :returns: shape: (m, k) the indices of the $k$ smallest values sorted in descending order
+        :returns: shape: (m, k) the indices of the $k$ smallest values sorted in
+            descending order
         """
         return np.argsort(array, axis=0)[:k, :]
 
@@ -77,7 +78,8 @@ class CSGraphAnchorSearcher(AnchorSearcher):
         :param array: shape: (n, m) the array
         :param k: the value of $k$
 
-        :returns: shape: (m, k) the indices of the $k$ smallest values sorted in descending order
+        :returns: shape: (m, k) the indices of the $k$ smallest values sorted in
+            descending order
         """
         # this array contains the indices of the k closest anchors nodes, but without guarantee that they are sorted
         top_k_indices = np.argpartition(array, kth=min(k, array.shape[0] - 1), axis=0)[:k, :]
@@ -88,15 +90,16 @@ class CSGraphAnchorSearcher(AnchorSearcher):
     def __init__(self, chunk_size: int | None = None, max_memory: int | None = None) -> None:
         """Initialize the searcher.
 
-        The shortest path distances are computed for chunks of anchors at a time, and merged into a
-        running top-$k$. Thus, only a `(chunk_size, num_entities)` distance matrix has to be kept in
-        memory instead of the full `(num_anchors, num_entities)` one.
+        The shortest path distances are computed for chunks of anchors at a time, and
+        merged into a running top-$k$. Thus, only a `(chunk_size, num_entities)`
+        distance matrix has to be kept in memory instead of the full `(num_anchors,
+        num_entities)` one.
 
-        :param chunk_size: the number of anchors for which to compute the shortest path distances at
-            once. If `None`, it is derived from `max_memory`.
-        :param max_memory: the (approximate) memory budget in bytes for a single chunk's float64
-            distance matrix. Only used if `chunk_size` is `None`. Defaults to 2^28 if no chunk size
-            is given.
+        :param chunk_size: the number of anchors for which to compute the shortest path
+            distances at once. If `None`, it is derived from `max_memory`.
+        :param max_memory: the (approximate) memory budget in bytes for a single chunk's
+            float64 distance matrix. Only used if `chunk_size` is `None`. Defaults to
+            2^28 if no chunk size is given.
 
         :raises ValueError: if `chunk_size` or `max_memory` are not positive
         """
@@ -117,14 +120,15 @@ class CSGraphAnchorSearcher(AnchorSearcher):
     def _get_chunk_size(self, num_entities: int) -> int:
         """Determine the number of anchors to process per chunk.
 
-        If `chunk_size` was given explicitly, it is used as is. Otherwise, it is chosen as the
-        largest number of anchors whose `(chunk_size, num_entities)` distance matrix fits into
-        `max_memory`. Each element of this matrix has dtype :data:`DISTANCE_DTYPE` (float64), i.e.,
-        takes 8 bytes, which is obtained via :attr:`numpy.dtype.itemsize`. The result is at least
-        one, so that progress is made even if a single row exceeds the memory budget.
+        If `chunk_size` was given explicitly, it is used as is. Otherwise, it is chosen
+        as the largest number of anchors whose `(chunk_size, num_entities)` distance
+        matrix fits into `max_memory`. Each element of this matrix has dtype
+        :data:`DISTANCE_DTYPE` (float64), i.e., takes 8 bytes, which is obtained via
+        :attr:`numpy.dtype.itemsize`. The result is at least one, so that progress is
+        made even if a single row exceeds the memory budget.
 
-        :param num_entities: the number of entities, i.e., the number of columns of the distance
-            matrix
+        :param num_entities: the number of entities, i.e., the number of columns of the
+            distance matrix
 
         :returns: the chunk size, a positive integer
         """
@@ -137,11 +141,12 @@ class CSGraphAnchorSearcher(AnchorSearcher):
         """Merge new candidates into the running top-$k$ (unsorted).
 
         :param best: shape: (k', n) the current $k' <= k$ smallest keys for each entity
-        :param candidates: shape: (c, n) the new candidate keys; will be modified in-place
+        :param candidates: shape: (c, n) the new candidate keys; will be modified
+            in-place
         :param k: the value of $k$
 
-        :returns: shape: (min(k, k' + c), n) the $k$ smallest keys among both inputs, in arbitrary
-            order
+        :returns: shape: (min(k, k' + c), n) the $k$ smallest keys among both inputs, in
+            arbitrary order
         """
         # reduce the chunk to its top-k first (in-place) to avoid copying the full chunk
         if candidates.shape[0] > k:
@@ -157,7 +162,8 @@ class CSGraphAnchorSearcher(AnchorSearcher):
     def _bfs_distances(adjacency: scipy.sparse.csr_matrix, sources: np.ndarray) -> np.ndarray:
         """Compute hop distances from the given sources to all nodes by one breadth-first search per source.
 
-        This is equivalent to, but faster than, :func:`scipy.sparse.csgraph.shortest_path` with `unweighted=True`.
+        This is equivalent to, but faster than,
+        :func:`scipy.sparse.csgraph.shortest_path` with `unweighted=True`.
 
         :param adjacency: shape: (n, n) the symmetric adjacency matrix
         :param sources: shape: (s,) the source node IDs
@@ -282,17 +288,18 @@ class ScipySparseAnchorSearcher(AnchorSearcher):
     ) -> np.ndarray:
         """Determine the candidate pool using breadth-first search.
 
-        For each node, the candidate pool consists of all anchors within the smallest number of hops $d$ such that at
-        least $k$ anchors are within $d$ hops. If there is no such $d <= $ `max_iter`, e.g., since fewer than $k$
-        anchors are reachable, the pool consists of all anchors reachable within `max_iter` hops.
+        For each node, the candidate pool consists of all anchors within the smallest
+        number of hops $d$ such that at least $k$ anchors are within $d$ hops. If there
+        is no such $d <= $ `max_iter`, e.g., since fewer than $k$ anchors are reachable,
+        the pool consists of all anchors reachable within `max_iter` hops.
 
         :param anchors: shape: (a,) the anchor node IDs
         :param adjacency: shape: (n, n) the adjacency matrix
         :param max_iter: the maximum number of hops to consider
         :param k: the minimum number of anchor nodes to reach
 
-        :returns: shape: (n, a) the number of hops between node $i$ and anchor $j$ if anchor $j$ is in the candidate
-            pool of node $i$, and -1 otherwise
+        :returns: shape: (n, a) the number of hops between node $i$ and anchor $j$ if
+            anchor $j$ is in the candidate pool of node $i$, and -1 otherwise
         """
         num_entities = adjacency.shape[0]
         # for each entity, determine anchor pool by BFS
@@ -337,10 +344,12 @@ class ScipySparseAnchorSearcher(AnchorSearcher):
     ) -> np.ndarray:
         """Select the $k$ closest anchors from the given pools, breaking ties randomly.
 
-        :param pool: shape: (n, a) the number of hops to each candidate anchor, or -1 for non-candidates
+        :param pool: shape: (n, a) the number of hops to each candidate anchor, or -1
+            for non-candidates
         :param k: the number of candidates to select
 
-        :returns: shape: (n, k) the selected anchors. May contain -1 if there is an insufficient number of candidates
+        :returns: shape: (n, k) the selected anchors. May contain -1 if there is an
+            insufficient number of candidates
         """
         tokens = np.full(shape=(pool.shape[0], k), fill_value=-1, dtype=int)
         generator = np.random.default_rng()
@@ -385,7 +394,8 @@ class SparseBFSSearcher(AnchorSearcher):
         """Create a sparse adjacency matrix (in the form of the edge list) from a given edge index.
 
         :param edge_index: shape: (2, m) the edge index
-        :param num_entities: The number of entities. If not given, inferred from the edge index
+        :param num_entities: The number of entities. If not given, inferred from the
+            edge index
 
         :returns: shape: (2, 2m + n) edge list with inverse edges and self-loops
         """
@@ -408,13 +418,14 @@ class SparseBFSSearcher(AnchorSearcher):
         """Determine the candidate pool using breadth-first search.
 
         :param anchors: shape: (a,) the anchor node IDs
-        :param edge_list: shape: (2, n) the edge list with symmetric edges and self-loops
+        :param edge_list: shape: (2, n) the edge list with symmetric edges and
+            self-loops
         :param max_iter: the maximum number of hops to consider
         :param k: the minimum number of anchor nodes to reach
         :param device: the device on which the calculations are done
 
-        :returns: shape: (n, a) a boolean array indicating whether anchor $j$ is in the set of $k$ closest anchors for
-            node $i$
+        :returns: shape: (n, a) a boolean array indicating whether anchor $j$ is in the
+            set of $k$ closest anchors for node $i$
 
         :raises ImportError: If :mod:`torch_sparse` is not installed
         """
@@ -491,7 +502,8 @@ class SparseBFSSearcher(AnchorSearcher):
         :param pool: shape: (n, a) the anchor candidates for each node with distances
         :param k: the number of candidates to select
 
-        :returns: shape: (n, k) the selected anchors. May contain -1 if there is an insufficient number of candidates
+        :returns: shape: (n, k) the selected anchors. May contain -1 if there is an
+            insufficient number of candidates
         """
         # sort the pool by nearest to farthest anchors
         values, indices = torch.sort(pool, dim=-1)
@@ -525,8 +537,8 @@ class PersonalizedPageRankAnchorSearcher(AnchorSearcher):
 
         :param batch_size: the batch size to use.
         :param use_tqdm: whether to use tqdm
-        :param page_rank_kwargs: keyword-based parameters used for :func:`torch_ppr.page_rank`. Must not include
-            `edge_index`, or `x0`.
+        :param page_rank_kwargs: keyword-based parameters used for
+            :func:`torch_ppr.page_rank`. Must not include `edge_index`, or `x0`.
         """
         self.batch_size = batch_size
         self.page_rank_kwargs = page_rank_kwargs or {}
@@ -587,7 +599,8 @@ class PersonalizedPageRankAnchorSearcher(AnchorSearcher):
 
         :param edge_index: shape: (2, m) the edge index.
         :param anchors: shape: `(num_anchors,)` the anchor IDs.
-        :param num_entities: The number of entities. Will be calculated on-the-fly if not given
+        :param num_entities: The number of entities. Will be calculated on-the-fly if
+            not given
 
         :yields: shape: (batch_size, num_anchors) batches of anchor PPRs.
         """

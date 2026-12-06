@@ -1,8 +1,9 @@
 """Generic tests which inspect the package as a whole instead of testing a single component.
 
-The checks in here are deliberately independent of concrete classes: they iterate over all modules, metrics or
-classes, and assert a package-wide invariant. Cases which are known to violate an invariant are marked as strict
-``xfail``; whoever fixes the underlying problem has to remove the corresponding mark, since a fixed case would
+The checks in here are deliberately independent of concrete classes: they iterate over
+all modules, metrics or classes, and assert a package-wide invariant. Cases which are
+known to violate an invariant are marked as strict ``xfail``; whoever fixes the
+underlying problem has to remove the corresponding mark, since a fixed case would
 otherwise fail as an unexpected pass.
 """
 

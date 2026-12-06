@@ -19,9 +19,9 @@ __all__ = [
 def sample_replacement(true_ids: LongTensor, num_negs: int, max_index: int) -> LongTensor:
     """Sample replacement indices that are guaranteed to differ from the true value.
 
-    To make sure we don't replace the {head, relation, tail} by the original value we shift all values greater or
-    equal than the original value by one up; for that reason we choose the random value from
-    ``[0, max_index - 1)``.
+    To make sure we don't replace the {head, relation, tail} by the original value we
+    shift all values greater or equal than the original value by one up; for that reason
+    we choose the random value from ``[0, max_index - 1)``.
 
     :param true_ids: shape: `(*batch_dims,)` the true index values to avoid.
     :param num_negs: >0 the number of replacements to sample per true ID.
@@ -54,29 +54,31 @@ def random_replacement_(batch: LongTensor, index: int, selection: slice, max_ind
 class BasicNegativeSampler(NegativeSampler):
     r"""A basic negative sampler.
 
-    This negative sampler that corrupts positive triples $(h,r,t) \in \mathcal{K}$ by replacing either $h$, $r$ or $t$
-    based on the chosen corruption scheme. The corruption scheme can contain $h$, $r$ and $t$ or any subset of these.
+    This negative sampler that corrupts positive triples $(h,r,t) \in \mathcal{K}$ by
+    replacing either $h$, $r$ or $t$ based on the chosen corruption scheme. The
+    corruption scheme can contain $h$, $r$ and $t$ or any subset of these.
 
     Steps:
 
-    1. Randomly (uniformly) determine whether $h$, $r$ or $t$ shall be corrupted for a positive triple $(h,r,t) \in
-       \mathcal{K}$.
-    2. Randomly (uniformly) sample an entity $e \in \mathcal{E}$ or relation $r' \in \mathcal{R}$ for selection to
-       corrupt the triple.
+    1. Randomly (uniformly) determine whether $h$, $r$ or $t$ shall be corrupted for a
+       positive triple $(h,r,t) \in \mathcal{K}$.
+    2. Randomly (uniformly) sample an entity $e \in \mathcal{E}$ or relation $r' \in
+       \mathcal{R}$ for selection to corrupt the triple.
 
        - If $h$ was selected before, the corrupted triple is $(e,r,t)$
        - If $r$ was selected before, the corrupted triple is $(h,r',t)$
        - If $t$ was selected before, the corrupted triple is $(h,r,e)$
 
-    3. If ``filtered`` is set to ``True``, all proposed corrupted triples that also exist as actual positive triples
-       $(h,r,t) \in \mathcal{K}$ will be removed.
+    3. If ``filtered`` is set to ``True``, all proposed corrupted triples that also
+       exist as actual positive triples $(h,r,t) \in \mathcal{K}$ will be removed.
 
     .. note::
 
-        :meth:`corrupt_batch_grouped` splits ``num_negs_per_pos`` *per positive*, i.e., every positive triple gets the
-        same target mix, whereas :meth:`corrupt_batch` splits the flattened ``(b·k)`` axis into contiguous chunks,
-        i.e., different positives within a batch may get a different target mix. This is a deliberate difference,
-        and the reason why grouped corruption is opt-in.
+        :meth:`corrupt_batch_grouped` splits ``num_negs_per_pos`` *per positive*, i.e.,
+        every positive triple gets the same target mix, whereas :meth:`corrupt_batch`
+        splits the flattened ``(b·k)`` axis into contiguous chunks, i.e., different
+        positives within a batch may get a different target mix. This is a deliberate
+        difference, and the reason why grouped corruption is opt-in.
     """
 
     #: this sampler supports grouped corruption, cf. :meth:`corrupt_batch_grouped`
@@ -90,8 +92,10 @@ class BasicNegativeSampler(NegativeSampler):
     ) -> None:
         """Initialize the basic negative sampler with the given entities.
 
-        :param corruption_scheme: What sides ('h', 'r', 't') should be corrupted. Defaults to head and tail ('h', 't').
-        :param kwargs: Additional keyword based arguments passed to :class:`~pykeen.sampling.NegativeSampler`.
+        :param corruption_scheme: What sides ('h', 'r', 't') should be corrupted.
+            Defaults to head and tail ('h', 't').
+        :param kwargs: Additional keyword based arguments passed to
+            :class:`~pykeen.sampling.NegativeSampler`.
         """
         super().__init__(**kwargs)
         self.corruption_scheme = corruption_scheme or (LABEL_HEAD, LABEL_TAIL)

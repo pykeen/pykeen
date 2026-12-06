@@ -40,8 +40,8 @@ class TwoLayerMLP(nn.Sequential):
 class ConcatMLP(TwoLayerMLP):
     """A 2-layer MLP with ReLU activation and dropout applied to the flattened token representations.
 
-    This is for conveniently choosing a configuration similar to the paper. For more complex aggregation mechanisms,
-    pass an arbitrary callable instead.
+    This is for conveniently choosing a configuration similar to the paper. For more
+    complex aggregation mechanisms, pass an arbitrary callable instead.
 
     .. seealso::
 
@@ -71,8 +71,8 @@ class ConcatMLP(TwoLayerMLP):
         """Forward the MLP on the given dimension.
 
         :param xs: The tensor to forward
-        :param dim: Only a parameter to match the signature of :func:`torch.mean` / :func:`torch.sum` this class is not
-            thought to be usable from outside
+        :param dim: Only a parameter to match the signature of :func:`torch.mean` /
+            :func:`torch.sum` this class is not thought to be usable from outside
 
         :returns: The tensor after applying this MLP
         """

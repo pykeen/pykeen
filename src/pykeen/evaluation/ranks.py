@@ -59,13 +59,12 @@ class Ranks:
     ) -> "Ranks":
         """Compute ranks given scores.
 
-        :param true_score: torch.Tensor, shape: (batch_size, 1)
-            The score of the true triple.
-        :param all_scores: torch.Tensor, shape: (batch_size, num_entities)
-            The scores of all corrupted triples (including the true triple).
+        :param true_score: torch.Tensor, shape: (batch_size, 1) The score of the true
+            triple.
+        :param all_scores: torch.Tensor, shape: (batch_size, num_entities) The scores of
+            all corrupted triples (including the true triple).
 
-        :return:
-            a data structure containing the (filtered) ranks.
+        :returns: a data structure containing the (filtered) ranks.
         """
         # A NaN true score compares False against everything, which silently yields
         # optimistic=1, pessimistic=0. We cannot rank such a triple, so at least warn.

@@ -1,21 +1,25 @@
 """Check conventions for Sphinx cross-reference roles used in docstrings and ``.rst`` files.
 
-This scans ``src/pykeen`` and ``docs/source`` for roles like ``:class:`pykeen.models.TransE``` and checks two
-things for every fully-qualified ``pykeen.*`` target:
+This scans ``src/pykeen`` and ``docs/source`` for roles like
+``:class:`pykeen.models.TransE``` and checks two things for every fully-qualified
+``pykeen.*`` target:
 
-1. It uses the short-form ``~`` prefix (``:class:`~pykeen.models.TransE```), so rendered prose shows just
-   ``TransE`` instead of the full dotted path. ``:mod:`` is exempt from this: module paths are kept in their
-   long form (``:mod:`pykeen.triples.splitting```) since the short name alone (``splitting``) is often
-   ambiguous or uninformative out of context.
+1. It uses the short-form ``~`` prefix (``:class:`~pykeen.models.TransE```), so rendered
+   prose shows just ``TransE`` instead of the full dotted path. ``:mod:`` is exempt from
+   this: module paths are kept in their long form (``:mod:`pykeen.triples.splitting```)
+   since the short name alone (``splitting``) is often ambiguous or uninformative out of
+   context.
 2. The target actually resolves via a plain Python import + attribute lookup.
 
-The second check is a cheap proxy, *not* a substitute for an actual ``sphinx -n`` (nitpicky) build. A target can
-import fine in Python and still have no anchor in the rendered docs -- e.g. bare ``__init__``/``__repr__``
-methods (folded into their class' docs via ``autoclass_content = "both"``), or ``ClassVar`` attributes that are
-never individually documented. Those cases belong in ``nitpick_ignore``/``nitpick_ignore_regex`` in
-``docs/source/conf.py``, or as a plain double-backtick literal in the source -- not something this test can
-distinguish from a genuine typo. Treat a pass here as "not an obvious typo", and an actual nitpicky doc build as
-the authoritative check.
+The second check is a cheap proxy, *not* a substitute for an actual ``sphinx -n``
+(nitpicky) build. A target can import fine in Python and still have no anchor in the
+rendered docs -- e.g. bare ``__init__``/``__repr__`` methods (folded into their class'
+docs via ``autoclass_content = "both"``), or ``ClassVar`` attributes that are never
+individually documented. Those cases belong in
+``nitpick_ignore``/``nitpick_ignore_regex`` in ``docs/source/conf.py``, or as a plain
+double-backtick literal in the source -- not something this test can distinguish from a
+genuine typo. Treat a pass here as "not an obvious typo", and an actual nitpicky doc
+build as the authoritative check.
 """
 
 from __future__ import annotations
@@ -109,6 +113,7 @@ def test_pykeen_reference_prefers_short_form(target, role, path, lineno, tilde):
 def test_pykeen_reference_import_resolves(target, role, path, lineno, tilde):
     """A fully-qualified pykeen.* role should point at something importable.
 
-    This does NOT guarantee Sphinx can generate a link to it -- see the module docstring.
+    This does NOT guarantee Sphinx can generate a link to it -- see the module
+    docstring.
     """
     assert _resolves(target), f"{path}:{lineno}: :{role}:`{target}` does not resolve via import + getattr"

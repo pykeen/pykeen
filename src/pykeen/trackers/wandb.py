@@ -33,9 +33,11 @@ class WANDBResultTracker(ResultTracker):
         """Initialize result tracking via WANDB.
 
         :param project: project name your WANDB login has access to.
-        :param offline: whether to run in offline mode, i.e, without syncing with the wandb server.
-        :param kwargs: additional keyword arguments passed to :func:`wandb.init`. If ``allow_val_change`` is given, it
-            is also used when logging parameters, e.g., to allow updating the configuration of a resumed run.
+        :param offline: whether to run in offline mode, i.e, without syncing with the
+            wandb server.
+        :param kwargs: additional keyword arguments passed to :func:`wandb.init`. If
+            ``allow_val_change`` is given, it is also used when logging parameters,
+            e.g., to allow updating the configuration of a resumed run.
 
         :raises ValueError: If the project name is given as None
         """

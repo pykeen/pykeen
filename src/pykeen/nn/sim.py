@@ -21,13 +21,15 @@ __all__ = [
 class KG2ESimilarity(nn.Module, abc.ABC):
     """The similarity between the difference of head and tail distribution and the relation distribution.
 
-    Only implemented for multi-variate Gaussian distributions with diagonal covariance matrix.
+    Only implemented for multi-variate Gaussian distributions with diagonal covariance
+    matrix.
     """
 
     def __init__(self, exact: bool = True):
         """Initialize the similarity module.
 
-        :param exact: Whether to return the exact similarity, or leave out constant offsets for slightly improved speed.
+        :param exact: Whether to return the exact similarity, or leave out constant
+            offsets for slightly improved speed.
         """
         super().__init__()
         self.exact = exact
@@ -49,7 +51,8 @@ class KG2ESimilarity(nn.Module, abc.ABC):
 class ExpectedLikelihood(KG2ESimilarity):
     r"""Compute the similarity based on expected likelihood.
 
-    Denoting :math:`\mu = \mu_e - \mu_r` and :math:`\Sigma = \Sigma_e + \Sigma_t`, it is given by
+    Denoting :math:`\mu = \mu_e - \mu_r` and :math:`\Sigma = \Sigma_e + \Sigma_t`, it is
+    given by
 
     .. math::
 

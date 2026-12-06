@@ -26,9 +26,11 @@ class NumericPathDataset(LazyDataset):
     ) -> None:
         """Initialize the dataset.
 
-        :param training_path: Path to the training triples file or training triples file.
+        :param training_path: Path to the training triples file or training triples
+            file.
         :param testing_path: Path to the testing triples file or testing triples file.
-        :param validation_path: Path to the validation triples file or validation triples file.
+        :param validation_path: Path to the validation triples file or validation
+            triples file.
         :param literals_path: Path to the literals triples file or literal triples file
         """
         self.training_path = training_path

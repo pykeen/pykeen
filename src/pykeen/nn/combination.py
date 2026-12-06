@@ -51,7 +51,8 @@ class Combination(nn.Module, ExtraReprMixin, ABC):
 
         .. note::
 
-            this method runs a single forward pass if no symbolic computation is available.
+            this method runs a single forward pass if no symbolic computation is
+            available.
 
         :param input_shapes: the input shapes without the batch dimensions
 
@@ -96,10 +97,12 @@ class ConcatProjectionCombination(ConcatCombination):
 
         :param input_dims: the input dimensions
         :param output_dim: the output dimension. Defaults to the first input dimension
-        :param bias: whether to add a bias term in between the linear projection and the activation
+        :param bias: whether to add a bias term in between the linear projection and the
+            activation
         :param dropout: dropout to use before the activation
         :param activation: the activation, or a hint thereof
-        :param activation_kwargs: additional keyword-based parameters used to instantiate the activation
+        :param activation_kwargs: additional keyword-based parameters used to
+            instantiate the activation
 
         :raises ValueError: if `input_dims` is empty
         """
@@ -161,13 +164,15 @@ class ComplexSeparatedCombination(Combination):
 
         .. note::
 
-            if non-instantiated combinations are passed, separate instances will be created for real and imaginary parts
+            if non-instantiated combinations are passed, separate instances will be
+            created for real and imaginary parts
 
         :param combination: the real combination, or a hint thereof
         :param combination_kwargs: keyword-based parameters for the real combination
-        :param imag_combination: the imaginary combination, or a hint thereof. If None, use combination for both.
-        :param imag_combination_kwargs: keyword-based parameters for the imaginary combination; only used if
-            imag_combination is not None
+        :param imag_combination: the imaginary combination, or a hint thereof. If None,
+            use combination for both.
+        :param imag_combination_kwargs: keyword-based parameters for the imaginary
+            combination; only used if imag_combination is not None
         """
         super().__init__()
         # input normalization
@@ -200,12 +205,13 @@ class ComplexSeparatedCombination(Combination):
 class GatedCombination(Combination):
     r"""A module that implements a gated linear transformation for the combination of entities and literals.
 
-    Compared to the other Combinations, this combination makes use of a gating mechanism commonly found in RNNs. The
-    main goal of this gating mechanism is to learn which parts of the additional literal information is useful or not
-    and act accordingly, by incorporating them into the new combined embedding or discarding them.
+    Compared to the other Combinations, this combination makes use of a gating mechanism
+    commonly found in RNNs. The main goal of this gating mechanism is to learn which
+    parts of the additional literal information is useful or not and act accordingly, by
+    incorporating them into the new combined embedding or discarding them.
 
-    For given entity representation $\mathbf{x}_e \in \mathbb{R}^{d_e}$ and literal representation $\mathbf{x}_l \in
-    \mathbb{R}^{d_l}$, the module calculates
+    For given entity representation $\mathbf{x}_e \in \mathbb{R}^{d_e}$ and literal
+    representation $\mathbf{x}_l \in \mathbb{R}^{d_l}$, the module calculates
 
     .. math::
 
@@ -213,10 +219,12 @@ class GatedCombination(Combination):
         h = f_{hidden}(\mathbf{W} [x_e; x_l])
         y = Dropout(z \odot h + (1 - z) \odot x)
 
-    where $\mathbf{W}_e \in \mathbb{R}^{d_e \times d_e}$,$\mathbf{W}_l \in \mathbb{R}^{d_l \times d_e}$, $\mathbf{W} \in
-    \mathbb{R}^{(d_e + d_l) times d_e}$, and $\mathbf{b} \in \mathbb{R}^{d_e}$ are trainable parameters, $f_{gate}$ and
-    $f_{hidden}$ are activation functions, defaulting to sigmoid and tanh, $\odot$ denotes the element-wise
-    multiplication, and $[x_e; x_l]$ the concatenation operation.
+    where $\mathbf{W}_e \in \mathbb{R}^{d_e \times d_e}$,$\mathbf{W}_l \in
+    \mathbb{R}^{d_l \times d_e}$, $\mathbf{W} \in \mathbb{R}^{(d_e + d_l) times d_e}$,
+    and $\mathbf{b} \in \mathbb{R}^{d_e}$ are trainable parameters, $f_{gate}$ and
+    $f_{hidden}$ are activation functions, defaulting to sigmoid and tanh, $\odot$
+    denotes the element-wise multiplication, and $[x_e; x_l]$ the concatenation
+    operation.
 
     .. note::
 
@@ -234,7 +242,8 @@ class GatedCombination(Combination):
 
         with $\mathbf{W}_{el} \in \mathbb{R}^{(d_e + d_l) \times d_e}$.
 
-    Implementation based on https://github.com/SmartDataAnalytics/LiteralE/blob/master/model.py Gate class.
+    Implementation based on
+    https://github.com/SmartDataAnalytics/LiteralE/blob/master/model.py Gate class.
     """
 
     def __init__(
@@ -253,11 +262,14 @@ class GatedCombination(Combination):
         :param literal_dim: the dimension of the literals; defaults to entity_dim
         :param input_dropout: the dropout to use
         :param gate_activation: the activation to use on the gate, or a hint thereof
-        :param gate_activation_kwargs: the keyword arguments to be used to instantiate the `gate_activation` if a class
-            or name is given instead of a pre-instantiated activation module
-        :param hidden_activation: the activation to use in the hidden layer, or a hint thereof
-        :param hidden_activation_kwargs: the keyword arguments to be used to instantiate the hidden activation if a
-            class or name is given instead of a pre-instantiated activation module
+        :param gate_activation_kwargs: the keyword arguments to be used to instantiate
+            the `gate_activation` if a class or name is given instead of a
+            pre-instantiated activation module
+        :param hidden_activation: the activation to use in the hidden layer, or a hint
+            thereof
+        :param hidden_activation_kwargs: the keyword arguments to be used to instantiate
+            the hidden activation if a class or name is given instead of a
+            pre-instantiated activation module
         """
         super().__init__()
         literal_dim = literal_dim or entity_dim

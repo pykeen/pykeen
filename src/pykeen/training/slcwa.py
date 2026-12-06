@@ -50,24 +50,30 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         """Initialize the training loop.
 
         :param negative_sampler: The class, instance, or name of the negative sampler
-        :param negative_sampler_kwargs: Keyword arguments to pass to the negative sampler class on instantiation
-            for every positive one
-        :param grouped: whether to keep negatives grouped by corrupted position and score each group with a single
-            :meth:`~pykeen.models.Model.score_h` / :meth:`~pykeen.models.Model.score_r` /
-            :meth:`~pykeen.models.Model.score_t` call, instead of flattening them to independent triples scored via
-            :meth:`~pykeen.models.Model.score_hrt`. This can substantially speed up training, especially for models
-            with expensive interaction functions or encoders (e.g., ConvE, NodePiece, message passing models).
+        :param negative_sampler_kwargs: Keyword arguments to pass to the negative
+            sampler class on instantiation for every positive one
+        :param grouped: whether to keep negatives grouped by corrupted position and
+            score each group with a single :meth:`~pykeen.models.Model.score_h` /
+            :meth:`~pykeen.models.Model.score_r` / :meth:`~pykeen.models.Model.score_t`
+            call, instead of flattening them to independent triples scored via
+            :meth:`~pykeen.models.Model.score_hrt`. This can substantially speed up
+            training, especially for models with expensive interaction functions or
+            encoders (e.g., ConvE, NodePiece, message passing models).
 
-            This is opt-in and defaults to `False`, because grouping changes the per-target corruption split (cf.
-            :class:`~pykeen.sampling.BasicNegativeSampler`), and hence the training signal, and because models with
-            batch normalization (e.g. ConvE) see different batch statistics, since the encoder then runs over `b`
-            items instead of `b · num_negs_per_pos` items - the same situation LCWA training is already in. Requires
-            a negative sampler which supports grouped corruption, cf.
+            This is opt-in and defaults to `False`, because grouping changes the
+            per-target corruption split (cf.
+            :class:`~pykeen.sampling.BasicNegativeSampler`), and hence the training
+            signal, and because models with batch normalization (e.g. ConvE) see
+            different batch statistics, since the encoder then runs over `b` items
+            instead of `b · num_negs_per_pos` items - the same situation LCWA training
+            is already in. Requires a negative sampler which supports grouped
+            corruption, cf.
             :data:`~pykeen.sampling.NegativeSampler.supports_grouped_corruption`.
-        :param kwargs:
-            Additional keyword-based parameters passed to TrainingLoop.__init__
+        :param kwargs: Additional keyword-based parameters passed to
+            TrainingLoop.__init__
 
-        :raises ValueError: if `grouped` is `True`, but the negative sampler does not support grouped corruption.
+        :raises ValueError: if `grouped` is `True`, but the negative sampler does not
+            support grouped corruption.
         """
         super().__init__(**kwargs)
         self.negative_sampler = negative_sampler
@@ -216,7 +222,7 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         :param stop: the stop index of the sub-batch
         :param label_smoothing: the label smoothing to use
 
-        :return: a scalar loss term
+        :returns: a scalar loss term
         """
         positive_batch = batch["positives"][start:stop].to(device=model.device)
         masks = batch.get("masks")

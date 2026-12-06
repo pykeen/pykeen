@@ -129,9 +129,11 @@ class ConsoleResultTracker(ResultTracker):
         """Initialize the tracker.
 
         :param track_parameters: Whether to print parameters.
-        :param parameter_filter: A regular expression to filter parameters. If None, print all parameters.
+        :param parameter_filter: A regular expression to filter parameters. If None,
+            print all parameters.
         :param track_metrics: Whether to print metrics.
-        :param metric_filter: A regular expression to filter metrics. If None, print all parameters.
+        :param metric_filter: A regular expression to filter metrics. If None, print all
+            parameters.
         :param start_end_run: Whether to print start/end run messages.
         :param writer: The writer to use - one of "tqdm", "builtin", or "logger".
         """

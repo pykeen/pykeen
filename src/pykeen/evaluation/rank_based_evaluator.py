@@ -142,54 +142,57 @@ class RankBasedMetricResults(MetricResults[RankBasedMetricKey]):
 
         The key input is understood as a dot-separated composition of
 
-        1. The side (one of "head", "tail", or "both"). Most publications exclusively report "both".
-           If not given "both" is assumed.
-        2. The rank type (one of "optimistic", "pessimistic", "realistic"). If not given, "realistic" is assumed.
+        1. The side (one of "head", "tail", or "both"). Most publications exclusively
+           report "both". If not given "both" is assumed.
+        2. The rank type (one of "optimistic", "pessimistic", "realistic"). If not
+           given, "realistic" is assumed.
         3. The metric name, e.g., "adjusted_mean_rank_index", "adjusted_mean_rank", "mean_rank, "mean_reciprocal_rank",
-            "inverse_geometric_mean_rank", or "hits@k" where k defaults to 10 but can be substituted for an integer.
-            By default, 1, 3, 5, and 10 are available. Other K's can be calculated by setting the appropriate
-            variable in the ``evaluation_kwargs`` in the :func:`~pykeen.pipeline.pipeline` or setting ``ks`` in the
-            :class:`~pykeen.evaluation.RankBasedEvaluator`.
+               "inverse_geometric_mean_rank", or "hits@k" where k defaults to 10 but can
+               be substituted for an integer. By default, 1, 3, 5, and 10 are available.
+               Other K's can be calculated by setting the appropriate variable in the
+               ``evaluation_kwargs`` in the :func:`~pykeen.pipeline.pipeline` or setting
+               ``ks`` in the :class:`~pykeen.evaluation.RankBasedEvaluator`.
 
-        In general, all metrics are available for all combinations of sides/types except AMR and AMRI, which
-        are only calculated for the average type. This is because the calculation of the expected MR in the
-        optimistic and pessimistic case scenarios is still an active area of research and therefore has no
+        In general, all metrics are available for all combinations of sides/types except
+        AMR and AMRI, which are only calculated for the average type. This is because
+        the calculation of the expected MR in the optimistic and pessimistic case
+        scenarios is still an active area of research and therefore has no
         implementation yet.
 
-        :param s:
-            a string denoting a metric key
+        :param s: a string denoting a metric key
 
-        :return: The resolved key.
+        :returns: The resolved key.
 
-        :raises ValueError:
-            if the string cannot be resolved to a metric key
+        :raises ValueError: if the string cannot be resolved to a metric key
 
         Get the average MR
 
-        >>> RankBasedMetricResults.key_from_string('both.realistic.mean_rank')
+        >>> RankBasedMetricResults.key_from_string("both.realistic.mean_rank")
         RankBasedMetricKey(side='both', rank_type='realistic', metric='arithmetic_mean_rank')
 
-        If you only give a metric name, it assumes that it's for 'both' sides and 'realistic' type.
+        If you only give a metric name, it assumes that it's for 'both' sides and
+        'realistic' type.
 
-        >>> RankBasedMetricResults.key_from_string('adjusted_mean_rank_index')
+        >>> RankBasedMetricResults.key_from_string("adjusted_mean_rank_index")
         RankBasedMetricKey(side='both', rank_type='realistic', metric='adjusted_arithmetic_mean_rank_index')
 
-        This function will do its best to infer what's going on if you only specify one part.
+        This function will do its best to infer what's going on if you only specify one
+        part.
 
-        >>> RankBasedMetricResults.key_from_string('head.mean_rank')
+        >>> RankBasedMetricResults.key_from_string("head.mean_rank")
         RankBasedMetricKey(side='head', rank_type='realistic', metric='arithmetic_mean_rank')
 
-        >>> RankBasedMetricResults.key_from_string('optimistic.mean_rank')
+        >>> RankBasedMetricResults.key_from_string("optimistic.mean_rank")
         RankBasedMetricKey(side='both', rank_type='optimistic', metric='arithmetic_mean_rank')
 
         Get the default Hits @ K (where $k=10$)
 
-        >>> RankBasedMetricResults.key_from_string('hits@k')
+        >>> RankBasedMetricResults.key_from_string("hits@k")
         RankBasedMetricKey(side='both', rank_type='realistic', metric='hits_at_10')
 
         Get a given Hits @ K
 
-        >>> RankBasedMetricResults.key_from_string('hits@5')
+        >>> RankBasedMetricResults.key_from_string("hits@5")
         RankBasedMetricKey(side='both', rank_type='realistic', metric='hits_at_5')
         """
         if s is None:
@@ -301,23 +304,21 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
     ):
         """Initialize rank-based evaluator.
 
-        :param filtered:
-            Whether to use the filtered evaluation protocol. If enabled, ranking another true triple higher than the
-            currently considered one will not decrease the score.
-        :param metrics:
-            the rank-based metrics to compute
-        :param metrics_kwargs:
-            additional keyword parameter
-        :param add_defaults:
-            whether to add all default metrics besides the ones specified by `metrics` / `metrics_kwargs`.
-        :param clear_on_finalize:
-            whether to clear buffers on `finalize` call
+        :param filtered: Whether to use the filtered evaluation protocol. If enabled,
+            ranking another true triple higher than the currently considered one will
+            not decrease the score.
+        :param metrics: the rank-based metrics to compute
+        :param metrics_kwargs: additional keyword parameter
+        :param add_defaults: whether to add all default metrics besides the ones
+            specified by `metrics` / `metrics_kwargs`.
+        :param clear_on_finalize: whether to clear buffers on `finalize` call
 
-            .. warning ::
-                disabling this option may lead to memory leaks and incorrect results when used from the pipeline
+            .. warning::
 
-        :param kwargs:
-            Additional keyword arguments that are passed to the base class.
+                disabling this option may lead to memory leaks and incorrect results
+                when used from the pipeline
+
+        :param kwargs: Additional keyword arguments that are passed to the base class.
         """
         super().__init__(
             filtered=filtered,
@@ -376,8 +377,7 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
     def _check_not_empty(self) -> None:
         """Verify that scores have been processed since the last clearing of the buffers.
 
-        :raises ValueError:
-            if the buffers are empty
+        :raises ValueError: if the buffers are empty
         """
         if not self.ranks:
             raise ValueError(
@@ -388,11 +388,10 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
     def _get_rank_packs(self) -> list[RankPack]:
         """Get the rank packs to aggregate, flattened over batches.
 
-        :returns:
-            the rank packs for individual sides and for both sides combined, for each rank type
+        :returns: the rank packs for individual sides and for both sides combined, for
+            each rank type
 
-        :raises ValueError:
-            if the buffers are empty
+        :raises ValueError: if the buffers are empty
         """
         self._check_not_empty()
         return list(_iter_ranks(ranks=self.ranks, num_candidates=self.num_candidates))
@@ -406,13 +405,10 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
     def finalize_multi(self, n_boot: int = 1_000, seed: int = 42) -> Mapping[str, Sequence[float]]:
         """Bootstrap from :meth:`finalize`.
 
-        :param n_boot:
-            the number of resampling steps
-        :param seed:
-            the random seed.
+        :param n_boot: the number of resampling steps
+        :param seed: the random seed.
 
-        :return:
-            a flat dictionary from metric names to list of values
+        :returns: a flat dictionary from metric names to list of values
         """
         result: defaultdict[str, list[float]] = defaultdict(list)
         # flatten once, outside of the bootstrap loop
@@ -450,21 +446,17 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
 
         >>> evaluator.evaluate(model=result.model, mapped_triples=result.training.mapped_triples)
 
-        Now, call `finalize_with_confidence` to obtain estimates for metrics together with confidence intervals
+        Now, call `finalize_with_confidence` to obtain estimates for metrics together
+        with confidence intervals
 
         >>> evaluator.finalize_with_confidence(n_boot=10)
 
-        :param estimator:
-            the estimator of central tendency.
-        :param ci:
-            the confidence interval
-        :param n_boot:
-            the number of resamplings to use for bootstrapping
-        :param seed:
-            the random seed
+        :param estimator: the estimator of central tendency.
+        :param ci: the confidence interval
+        :param n_boot: the number of resamplings to use for bootstrapping
+        :param seed: the random seed
 
-        :return:
-            a dictionary from metric names to (central tendency, confidence) pairs
+        :returns: a dictionary from metric names to (central tendency, confidence) pairs
         """
         return {
             k: summarize_values(vs, estimator=estimator, ci=ci)
@@ -501,15 +493,11 @@ def summarize_values(
 ) -> tuple[float, float]:
     """Summarize values.
 
-    :param vs:
-        the values
-    :param estimator:
-        the central tendency estimator
-    :param ci:
-        the confidence estimator
+    :param vs: the values
+    :param estimator: the central tendency estimator
+    :param ci: the confidence estimator
 
-    :return:
-        a tuple estimates of central tendency and confidence
+    :returns: a tuple estimates of central tendency and confidence
     """
     estimator = _resolve_estimator(estimator=estimator)
     ci = _resolve_confidence(ci=ci)
@@ -523,27 +511,22 @@ def sample_negatives(
     num_entities: int | None = None,
     random_state: int | numpy.random.Generator | None = None,
 ) -> Mapping[Target, LongTensor]:
-    """
-    Sample true negatives for sampled evaluation.
+    """Sample true negatives for sampled evaluation.
 
-    :param evaluation_triples: shape: (n, 3)
-        the evaluation triples
-    :param additional_filter_triples:
-        additional true triples which are to be filtered
-    :param num_samples: >0
-        the number of samples
-    :param num_entities:
-        the number of entities
-    :param random_state:
-        the random state, either a seed or a numpy generator. If None, the sampling is not reproducible.
+    :param evaluation_triples: shape: (n, 3) the evaluation triples
+    :param additional_filter_triples: additional true triples which are to be filtered
+    :param num_samples: >0 the number of samples
+    :param num_entities: the number of entities
+    :param random_state: the random state, either a seed or a numpy generator. If None,
+        the sampling is not reproducible.
 
-    :return:
-        A mapping of sides to negative samples, each of shape (n, num_samples) and dtype long.
-        If a key has fewer than `num_samples` candidate entities, the candidates are repeated, i.e., the negatives
-        for the corresponding triples contain duplicates.
+    :returns: A mapping of sides to negative samples, each of shape (n, num_samples) and
+        dtype long. If a key has fewer than `num_samples` candidate entities, the
+        candidates are repeated, i.e., the negatives for the corresponding triples
+        contain duplicates.
 
-    :raises ValueError:
-        if there is no candidate negative entity at all for some (relation, other entity) key
+    :raises ValueError: if there is no candidate negative entity at all for some
+        (relation, other entity) key
     """
     generator = np.random.default_rng(seed=random_state)
     additional_filter_triples_t = prepare_filter_triples(
@@ -586,8 +569,8 @@ class SampledRankBasedEvaluator(RankBasedEvaluator):
 
     See also [teru2020]_.
 
-    Notice that this evaluator yields optimistic estimations of the metrics evaluated on all entities,
-    cf. https://arxiv.org/abs/2106.06935.
+    Notice that this evaluator yields optimistic estimations of the metrics evaluated on
+    all entities, cf. https://arxiv.org/abs/2106.06935.
     """
 
     negative_samples: Mapping[Target, LongTensor]
@@ -603,30 +586,27 @@ class SampledRankBasedEvaluator(RankBasedEvaluator):
         random_state: int | numpy.random.Generator | None = None,
         **kwargs,
     ):
-        """
-        Initialize the evaluator.
+        """Initialize the evaluator.
 
-        :param evaluation_factory:
-            the factory with evaluation triples
-        :param additional_filter_triples:
-            additional true triples to use for filtering; only relevant if not explicit negatives are given.
-            cf. :func:`~pykeen.evaluation.sample_negatives`
-        :param num_negatives:
-            the number of negatives to sample; only relevant if not explicit negatives are given.
-            cf. :func:`~pykeen.evaluation.sample_negatives`
-        :param head_negatives: shape: (num_triples, num_negatives)
-            the entity IDs of negative samples for head prediction for each evaluation triple
-        :param tail_negatives: shape: (num_triples, num_negatives)
-            the entity IDs of negative samples for tail prediction for each evaluation triple
-        :param random_state:
-            the random state (seed or generator) used for sampling negatives; only relevant if not explicit negatives
-            are given. cf. :func:`~pykeen.evaluation.sample_negatives`
-        :param kwargs:
-            additional keyword-based arguments passed to
+        :param evaluation_factory: the factory with evaluation triples
+        :param additional_filter_triples: additional true triples to use for filtering;
+            only relevant if not explicit negatives are given. cf.
+            :func:`~pykeen.evaluation.sample_negatives`
+        :param num_negatives: the number of negatives to sample; only relevant if not
+            explicit negatives are given. cf.
+            :func:`~pykeen.evaluation.sample_negatives`
+        :param head_negatives: shape: (num_triples, num_negatives) the entity IDs of
+            negative samples for head prediction for each evaluation triple
+        :param tail_negatives: shape: (num_triples, num_negatives) the entity IDs of
+            negative samples for tail prediction for each evaluation triple
+        :param random_state: the random state (seed or generator) used for sampling
+            negatives; only relevant if not explicit negatives are given. cf.
+            :func:`~pykeen.evaluation.sample_negatives`
+        :param kwargs: additional keyword-based arguments passed to
             :meth:`~pykeen.evaluation.rank_based_evaluator.RankBasedEvaluator.__init__`
 
-        :raises ValueError:
-            if only a single side's negatives are given, or the negatives are in wrong shape
+        :raises ValueError: if only a single side's negatives are given, or the
+            negatives are in wrong shape
         """
         super().__init__(**kwargs)
         if head_negatives is None and tail_negatives is None:
@@ -703,11 +683,10 @@ class MacroRankBasedEvaluator(RankBasedEvaluator):
     keys: MutableMapping[Target, list[np.ndarray]]
 
     def __init__(self, **kwargs):
-        """
-        Initialize the evaluator.
+        """Initialize the evaluator.
 
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`RankBasedEvaluator.__init__`.
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`RankBasedEvaluator.__init__`.
         """
         super().__init__(**kwargs)
         self.keys = defaultdict(list)
@@ -723,11 +702,9 @@ class MacroRankBasedEvaluator(RankBasedEvaluator):
     def _calculate_weights(keys: Iterable[np.ndarray]) -> np.ndarray:
         """Calculate macro weights, i.e., weights inversely proportional to the key frequency.
 
-        :param keys:
-            the keys, in batches
+        :param keys: the keys, in batches
 
-        :return: shape: (n,)
-            the weights
+        :returns: shape: (n,) the weights
         """
         # combine key batches
         keys = np.concatenate(list(keys), axis=0)
