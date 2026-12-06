@@ -8,7 +8,6 @@ attributes, including the model. The interaction points are similar to those of 
 
 Examples
 --------
-
 The following are vignettes showing how PyKEEN's training loop can be arbitrarily
 extended using callbacks. If you find that none of the hooks in the
 :class:`TrainingCallback` help do what you want, feel free to open an issue.
