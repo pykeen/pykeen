@@ -54,7 +54,7 @@ CUSTOMIZING_REPRESENTATIONS_HINT = (
 )
 
 
-def _warn_deprecated_representation_kwargs(model_name: str, **kwargs: OptionalKwargs) -> None:
+def _warn_deprecated_representation_kwargs(model_name: str, **kwargs: Any) -> None:
     """Warn about deprecated, model-specific parameters for representations, which are not None.
 
     :param model_name:
