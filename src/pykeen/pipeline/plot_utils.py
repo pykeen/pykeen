@@ -99,26 +99,30 @@ def plot_er(  # noqa: C901
     """Plot the reduced entities and relation vectors in 2D.
 
     :param pipeline_result: The result returned by :func:`~pykeen.pipeline.pipeline`.
-    :param model: The dimensionality reduction model from :mod:`sklearn`. Defaults to PCA. Can also use KPCA, GRP, SRP,
-        TSNE, LLE, ISOMAP, MDS, or SE.
+    :param model: The dimensionality reduction model from :mod:`sklearn`. Defaults to
+        PCA. Can also use KPCA, GRP, SRP, TSNE, LLE, ISOMAP, MDS, or SE.
     :param entities: A subset of entities to plot
     :param relations: A subset of relations to plot
     :param apply_limits: Should the x and y limits be applied?
     :param margin: The margin size around the minimum/maximum x and y values
     :param plot_entities: If true, plot the entities based on their reduced embeddings
-    :param plot_relations: By default, this is only enabled on translational distance models like
-        :class:`~pykeen.models.TransE`.
+    :param plot_relations: By default, this is only enabled on translational distance
+        models like :class:`~pykeen.models.TransE`.
     :param annotation_x_offset: X offset of label from entity position
     :param annotation_y_offset: Y offset of label from entity position
-    :param entity_embedding_getter: A function that takes a model and returns its entity embeddings. If none, defaults
-        to :func:`~pykeen.pipeline.build_representation_getter`, which just gets the model's first entity
-        representation.
-    :param relation_embedding_getter: A function that takes a model and returns its relation embeddings. If none,
-        defaults to :func:`~pykeen.pipeline.build_representation_getter`, which just gets the model's first relation
-        representation.
+    :param entity_embedding_getter: A function that takes a model and returns its entity
+        embeddings. If none, defaults to
+        :func:`~pykeen.pipeline.build_representation_getter`, which just gets the
+        model's first entity representation.
+    :param relation_embedding_getter: A function that takes a model and returns its
+        relation embeddings. If none, defaults to
+        :func:`~pykeen.pipeline.build_representation_getter`, which just gets the
+        model's first relation representation.
     :param ax: The matplotlib axis, if pre-defined
-    :param subtitle: A user-defined subtitle. Is inferred if not given. Pass an empty string to not use a subtitle.
-    :param kwargs: The keyword arguments passed to `__init__()` of the reducer class (e.g., PCA, TSNE)
+    :param subtitle: A user-defined subtitle. Is inferred if not given. Pass an empty
+        string to not use a subtitle.
+    :param kwargs: The keyword arguments passed to `__init__()` of the reducer class
+        (e.g., PCA, TSNE)
 
     :returns: The axis
 
@@ -126,8 +130,8 @@ def plot_er(  # noqa: C901
 
     .. warning::
 
-        Plotting relations and entities on the same plot is only meaningful for translational distance models like
-        TransE.
+        Plotting relations and entities on the same plot is only meaningful for
+        translational distance models like TransE.
     """
     import seaborn as sns
 
@@ -254,8 +258,10 @@ def _reduce_embeddings(embedding: Representation, reducer, fit: bool = False):
 def _get_reducer_cls(model: str, **kwargs):
     """Get the model class by name and default kwargs.
 
-    :param model: The name of the model. Can choose from: PCA, KPCA, GRP, SRP, TSNE, LLE, ISOMAP, MDS, or SE.
-    :param kwargs: Keyword arguments that will get passed through and modified based on the chosen model.
+    :param model: The name of the model. Can choose from: PCA, KPCA, GRP, SRP, TSNE,
+        LLE, ISOMAP, MDS, or SE.
+    :param kwargs: Keyword arguments that will get passed through and modified based on
+        the chosen model.
 
     :returns: A pair of a reducer class from :mod:`sklearn` and the modified kwargs.
 

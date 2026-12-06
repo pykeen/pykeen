@@ -1,72 +1,76 @@
 """The easiest way to train and evaluate a model is with the :func:`~pykeen.pipeline.pipeline` function.
 
-It provides a high-level entry point into the extensible functionality of
-this package. Full reference documentation for the pipeline and related functions
-can be found at :mod:`pykeen.pipeline`.
+It provides a high-level entry point into the extensible functionality of this package.
+Full reference documentation for the pipeline and related functions can be found at
+:mod:`pykeen.pipeline`.
 
 Training a Model
 ~~~~~~~~~~~~~~~~
-The following example shows how to train and evaluate the :class:`~pykeen.models.TransE` model
-on the :class:`~pykeen.datasets.Nations` dataset. Throughout the documentation, you'll notice
-that each asset has a corresponding class in PyKEEN. You can follow the links to learn more
-about each and see the reference on how to use them specifically. Don't worry, in this part of
-the tutorial, the :func:`~pykeen.pipeline.pipeline` function will take care of everything for you.
+
+The following example shows how to train and evaluate the :class:`~pykeen.models.TransE`
+model on the :class:`~pykeen.datasets.Nations` dataset. Throughout the documentation,
+you'll notice that each asset has a corresponding class in PyKEEN. You can follow the
+links to learn more about each and see the reference on how to use them specifically.
+Don't worry, in this part of the tutorial, the :func:`~pykeen.pipeline.pipeline`
+function will take care of everything for you.
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 4-10
 
-The results are returned in a :class:`~pykeen.pipeline.PipelineResult` instance, which has
-attributes for the trained model, the training loop, and the evaluation.
+The results are returned in a :class:`~pykeen.pipeline.PipelineResult` instance, which
+has attributes for the trained model, the training loop, and the evaluation.
 
-In this example, the model was given as a string. A list of available models can be found in
-:mod:`pykeen.models`. Alternatively, the class corresponding to the implementation of the model
-could be used as in:
+In this example, the model was given as a string. A list of available models can be
+found in :mod:`pykeen.models`. Alternatively, the class corresponding to the
+implementation of the model could be used as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 13-19
 
-In this example, the dataset was given as a string. A list of available datasets can be found in
-:mod:`pykeen.datasets`. Alternatively, a subclass of :class:`~pykeen.datasets.Dataset` could be
-used as in:
+In this example, the dataset was given as a string. A list of available datasets can be
+found in :mod:`pykeen.datasets`. Alternatively, a subclass of
+:class:`~pykeen.datasets.Dataset` could be used as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 22-28
 
-In each of the previous three examples, the training approach, optimizer, and evaluation scheme
-were omitted. By default, the model is trained under the stochastic local closed world assumption (sLCWA;
-:class:`~pykeen.training.SLCWATrainingLoop`). This can be explicitly given as a string:
+In each of the previous three examples, the training approach, optimizer, and evaluation
+scheme were omitted. By default, the model is trained under the stochastic local closed
+world assumption (sLCWA; :class:`~pykeen.training.SLCWATrainingLoop`). This can be
+explicitly given as a string:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 31-36
 
-Alternatively, the model can be trained under the  local closed world assumption (LCWA;
-:class:`~pykeen.training.LCWATrainingLoop`) by giving ``'LCWA'``.
-No additional configuration is necessary, but it's worth reading up on the differences between these training
-approaches. A list of available training assumptions can be found in :mod:`pykeen.training`.
+Alternatively, the model can be trained under the local closed world assumption (LCWA;
+:class:`~pykeen.training.LCWATrainingLoop`) by giving ``'LCWA'``. No additional
+configuration is necessary, but it's worth reading up on the differences between these
+training approaches. A list of available training assumptions can be found in
+:mod:`pykeen.training`.
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 39-44
 
-One of these differences is that the sLCWA relies on *negative sampling*. The type of negative sampling
-can be given as in:
+One of these differences is that the sLCWA relies on *negative sampling*. The type of
+negative sampling can be given as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 47-53
 
-In this example, the negative sampler was given as a string. A list of available negative samplers
-can be found in :mod:`pykeen.sampling`. Alternatively, the class corresponding to the implementation
-of the negative sampler could be used as in:
+In this example, the negative sampler was given as a string. A list of available
+negative samplers can be found in :mod:`pykeen.sampling`. Alternatively, the class
+corresponding to the implementation of the negative sampler could be used as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 56-64
 
-.. warning ::
+.. warning::
 
-   The ``negative_sampler`` keyword argument should not be used if the LCWA is being used.
-   In general, all other options are available under either training approach.
+    The ``negative_sampler`` keyword argument should not be used if the LCWA is being
+    used. In general, all other options are available under either training approach.
 
-The type of evaluation performed can be specified with the ``evaluator`` keyword. By default,
-rank-based evaluation is used. It can be given explicitly as in:
+The type of evaluation performed can be specified with the ``evaluator`` keyword. By
+default, rank-based evaluation is used. It can be given explicitly as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 67-72
@@ -84,29 +88,32 @@ argument as in:
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 85-90
 
-In PyKEEN you can also use the learning rate schedulers provided by PyTorch, which can be
-turned on with the ``lr_scheduler`` keyword argument together with the ``lr_scheduler_kwargs``
-keyword argument to specify arguments for the learning rate scheduler as in:
+In PyKEEN you can also use the learning rate schedulers provided by PyTorch, which can
+be turned on with the ``lr_scheduler`` keyword argument together with the
+``lr_scheduler_kwargs`` keyword argument to specify arguments for the learning rate
+scheduler as in:
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 93-101
 
 Deeper Configuration
 ~~~~~~~~~~~~~~~~~~~~
+
 Arguments for the model can be given as a dictionary using ``model_kwargs``.
 
 .. literalinclude:: /examples/first_steps/pipeline_basics.py
     :lines: 104-111
 
-The entries in ``model_kwargs`` correspond to the arguments given to :class:`~pykeen.models.TransE`'s ``__init__``. For
-a complete listing of models, see :mod:`pykeen.models`, where there are links to the reference for each
-model that explain what kwargs are possible. Each model's default hyper-parameters were chosen based on the
-best reported values from the paper originally publishing the model unless otherwise noted on the model's
-reference page.
+The entries in ``model_kwargs`` correspond to the arguments given to
+:class:`~pykeen.models.TransE`'s ``__init__``. For a complete listing of models, see
+:mod:`pykeen.models`, where there are links to the reference for each model that explain
+what kwargs are possible. Each model's default hyper-parameters were chosen based on the
+best reported values from the paper originally publishing the model unless otherwise
+noted on the model's reference page.
 
-Because the pipeline takes care of looking up classes and instantiating them,
-there are several other parameters to :func:`~pykeen.pipeline.pipeline` that
-can be used to specify the parameters during their respective instantiations.
+Because the pipeline takes care of looking up classes and instantiating them, there are
+several other parameters to :func:`~pykeen.pipeline.pipeline` that can be used to
+specify the parameters during their respective instantiations.
 
 Arguments can be given to the dataset with ``dataset_kwargs``. These are passed on to
 the :class:`~pykeen.datasets.Nations` constructor.
@@ -252,7 +259,9 @@ class PipelineResult(Result):
     def plot_losses(self, **kwargs):
         """Plot the losses per epoch.
 
-        :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot_losses`.
+        :param kwargs: The keyword arguments passed to
+            :func:`~pykeen.pipeline.plot_losses`.
+
         :returns: The axis
         """
         from .plot_utils import plot_losses
@@ -262,7 +271,9 @@ class PipelineResult(Result):
     def plot_early_stopping(self, **kwargs):
         """Plot the evaluations during early stopping.
 
-        :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot_early_stopping`
+        :param kwargs: The keyword arguments passed to
+            :func:`~pykeen.pipeline.plot_early_stopping`
+
         :returns: The axis
         """
         from .plot_utils import plot_early_stopping
@@ -273,12 +284,13 @@ class PipelineResult(Result):
         """Plot the reduced entities and relation vectors in 2D.
 
         :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot_er`
+
         :returns: The axis
 
         .. warning::
 
-            Plotting relations and entities on the same plot is only
-            meaningful for translational distance models like TransE.
+            Plotting relations and entities on the same plot is only meaningful for
+            translational distance models like TransE.
         """
         from .plot_utils import plot_er
 
@@ -288,6 +300,7 @@ class PipelineResult(Result):
         """Plot all plots.
 
         :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot`
+
         :returns: The axis
         """
         from .plot_utils import plot
@@ -297,8 +310,8 @@ class PipelineResult(Result):
     def save_model(self, path: str | pathlib.Path) -> None:
         """Save the trained model to the given path using :func:`torch.save`.
 
-        :param path: The path to which the model is saved. Should have an extension appropriate for a pickle,
-            like `*.pkl` or `*.pickle`.
+        :param path: The path to which the model is saved. Should have an extension
+            appropriate for a pickle, like `*.pkl` or `*.pickle`.
 
         The model contains within it the triples factory that was used for training.
         """
@@ -330,8 +343,7 @@ class PipelineResult(Result):
         save_training: bool = True,
         **_kwargs,
     ) -> None:
-        """
-        Save all artifacts in the given directory.
+        """Save all artifacts in the given directory.
 
         The serialization format looks as follows
 
@@ -343,25 +355,24 @@ class PipelineResult(Result):
                 trained_model.pkl
                 training_triples/
 
-        All but the first component are optional and can be disabled, e.g. to save disk space during hyperparameter
-        tuning. `trained_model.pkl` is the full model saved via :func:`torch.save`, and can thus be loaded via
-        :func:`torch.load`, cf. `torch's serialization documentation
-        <https://pytorch.org/docs/stable/notes/serialization.html>`_. `training_triples` contains the training triples
-        factory, including label-to-id mappings, if used. It has been saved via
-        :meth:`~pykeen.triples.CoreTriplesFactory.to_path_binary`, and can re-loaded via
+        All but the first component are optional and can be disabled, e.g. to save disk
+        space during hyperparameter tuning. `trained_model.pkl` is the full model saved
+        via :func:`torch.save`, and can thus be loaded via :func:`torch.load`, cf.
+        `torch's serialization documentation
+        <https://pytorch.org/docs/stable/notes/serialization.html>`_. `training_triples`
+        contains the training triples factory, including label-to-id mappings, if used.
+        It has been saved via :meth:`~pykeen.triples.CoreTriplesFactory.to_path_binary`,
+        and can re-loaded via
         :meth:`~pykeen.triples.CoreTriplesFactory.from_path_binary`.
 
-        :param directory:
-            the directory path. It will be created including all parent directories if necessary
-        :param save_metadata:
-            whether to save metadata, cf. :attr:`PipelineResult.metadata`
-        :param save_replicates:
-            # TODO: rename param?
-            whether to save the trained model, cf. :meth:`PipelineResult.save_model`
-        :param save_training:
-            whether to save the training triples factory
-        :param _kwargs:
-            additional keyword-based parameters, which are ignored
+        :param directory: the directory path. It will be created including all parent
+            directories if necessary
+        :param save_metadata: whether to save metadata, cf.
+            :attr:`PipelineResult.metadata`
+        :param save_replicates: # TODO: rename param? whether to save the trained model,
+            cf. :meth:`PipelineResult.save_model`
+        :param save_training: whether to save the training triples factory
+        :param _kwargs: additional keyword-based parameters, which are ignored
         """
         directory = normalize_path(path=directory, mkdir=True)
 
@@ -386,25 +397,25 @@ class PipelineResult(Result):
         :param directory: The directory in the FTP server to save to
         :param ftp: A connection to the FTP server
 
-        The following code will train a model and upload it to FTP using Python's builtin
-        :class:`ftplib.FTP`:
+        The following code will train a model and upload it to FTP using Python's
+        builtin :class:`ftplib.FTP`:
 
         .. code-block:: python
 
             import ftplib
             from pykeen.pipeline import pipeline
 
-            directory = 'test/test'
+            directory = "test/test"
             pipeline_result = pipeline(
-                model='TransE',
-                dataset='Kinships',
+                model="TransE",
+                dataset="Kinships",
             )
-            with ftplib.FTP(host='0.0.0.0', user='user', passwd='12345') as ftp:
+            with ftplib.FTP(host="0.0.0.0", user="user", passwd="12345") as ftp:
                 pipeline_result.save_to_ftp(directory, ftp)
 
         If you want to try this with your own local server, run this code based on the
-        example from Giampaolo Rodola's excellent library,
-        `pyftpdlib <https://github.com/giampaolo/pyftpdlib#quick-start>`_.
+        example from Giampaolo Rodola's excellent library, `pyftpdlib
+        <https://github.com/giampaolo/pyftpdlib#quick-start>`_.
 
         .. code-block:: python
 
@@ -414,12 +425,14 @@ class PipelineResult(Result):
             from pyftpdlib.servers import FTPServer
 
             authorizer = DummyAuthorizer()
-            authorizer.add_user("user", "12345", homedir=os.path.expanduser('~/ftp'), perm="elradfmwMT")
+            authorizer.add_user(
+                "user", "12345", homedir=os.path.expanduser("~/ftp"), perm="elradfmwMT"
+            )
 
             handler = FTPHandler
             handler.authorizer = authorizer
 
-            address = '0.0.0.0', 21
+            address = "0.0.0.0", 21
             server = FTPServer(address, handler)
             server.serve_forever()
         """
@@ -444,7 +457,10 @@ class PipelineResult(Result):
         :param bucket: The name of the S3 bucket
         :param s3: A client from :func:`boto3.client`, if already instantiated
 
-        .. note:: Need to have ``~/.aws/credentials`` file set up. Read: https://realpython.com/python-boto3-aws-s3/
+        .. note::
+
+            Need to have ``~/.aws/credentials`` file set up. Read:
+            https://realpython.com/python-boto3-aws-s3/
 
         The following code will train a model and upload it to S3 using :mod:`boto3`:
 
@@ -452,12 +468,13 @@ class PipelineResult(Result):
 
             import time
             from pykeen.pipeline import pipeline
+
             pipeline_result = pipeline(
-                dataset='Kinships',
-                model='TransE',
+                dataset="Kinships",
+                model="TransE",
             )
             directory = f'tests/{time.strftime("%Y-%m-%d-%H%M%S")}'
-            bucket = 'pykeen'
+            bucket = "pykeen"
             pipeline_result.save_to_s3(directory, bucket=bucket)
         """
         if s3 is None:
@@ -482,8 +499,8 @@ class PipelineResult(Result):
 class TrainResult:
     """Result of training, containing a trained model without post-training evaluation.
 
-    Produced via :meth:`ResolutionResult.train`. Call :meth:`evaluate` to run evaluation and obtain a full
-    :class:`PipelineResult`.
+    Produced via :meth:`ResolutionResult.train`. Call :meth:`evaluate` to run evaluation
+    and obtain a full :class:`PipelineResult`.
     """
 
     #: The random seed used at the beginning of the pipeline
@@ -549,20 +566,20 @@ class TrainResult:
     ) -> PipelineResult:
         """Run post-training evaluation and return a full :class:`PipelineResult`.
 
-        :param testing:
-            Override the testing triples factory. Falls back to the one stored in this result.
-        :param use_testing_data:
-            If true, use the testing triples for evaluation; otherwise use validation triples.
-        :param evaluation_fallback:
-            If true, fall back to smaller batch sizes / CPU when GPU evaluation fails.
-        :param filter_validation_when_testing:
-            If true, add validation triples to the filtered-evaluation negative set when testing.
-        :param use_tqdm:
-            Globally override tqdm progress bar usage.
+        :param testing: Override the testing triples factory. Falls back to the one
+            stored in this result.
+        :param use_testing_data: If true, use the testing triples for evaluation;
+            otherwise use validation triples.
+        :param evaluation_fallback: If true, fall back to smaller batch sizes / CPU when
+            GPU evaluation fails.
+        :param filter_validation_when_testing: If true, add validation triples to the
+            filtered-evaluation negative set when testing.
+        :param use_tqdm: Globally override tqdm progress bar usage.
 
         :returns: A full pipeline result including metric results.
 
-        :raises ValueError: if no testing triples are available and ``use_testing_data=True``.
+        :raises ValueError: if no testing triples are available and
+            ``use_testing_data=True``.
         """
         resolved_testing = testing if testing is not None else self.testing
         if resolved_testing is None and use_testing_data:
@@ -653,8 +670,8 @@ class ResolutionResult:
     def train(self) -> TrainResult:
         """Run training and return a :class:`TrainResult`.
 
-        :returns: A :class:`TrainResult` holding the trained model, losses, and all state
-            needed to call :meth:`TrainResult.evaluate` later.
+        :returns: A :class:`TrainResult` holding the trained model, losses, and all
+            state needed to call :meth:`TrainResult.evaluate` later.
         """
         training_start_time = time.time()
         losses = self.training_loop.train(
@@ -694,7 +711,8 @@ def replicate_pipeline_from_path(
     """Run the same pipeline several times from a configuration file by path.
 
     :param path: The path to the JSON/YAML configuration for the experiment.
-    :param kwargs: Keyword arguments to be passed through to :func:`replicate_pipeline_from_config`.
+    :param kwargs: Keyword arguments to be passed through to
+        :func:`replicate_pipeline_from_config`.
     """
     replicate_pipeline_from_config(config=load_configuration(path), **kwargs)
 
@@ -714,9 +732,11 @@ def replicate_pipeline_from_config(
     :param config: The configuration dictionary for the experiment.
     :param directory: The output directory
     :param replicates: The number of replicates to run
-    :param move_to_cpu: Should the models be moved back to the CPU? Only relevant if training on GPU.
+    :param move_to_cpu: Should the models be moved back to the CPU? Only relevant if
+        training on GPU.
     :param save_replicates: Should the artifacts of the replicates be saved?
-    :param kwargs: Keyword arguments to be passed through to :func:`pipeline_from_config`.
+    :param kwargs: Keyword arguments to be passed through to
+        :func:`pipeline_from_config`.
     :param save_training: whether to save the training factory.
     :param keep_seed: whether to keep the random seed in a configuration
     """
@@ -759,14 +779,14 @@ class _ResultAccumulator:
         self.data.append([True] + [result[k] for k in self.keys])
 
     def parse_from_result(self, result: PipelineResult) -> None:
-        """
-        Parse a replicated result from a pipeline result.
+        """Parse a replicated result from a pipeline result.
 
-        .. note ::
-            Make sure to call add_original_result at least once before to initialize the metrics to collect.
+        .. note::
 
-        :param result:
-            the pipeline result
+            Make sure to call add_original_result at least once before to initialize the
+            metrics to collect.
+
+        :param result: the pipeline result
         """
         row: list[Any] = [result.get_metric(key=key) for key in self.keys]
         self.data.append([False, *row])
@@ -776,20 +796,20 @@ class _ResultAccumulator:
         return len(self.keys) > 0
 
     def get_df(self) -> pd.DataFrame:
-        """
-        Create dataframe of results.
+        """Create dataframe of results.
 
         Example:
-            | original | hits_at_10 |
-            | -------- | ---------- |
-            | True     | 0.85       |
-            | False    | 0.87       |
-            | False    | 0.83       |
+            |   original | hits_at_10 |
+            |   -------- | ---------- |
+            |   True | 0.85 |
+            |   False | 0.87 |
+            |   False | 0.83 |
 
-        The example uses abbreviated metric names, while the actual dataframe uses the long canonical version.
+        The example uses abbreviated metric names, while the actual dataframe uses the
+        long canonical version.
 
-        :return: original | metric1 | metric2 ...
-            a dataframe with the results of the original model and each replicate
+        :returns: original | metric1 | metric2 ... a dataframe with the results of the
+            original model and each replicate
         """
         return pd.DataFrame(data=self.data, columns=["original", *self.keys])
 
@@ -838,9 +858,10 @@ def save_pipeline_results_to_directory(
     :param config: The configuration.
     :param directory: The directory in which the replicates will be saved
     :param pipeline_results: An iterable over results from training and evaluation
-    :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if training on GPU.
-    :param save_metadata: Should the metadata be saved? Might be redundant in a scenario when you're
-        using this function, so defaults to false.
+    :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if
+        training on GPU.
+    :param save_metadata: Should the metadata be saved? Might be redundant in a scenario
+        when you're using this function, so defaults to false.
     :param save_replicates: Should the artifacts of the replicates be saved?
     :param save_training: Should the training triples be saved?
     :param width: How many leading zeros should be put in the replicate names?
@@ -889,11 +910,11 @@ def pipeline_from_path(
 ) -> PipelineResult:
     """Run the pipeline with configuration in a JSON/YAML file at the given path.
 
-    :param path:
-        The path to an experiment configuration file. The loaded configuration is passed to
-        :func:`pipeline_from_config`.
+    :param path: The path to an experiment configuration file. The loaded configuration
+        is passed to :func:`pipeline_from_config`.
     :param kwargs: Additional kwargs to forward to :func:`pipeline`.
-    :return: The results of running the pipeline on the given configuration.
+
+    :returns: The results of running the pipeline on the given configuration.
     """
     return pipeline_from_config(
         config=load_configuration(path),
@@ -908,13 +929,14 @@ def pipeline_from_config(
 ) -> PipelineResult:
     """Run the pipeline with a configuration dictionary.
 
-    :param config: The experiment configuration dictionary. Should have a 'metadata' and 'pipeline'
-        key. The metadata entry is passed to the metadata argument of :func:`pipeline`. The 'pipeline'
-        entry is passed via splat to :func:`pipeline`.
-    :param discard_seed:
-        whether to discard the random seed for the pipeline, if present.
+    :param config: The experiment configuration dictionary. Should have a 'metadata' and
+        'pipeline' key. The metadata entry is passed to the metadata argument of
+        :func:`pipeline`. The 'pipeline' entry is passed via splat to :func:`pipeline`.
+    :param discard_seed: whether to discard the random seed for the pipeline, if
+        present.
     :param kwargs: Additional kwargs to forward to :func:`pipeline`.
-    :return: The results of running the pipeline on the given configuration.
+
+    :returns: The results of running the pipeline on the given configuration.
     """
     metadata, pipeline_kwargs = config["metadata"], config["pipeline"]
     title = metadata.get("title")
@@ -1060,12 +1082,13 @@ def _handle_dataset(
 
     Behaviour depends on which of ``dataset`` and ``testing`` are provided:
 
-    - ``dataset=None, testing=None``: training-only mode. ``training`` (and ``validation``
-      if given) must be pre-built :class:`CoreTriplesFactory` instances. Returns
-      ``testing=None``; evaluation will fail unless a testing factory is supplied at
-      evaluation time.
+    - ``dataset=None, testing=None``: training-only mode. ``training`` (and
+      ``validation`` if given) must be pre-built :class:`CoreTriplesFactory` instances.
+      Returns ``testing=None``; evaluation will fail unless a testing factory is
+      supplied at evaluation time.
     - ``dataset=None, testing=provided``: explicit factories. Passed directly to
-      :func:`get_dataset`, which accepts pre-built factories or path strings (but not mixed).
+      :func:`get_dataset`, which accepts pre-built factories or path strings (but not
+      mixed).
     - ``dataset=provided, testing=None``: named dataset. Testing comes from the dataset;
       passing ``training``/``testing`` alongside raises :exc:`ValueError`.
     - ``dataset=provided, testing=provided``: raises :exc:`ValueError` (ambiguous).
@@ -1481,10 +1504,11 @@ def resolve_pipeline(
 ) -> ResolutionResult:
     """Resolve all pipeline components into a :class:`ResolutionResult` without running training.
 
-    Use :meth:`ResolutionResult.train` to run training and :meth:`TrainResult.evaluate` to run
-    evaluation, or use the higher-level :func:`pipeline` convenience function.
+    Use :meth:`ResolutionResult.train` to run training and :meth:`TrainResult.evaluate`
+    to run evaluation, or use the higher-level :func:`pipeline` convenience function.
 
-    :returns: A :class:`ResolutionResult` holding all resolved components ready for training.
+    :returns: A :class:`ResolutionResult` holding all resolved components ready for
+        training.
     """
     if training_kwargs is None:
         training_kwargs = {}
@@ -1670,121 +1694,106 @@ def pipeline(
 ) -> PipelineResult:
     """Train and evaluate a model.
 
-    :param dataset:
-        The name of the dataset (a key for the :data:`~pykeen.datasets.dataset_resolver`) or the
-        :class:`~pykeen.datasets.Dataset` instance. Alternatively, the training triples factory (``training``), testing
-        triples factory (``testing``), and validation triples factory (``validation``; optional) can be specified.
-    :param dataset_kwargs:
-        The keyword arguments passed to the dataset upon instantiation
-    :param training:
-        A triples factory with training instances or path to the training file if a a dataset was not specified
-    :param testing:
-        A triples factory with training instances or path to the test file if a dataset was not specified
-    :param validation:
-        A triples factory with validation instances or path to the validation file if a dataset was not specified
-    :param evaluation_entity_whitelist:
-        Optional restriction of evaluation to triples containing *only* these entities. Useful if the downstream task
-        is only interested in certain entities, but the relational patterns with other entities improve the entity
-        embedding quality.
-    :param evaluation_relation_whitelist:
-        Optional restriction of evaluation to triples containing *only* these relations. Useful if the downstream task
-        is only interested in certain relation, but the relational patterns with other relations improve the entity
-        embedding quality.
-
-    :param model:
-        The name of the model, subclass of :class:`~pykeen.models.Model`, or an instance of
-        :class:`~pykeen.models.Model`. Can be given as None if the ``interaction`` keyword is used.
-    :param model_kwargs:
-        Keyword arguments to pass to the model class on instantiation
-    :param interaction: The name of the interaction class, a subclass of :class:`~pykeen.nn.modules.Interaction`,
-        or an instance of :class:`~pykeen.nn.modules.Interaction`. Can not be given when there is also a model.
-    :param interaction_kwargs:
-        Keyword arguments to pass during instantiation of the interaction class. Only use with ``interaction``.
-    :param dimensions:
-        Dimensions to assign to the embeddings of the interaction. Only use with ``interaction``.
-
-    :param loss:
-        The name of the loss or the loss class.
-    :param loss_kwargs:
-        Keyword arguments to pass to the loss on instantiation
-
-    :param regularizer:
-        The name of the regularizer or the regularizer class.
-    :param regularizer_kwargs:
-        Keyword arguments to pass to the regularizer on instantiation
-
-    :param optimizer:
-        The name of the optimizer or the optimizer class. Defaults to :class:`torch.optim.Adagrad`.
-    :param optimizer_kwargs:
-        Keyword arguments to pass to the optimizer on instantiation
-    :param clear_optimizer:
-        Whether to delete the optimizer instance after training. As the optimizer might have additional memory
-        consumption due to e.g. moments in Adam, this is the default option. If you want to continue training, you
-        should set it to False, as the optimizer's internal parameter will get lost otherwise.
-
-    :param lr_scheduler:
-        The name of the lr_scheduler or the lr_scheduler class.
+    :param dataset: The name of the dataset (a key for the
+        :data:`~pykeen.datasets.dataset_resolver`) or the
+        :class:`~pykeen.datasets.Dataset` instance. Alternatively, the training triples
+        factory (``training``), testing triples factory (``testing``), and validation
+        triples factory (``validation``; optional) can be specified.
+    :param dataset_kwargs: The keyword arguments passed to the dataset upon
+        instantiation
+    :param training: A triples factory with training instances or path to the training
+        file if a a dataset was not specified
+    :param testing: A triples factory with training instances or path to the test file
+        if a dataset was not specified
+    :param validation: A triples factory with validation instances or path to the
+        validation file if a dataset was not specified
+    :param evaluation_entity_whitelist: Optional restriction of evaluation to triples
+        containing *only* these entities. Useful if the downstream task is only
+        interested in certain entities, but the relational patterns with other entities
+        improve the entity embedding quality.
+    :param evaluation_relation_whitelist: Optional restriction of evaluation to triples
+        containing *only* these relations. Useful if the downstream task is only
+        interested in certain relation, but the relational patterns with other relations
+        improve the entity embedding quality.
+    :param model: The name of the model, subclass of :class:`~pykeen.models.Model`, or
+        an instance of :class:`~pykeen.models.Model`. Can be given as None if the
+        ``interaction`` keyword is used.
+    :param model_kwargs: Keyword arguments to pass to the model class on instantiation
+    :param interaction: The name of the interaction class, a subclass of
+        :class:`~pykeen.nn.modules.Interaction`, or an instance of
+        :class:`~pykeen.nn.modules.Interaction`. Can not be given when there is also a
+        model.
+    :param interaction_kwargs: Keyword arguments to pass during instantiation of the
+        interaction class. Only use with ``interaction``.
+    :param dimensions: Dimensions to assign to the embeddings of the interaction. Only
+        use with ``interaction``.
+    :param loss: The name of the loss or the loss class.
+    :param loss_kwargs: Keyword arguments to pass to the loss on instantiation
+    :param regularizer: The name of the regularizer or the regularizer class.
+    :param regularizer_kwargs: Keyword arguments to pass to the regularizer on
+        instantiation
+    :param optimizer: The name of the optimizer or the optimizer class. Defaults to
+        :class:`torch.optim.Adagrad`.
+    :param optimizer_kwargs: Keyword arguments to pass to the optimizer on instantiation
+    :param clear_optimizer: Whether to delete the optimizer instance after training. As
+        the optimizer might have additional memory consumption due to e.g. moments in
+        Adam, this is the default option. If you want to continue training, you should
+        set it to False, as the optimizer's internal parameter will get lost otherwise.
+    :param lr_scheduler: The name of the lr_scheduler or the lr_scheduler class.
         Defaults to :class:`torch.optim.lr_scheduler.ExponentialLR`.
-    :param lr_scheduler_kwargs:
-        Keyword arguments to pass to the lr_scheduler on instantiation
-
-    :param training_loop:
-        The name of the training loop's training approach (``'slcwa'`` or ``'lcwa'``) or the training loop class.
-        Defaults to :class:`~pykeen.training.SLCWATrainingLoop`.
-    :param training_loop_kwargs:
-        Keyword arguments to pass to the training loop on instantiation
-    :param negative_sampler:
-        The name of the negative sampler (``'basic'`` or ``'bernoulli'``) or the negative sampler class.
-        Only allowed when training with sLCWA.
-        Defaults to :class:`~pykeen.sampling.BasicNegativeSampler`.
-    :param negative_sampler_kwargs:
-        Keyword arguments to pass to the negative sampler class on instantiation
-
-    :param epochs:
-        A shortcut for setting the ``num_epochs`` key in the ``training_kwargs`` dict.
-    :param training_kwargs:
-        Keyword arguments to pass to the training loop's train function on call
-    :param stopper:
-        What kind of stopping to use. Default to no stopping, can be set to 'early'.
-    :param stopper_kwargs:
-        Keyword arguments to pass to the stopper upon instantiation.
-
-    :param evaluator:
-        The name of the evaluator or an evaluator class. Defaults to :class:`~pykeen.evaluation.RankBasedEvaluator`.
-    :param evaluator_kwargs:
-        Keyword arguments to pass to the evaluator on instantiation
-    :param evaluation_kwargs:
-        Keyword arguments to pass to the evaluator's evaluate function on call
-
-    :param result_tracker: Either none (will result in a Python result tracker),
-        a single tracker (as either a class, instance, or string for class name), or a list
-        of trackers (as either a class, instance, or string for class name
-    :param result_tracker_kwargs: Either none (will use all defaults), a single dictionary
-        (will be used for all trackers), or a list of dictionaries with the same length
-        as the result trackers
-
-    :param metadata:
-        A JSON dictionary to store with the experiment
-    :param use_testing_data:
-        If true, use the testing triples. Otherwise, use the validation triples. Defaults to true - use testing triples.
-    :param device: The device or device name to run on. If none is given, the device will be looked up with
-        :func:`~pykeen.utils.resolve_device`.
-    :param random_seed: The random seed to use. If none is specified, one will be assigned before any code
-        is run for reproducibility purposes. In the returned :class:`PipelineResult` instance, it can be accessed
-        through ``random_seed``.
-    :param evaluation_fallback:
-        If true, in cases where the evaluation failed using the GPU it will fall back to using a smaller batch size or
-        in the last instance evaluate on the CPU, if even the smallest possible batch size is too big for the GPU.
-    :param filter_validation_when_testing:
-        If true, during the evaluating of the test dataset, validation triples are added to the set of known positive
-        triples, which are filtered out when performing filtered evaluation following the approach described by
-        [bordes2013]_. This should be explicitly set to false only in the scenario that you are training a single
-        model using the pipeline and evaluating with the testing set, but never using the validation set for
-        optimization at all. This is a very atypical scenario, so it is left as true by default to promote
-        comparability to previous publications.
-    :param use_tqdm:
-        Globally set the usage of tqdm progress bars. Typically more useful to set to false, since the training
-        loop and evaluation have it turned on by default.
+    :param lr_scheduler_kwargs: Keyword arguments to pass to the lr_scheduler on
+        instantiation
+    :param training_loop: The name of the training loop's training approach (``'slcwa'``
+        or ``'lcwa'``) or the training loop class. Defaults to
+        :class:`~pykeen.training.SLCWATrainingLoop`.
+    :param training_loop_kwargs: Keyword arguments to pass to the training loop on
+        instantiation
+    :param negative_sampler: The name of the negative sampler (``'basic'`` or
+        ``'bernoulli'``) or the negative sampler class. Only allowed when training with
+        sLCWA. Defaults to :class:`~pykeen.sampling.BasicNegativeSampler`.
+    :param negative_sampler_kwargs: Keyword arguments to pass to the negative sampler
+        class on instantiation
+    :param epochs: A shortcut for setting the ``num_epochs`` key in the
+        ``training_kwargs`` dict.
+    :param training_kwargs: Keyword arguments to pass to the training loop's train
+        function on call
+    :param stopper: What kind of stopping to use. Default to no stopping, can be set to
+        'early'.
+    :param stopper_kwargs: Keyword arguments to pass to the stopper upon instantiation.
+    :param evaluator: The name of the evaluator or an evaluator class. Defaults to
+        :class:`~pykeen.evaluation.RankBasedEvaluator`.
+    :param evaluator_kwargs: Keyword arguments to pass to the evaluator on instantiation
+    :param evaluation_kwargs: Keyword arguments to pass to the evaluator's evaluate
+        function on call
+    :param result_tracker: Either none (will result in a Python result tracker), a
+        single tracker (as either a class, instance, or string for class name), or a
+        list of trackers (as either a class, instance, or string for class name
+    :param result_tracker_kwargs: Either none (will use all defaults), a single
+        dictionary (will be used for all trackers), or a list of dictionaries with the
+        same length as the result trackers
+    :param metadata: A JSON dictionary to store with the experiment
+    :param use_testing_data: If true, use the testing triples. Otherwise, use the
+        validation triples. Defaults to true - use testing triples.
+    :param device: The device or device name to run on. If none is given, the device
+        will be looked up with :func:`~pykeen.utils.resolve_device`.
+    :param random_seed: The random seed to use. If none is specified, one will be
+        assigned before any code is run for reproducibility purposes. In the returned
+        :class:`PipelineResult` instance, it can be accessed through ``random_seed``.
+    :param evaluation_fallback: If true, in cases where the evaluation failed using the
+        GPU it will fall back to using a smaller batch size or in the last instance
+        evaluate on the CPU, if even the smallest possible batch size is too big for the
+        GPU.
+    :param filter_validation_when_testing: If true, during the evaluating of the test
+        dataset, validation triples are added to the set of known positive triples,
+        which are filtered out when performing filtered evaluation following the
+        approach described by [bordes2013]_. This should be explicitly set to false only
+        in the scenario that you are training a single model using the pipeline and
+        evaluating with the testing set, but never using the validation set for
+        optimization at all. This is a very atypical scenario, so it is left as true by
+        default to promote comparability to previous publications.
+    :param use_tqdm: Globally set the usage of tqdm progress bars. Typically more useful
+        to set to false, since the training loop and evaluation have it turned on by
+        default.
 
     :returns: A pipeline result package.
     """

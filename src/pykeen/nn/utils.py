@@ -22,13 +22,10 @@ logger = logging.getLogger(__name__)
 
 
 def iter_matrix_power(matrix: torch.Tensor, max_iter: int) -> Iterable[torch.Tensor]:
-    """
-    Iterate over matrix powers.
+    """Iterate over matrix powers.
 
-    :param matrix: shape: `(n, n)`
-        the square matrix
-    :param max_iter:
-        the maximum number of iterations.
+    :param matrix: shape: `(n, n)` the square matrix
+    :param max_iter: the maximum number of iterations.
 
     :yields: increasing matrix powers
     """
@@ -49,17 +46,16 @@ def iter_matrix_power(matrix: torch.Tensor, max_iter: int) -> Iterable[torch.Ten
 
 
 def safe_diagonal(matrix: torch.Tensor) -> torch.Tensor:
-    """
-    Extract diagonal from a potentially sparse matrix.
+    """Extract diagonal from a potentially sparse matrix.
 
-    .. note ::
-        this is a work-around as long as :func:`torch.diagonal` does not work for sparse tensors
+    .. note::
 
-    :param matrix: shape: `(n, n)`
-        the matrix
+        this is a work-around as long as :func:`torch.diagonal` does not work for sparse
+        tensors
 
-    :return: shape: `(n,)`
-        the diagonal values.
+    :param matrix: shape: `(n, n)` the matrix
+
+    :returns: shape: `(n,)` the diagonal values.
     """
     if not matrix.is_sparse:
         return torch.diagonal(matrix)
@@ -82,22 +78,21 @@ def use_horizontal_stacking(
     input_dim: int,
     output_dim: int,
 ) -> bool:
-    """
-    Determine a stacking direction based on the input and output dimension.
+    """Determine a stacking direction based on the input and output dimension.
 
-    The vertical stacking approach is suitable for low dimensional input and high dimensional output,
-    because the projection to low dimensions is done first. While the horizontal stacking approach is good
-    for high dimensional input and low dimensional output as the projection to high dimension is done last.
+    The vertical stacking approach is suitable for low dimensional input and high
+    dimensional output, because the projection to low dimensions is done first. While
+    the horizontal stacking approach is good for high dimensional input and low
+    dimensional output as the projection to high dimension is done last.
 
-    :param input_dim:
-        the layer's input dimension
-    :param output_dim:
-        the layer's output dimension
+    :param input_dim: the layer's input dimension
+    :param output_dim: the layer's output dimension
 
-    :return:
-        whether to use horizontal (True) or vertical stacking
+    :returns: whether to use horizontal (True) or vertical stacking
 
-    .. seealso :: [thanapalasingam2021]_
+    .. seealso::
+
+        [thanapalasingam2021]_
     """
     return input_dim > output_dim
 
@@ -111,33 +106,25 @@ def adjacency_tensor_to_stacked_matrix(
     edge_weights: FloatTensor | None = None,
     horizontal: bool = True,
 ) -> torch.Tensor:
-    """
-    Stack adjacency matrices as described in [thanapalasingam2021]_.
+    """Stack adjacency matrices as described in [thanapalasingam2021]_.
 
-    This method re-arranges the (sparse) adjacency tensor of shape
-    `(num_entities, num_relations, num_entities)` to a sparse adjacency matrix of shape
-    `(num_entities, num_relations * num_entities)` (horizontal stacking) or
-    `(num_entities * num_relations, num_entities)` (vertical stacking). Thereby, we can perform the relation-specific
-    message passing of R-GCN by a single sparse matrix multiplication (and some additional pre- and/or
-    post-processing) of the inputs.
+    This method re-arranges the (sparse) adjacency tensor of shape `(num_entities,
+    num_relations, num_entities)` to a sparse adjacency matrix of shape `(num_entities,
+    num_relations * num_entities)` (horizontal stacking) or `(num_entities *
+    num_relations, num_entities)` (vertical stacking). Thereby, we can perform the
+    relation-specific message passing of R-GCN by a single sparse matrix multiplication
+    (and some additional pre- and/or post-processing) of the inputs.
 
-    :param num_relations:
-        the number of relations
-    :param num_entities:
-        the number of entities
-    :param source: shape: (num_triples,)
-        the source entity indices
-    :param target: shape: (num_triples,)
-        the target entity indices
-    :param edge_type: shape: (num_triples,)
-        the edge type, i.e., relation ID
-    :param edge_weights: shape: (num_triples,)
-        scalar edge weights
-    :param horizontal:
-        whether to use horizontal or vertical stacking
+    :param num_relations: the number of relations
+    :param num_entities: the number of entities
+    :param source: shape: (num_triples,) the source entity indices
+    :param target: shape: (num_triples,) the target entity indices
+    :param edge_type: shape: (num_triples,) the edge type, i.e., relation ID
+    :param edge_weights: shape: (num_triples,) scalar edge weights
+    :param horizontal: whether to use horizontal or vertical stacking
 
-    :return: shape: `(num_entities * num_relations, num_entities)` or `(num_entities, num_entities * num_relations)`
-        the stacked adjacency matrix
+    :returns: shape: `(num_entities * num_relations, num_entities)` or `(num_entities,
+        num_entities * num_relations)` the stacked adjacency matrix
     """
     offset = edge_type * num_entities
     if horizontal:
@@ -164,8 +151,7 @@ class ShapeError(BaseShapeError):
     """An error for a mismatch in shapes."""
 
     def __init__(self, shape: Sequence[int], reference: Sequence[int]) -> None:
-        """
-        Initialize the error.
+        """Initialize the error.
 
         :param shape: the mismatching shape
         :param reference: the expected shape
@@ -174,21 +160,16 @@ class ShapeError(BaseShapeError):
 
     @classmethod
     def verify(cls, shape: OneOrSequence[int], reference: OneOrSequence[int] | None) -> Sequence[int]:
-        """
-        Raise an exception if the shape does not match the reference.
+        """Raise an exception if the shape does not match the reference.
 
         This method normalizes the shapes first.
 
-        :param shape:
-            the shape to check
-        :param reference:
-            the reference shape. If None, the shape always matches.
+        :param shape: the shape to check
+        :param reference: the reference shape. If None, the shape always matches.
 
-        :raises ShapeError:
-            if the two shapes do not match.
+        :returns: the normalized shape
 
-        :return:
-            the normalized shape
+        :raises ShapeError: if the two shapes do not match.
         """
         shape = upgrade_to_sequence(shape)
         if reference is None:
@@ -206,13 +187,10 @@ def apply_optional_bn(x: FloatTensor, batch_norm: torch.nn.BatchNorm1d | None = 
 
     Supports multiple batch dimensions.
 
-    :param x: shape: ``(..., d)```
-        The input tensor.
-    :param batch_norm:
-        An optional batch normalization layer.
+    :param x: shape: ``(..., d)``` The input tensor.
+    :param batch_norm: An optional batch normalization layer.
 
-    :return: shape: ``(..., d)```
-        The normalized tensor.
+    :returns: shape: ``(..., d)``` The normalized tensor.
     """
     if batch_norm is None:
         return x
