@@ -1005,8 +1005,8 @@ class GeometricMeanRank(RankBasedMetric):
             &= \exp \sum \limits_{i=1}^{n} (\log H_{-w_i/W}(C_i) - \log C_i) \\
             &= \exp \left( \sum \limits_{i=1}^{n} \log H_{-w_i/W}(C_i) - \sum \limits_{i=1}^{n} \log C_i \right)
 
-    where $C_i$ denotes the number of candidates for ranking task $i$, and $H_p(c)$ denotes
-    the generalized harmonic number, cf. :func:`generalized_harmonic_numbers`.
+    where $C_i$ denotes the number of candidates for ranking task $i$, and $H_p(c)$
+    denotes the generalized harmonic number, cf. :func:`generalized_harmonic_numbers`.
     ---
     link: https://arxiv.org/abs/2203.07544
     description: The geometric mean over all ranks.
