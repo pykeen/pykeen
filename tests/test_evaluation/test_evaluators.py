@@ -313,8 +313,9 @@ def test_macro_finalize_multi_unique_keys():
 def test_macro_finalize_multi_uses_weights():
     """Test that the macro bootstrap is centered around the macro-, not the micro-averaged value.
 
-    40 triples share a single key and have rank 1; 10 triples have unique keys and the worst rank (10). Thus, the
-    micro-averaged MRR is (40 + 10 * 0.1) / 50 = 0.82, while the macro-averaged MRR is (1 + 10 * 0.1) / 11 = 2 / 11.
+    40 triples share a single key and have rank 1; 10 triples have unique keys and the
+    worst rank (10). Thus, the micro-averaged MRR is (40 + 10 * 0.1) / 50 = 0.82, while
+    the macro-averaged MRR is (1 + 10 * 0.1) / 11 = 2 / 11.
     """
     num_entities = 10
     true_ranks = [1] * 40 + [num_entities] * 10
@@ -768,8 +769,8 @@ class TestEvaluationFiltering(unittest.TestCase):
     def test_evaluation_unfiltered(self):
         """Test that the raw (unfiltered) ranking protocol is supported.
 
-        Filtering only decides whether the *other* positives are masked out; the true score - and thus a rank - is
-        available either way.
+        Filtering only decides whether the *other* positives are masked out; the true
+        score - and thus a rank - is available either way.
         """
         eval_results = RankBasedEvaluator(filtered=False).evaluate(
             model=self.model,
