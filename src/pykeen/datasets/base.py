@@ -84,13 +84,14 @@ def dataset_similarity(a: Dataset, b: Dataset, metric: str | None = None) -> flo
 
     :param a: The reference dataset
     :param b: The target dataset
-    :param metric: The similarity metric to use. Defaults to `tanimoto`. Could either be a symmetric or asymmetric
-        metric.
+    :param metric: The similarity metric to use. Defaults to `tanimoto`. Could either be
+        a symmetric or asymmetric metric.
 
-    :returns: A scalar value between 0 and 1 where closer to 1 means the datasets are more similar based on the metric.
+    :returns: A scalar value between 0 and 1 where closer to 1 means the datasets are
+        more similar based on the metric.
 
-    :raises ValueError: if an invalid metric type is passed. Right now, there's only `tanimoto`, but this could change
-        in later.
+    :raises ValueError: if an invalid metric type is passed. Right now, there's only
+        `tanimoto`, but this could change in later.
     """
     if metric == "tanimoto" or metric is None:
         return splits_similarity(a._tup(), b._tup())
@@ -428,23 +429,29 @@ class Dataset(ExtraReprMixin):
 
         >>> from pykeen.datasets import get_dataset
         >>> full_dataset = get_dataset(dataset="nations")
-        >>> restricted_dataset = full_dataset.restrict(entities={"burma", "china", "india", "indonesia"})
+        >>> restricted_dataset = full_dataset.restrict(
+        ...     entities={"burma", "china", "india", "indonesia"}
+        ... )
 
-        :param entities: The entities to keep (or discard, cf. `invert_entity_selection`). `None` corresponds to
-            selecting all entities (but is handled more efficiently).
-        :param relations: The relations to keep (or discard, cf. `invert_relation_selection`). `None` corresponds to
-            selecting all relations (but is handled more efficiently).
-        :param invert_entity_selection: Whether to invert the entity selection, i.e., discard the selected entities
-            rather than all remaining ones.
-        :param invert_relation_selection: Whether to invert the relation selection, i.e., discard the selected relations
-            rather than all remaining ones.
+        :param entities: The entities to keep (or discard, cf.
+            `invert_entity_selection`). `None` corresponds to selecting all entities
+            (but is handled more efficiently).
+        :param relations: The relations to keep (or discard, cf.
+            `invert_relation_selection`). `None` corresponds to selecting all relations
+            (but is handled more efficiently).
+        :param invert_entity_selection: Whether to invert the entity selection, i.e.,
+            discard the selected entities rather than all remaining ones.
+        :param invert_relation_selection: Whether to invert the relation selection,
+            i.e., discard the selected relations rather than all remaining ones.
 
-        :returns: a new dataset with different entity and relation mappins and a restricted set of triples.
+        :returns: a new dataset with different entity and relation mappins and a
+            restricted set of triples.
 
         .. warning::
 
-            This is different to :meth:`~pykeen.triples.CoreTriplesFactory.new_with_restriction` as it
-            does modify the label to id mapping.
+            This is different to
+            :meth:`~pykeen.triples.CoreTriplesFactory.new_with_restriction` as it does
+            modify the label to id mapping.
         """
         # early termination for simple case
         if entities is None and relations is None:
@@ -658,8 +665,9 @@ class LazyDataset(Dataset, ABC):
     def _help_cache(self, cache_root: str | pathlib.Path | None) -> pathlib.Path:
         """Get the appropriate cache root directory.
 
-        :param cache_root: If none is passed, defaults to a subfolder of the PyKEEN home directory defined in
-            :data:`~pykeen.constants.PYKEEN_HOME`. The subfolder is named based on the class inheriting from
+        :param cache_root: If none is passed, defaults to a subfolder of the PyKEEN home
+            directory defined in :data:`~pykeen.constants.PYKEEN_HOME`. The subfolder is
+            named based on the class inheriting from
             :class:`~pykeen.datasets.base.Dataset`.
 
         :returns: A path object for the calculated cache root directory
@@ -753,9 +761,11 @@ class PathDataset(SourceDataSet):
     ) -> None:
         """Initialize the dataset.
 
-        :param training_path: Path to the training triples file or training triples file.
+        :param training_path: Path to the training triples file or training triples
+            file.
         :param testing_path: Path to the testing triples file or testing triples file.
-        :param validation_path: Path to the validation triples file or validation triples file.
+        :param validation_path: Path to the validation triples file or validation
+            triples file.
         """
         super().__init__(
             training_source=SimpleSource(pathlib.Path(training_path)),
@@ -792,11 +802,12 @@ class UnpackedRemoteDataset(SourceDataSet):
         :param training_url: The URL of the training file
         :param testing_url: The URL of the testing file
         :param validation_url: The URL of the validation file
-        :param cache_root: An optional directory to store the extracted files. Is none is given, the default PyKEEN
-            directory is used. This is defined either by the environment variable ``PYKEEN_HOME`` or defaults to
-            ``~/.pykeen``.
+        :param cache_root: An optional directory to store the extracted files. Is none
+            is given, the default PyKEEN directory is used. This is defined either by
+            the environment variable ``PYKEEN_HOME`` or defaults to ``~/.pykeen``.
         :param force: If true, redownload any cached files
-        :param download_kwargs: Keyword arguments to pass to :func:`pystow.utils.download`
+        :param download_kwargs: Keyword arguments to pass to
+            :func:`pystow.utils.download`
         """
         if download_kwargs is None:
             download_kwargs = {}
@@ -845,13 +856,16 @@ class PackedRemoteDataSet(SourceDataSet):
         """Initialize dataset.
 
         :param url: The url where to download the dataset from.
-        :param relative_training_path: The path inside the cache root where the training path gets extracted
-        :param relative_testing_path: The path inside the cache root where the testing path gets extracted
-        :param relative_validation_path: The path inside the cache root where the validation path gets extracted
+        :param relative_training_path: The path inside the cache root where the training
+            path gets extracted
+        :param relative_testing_path: The path inside the cache root where the testing
+            path gets extracted
+        :param relative_validation_path: The path inside the cache root where the
+            validation path gets extracted
         :param force: whether files should be re-downloaded
-        :param cache_root: An optional directory to store the extracted files. Is none is given, the default PyKEEN
-            directory is used. This is defined either by the environment variable ``PYKEEN_HOME`` or defaults to
-            ``~/.pykeen``.
+        :param cache_root: An optional directory to store the extracted files. Is none
+            is given, the default PyKEEN directory is used. This is defined either by
+            the environment variable ``PYKEEN_HOME`` or defaults to ``~/.pykeen``.
         """
         name = name_from_url(url)
         path = self._help_cache(cache_root).joinpath(name)
@@ -986,11 +1000,13 @@ class CompressedSingleDataset(TabbedDataset):
 
         :param url: The url where to download the dataset from
         :param relative_path: The path inside the archive to the contained dataset.
-        :param name: The name of the file. If not given, tries to get the name from the end of the URL
-        :param cache_root: An optional directory to store the extracted files. Is none is given, the default PyKEEN
-            directory is used. This is defined either by the environment variable ``PYKEEN_HOME`` or defaults to
-            ``~/.pykeen``.
-        :param download_kwargs: Keyword arguments to pass through to :func:`pystow.utils.download`.
+        :param name: The name of the file. If not given, tries to get the name from the
+            end of the URL
+        :param cache_root: An optional directory to store the extracted files. Is none
+            is given, the default PyKEEN directory is used. This is defined either by
+            the environment variable ``PYKEEN_HOME`` or defaults to ``~/.pykeen``.
+        :param download_kwargs: Keyword arguments to pass through to
+            :func:`pystow.utils.download`.
         :param force: whether files should be re-downloaded
         """
         if not name:
@@ -1047,11 +1063,13 @@ class SingleTabbedDataset(TabbedDataset):
         """Initialize dataset.
 
         :param url: The url where to download the dataset from
-        :param name: The name of the file. If not given, tries to get the name from the end of the URL
-        :param cache_root: An optional directory to store the extracted files. Is none is given, the default PyKEEN
-            directory is used. This is defined either by the environment variable ``PYKEEN_HOME`` or defaults to
-            ``~/.pykeen``.
-        :param download_kwargs: Keyword arguments to pass through to :func:`pystow.utils.download`.
+        :param name: The name of the file. If not given, tries to get the name from the
+            end of the URL
+        :param cache_root: An optional directory to store the extracted files. Is none
+            is given, the default PyKEEN directory is used. This is defined either by
+            the environment variable ``PYKEEN_HOME`` or defaults to ``~/.pykeen``.
+        :param download_kwargs: Keyword arguments to pass through to
+            :func:`pystow.utils.download`.
         :param force: whether files should be re-downloaded
         """
         name = name or name_from_url(url)

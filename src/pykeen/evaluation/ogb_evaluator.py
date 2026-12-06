@@ -106,7 +106,8 @@ def evaluate_ogb(
 
             the evaluation triples have to match with the stored explicit negatives
 
-    :param device: The device on which the evaluation shall be run. If None is given, use the model's device.
+    :param device: The device on which the evaluation shall be run. If None is given,
+        use the model's device.
     :param batch_size: the batch size
     :param slice_size: >0 The divisor for the scoring function when using slicing.
     :param use_tqdm: Should a progress bar be displayed?
@@ -116,7 +117,8 @@ def evaluate_ogb(
     :returns: the evaluation results
 
     :raises ImportError: if ogb is not installed
-    :raises ValueError: if illegal ``additional_filter_triples`` argument is given in the kwargs
+    :raises ValueError: if illegal ``additional_filter_triples`` argument is given in
+        the kwargs
     """
     try:
         import ogb.linkproppred

@@ -1,17 +1,4 @@
-"""A command line interface for PyKEEN.
-
-Why does this file exist, and why not put this in ``__main__``? You might be tempted to import things from ``__main__``
-later, but that will cause problems - the code will get executed twice:
-
-- When you run ``python -m pykeen`` python will execute``__main__.py`` as a script. That means there won't be any
-  ``pykeen.__main__`` in ``sys.modules``.
-- When you import __main__ it will get executed again (as a module) because there's no ``pykeen.__main__`` in
-  ``sys.modules``.
-
-.. seealso::
-
-    http://click.pocoo.org/5/setuptools/#setuptools-integration
-"""
+"""A command line interface for PyKEEN."""
 
 import importlib
 import inspect
@@ -125,8 +112,8 @@ def _get_resolver_lines2(
     :param link_fmt: the link format
     :param skip: classes to skip
     :param top_k: the number of module levels to keep in the displayed reference
-    :param link_top_k: the number of module levels to keep in the link target, i.e., the module where the
-        documentation lists the class
+    :param link_top_k: the number of module levels to keep in the link target, i.e., the
+        module where the documentation lists the class
     """
     for _, clsx in sorted(resolver.lookup_dict.items()):
         if skip and clsx in skip:
