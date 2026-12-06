@@ -1,8 +1,9 @@
 """Anchor selection for NodePiece.
 
-An anchor selection method selects a given number of entities from the KG which serve as *anchors* to describe other
-entities. Most of these methods rely on some form of `(graph) centrality measure
-<https://en.wikipedia.org/wiki/Centrality>`_ to select central entities.
+An anchor selection method selects a given number of entities from the KG which serve as
+*anchors* to describe other entities. Most of these methods rely on some form of
+`(graph) centrality measure <https://en.wikipedia.org/wiki/Centrality>`_ to select
+central entities.
 """
 
 import logging
@@ -51,11 +52,12 @@ class AnchorSelection(ExtraReprMixin, ABC):
 
         .. note::
 
-            the number of selected anchors may be smaller than $k$, if there are less entities present in the edge
-            index.
+            the number of selected anchors may be smaller than $k$, if there are less
+            entities present in the edge index.
 
         :param edge_index: shape: (m, 2) the edge_index, i.e., adjacency list.
-        :param known_anchors: numpy.ndarray an array of already known anchors for getting only unique anchors
+        :param known_anchors: numpy.ndarray an array of already known anchors for
+            getting only unique anchors
 
         :returns: (k,) the selected entity ids
         """
@@ -74,13 +76,15 @@ class AnchorSelection(ExtraReprMixin, ABC):
 
         .. note::
 
-            the output size may be smaller, if there are not enough candidates remaining.
+            the output size may be smaller, if there are not enough candidates
+            remaining.
 
-        :param anchor_ranking: shape: (n,) the anchor node IDs sorted by preference, where the first one is the most
-            preferable.
+        :param anchor_ranking: shape: (n,) the anchor node IDs sorted by preference,
+            where the first one is the most preferable.
         :param known_anchors: shape: (m,) a collection of already known anchors
 
-        :returns: shape: (m + num_anchors,) the extended anchors, i.e., the known ones and `num_anchors` novel ones.
+        :returns: shape: (m + num_anchors,) the extended anchors, i.e., the known ones
+            and `num_anchors` novel ones.
         """
         if known_anchors is None:
             return anchor_ranking[: self.num_anchors]
@@ -103,11 +107,12 @@ class SingleSelection(AnchorSelection, ABC):
 
         .. note::
 
-            the number of selected anchors may be smaller than $k$, if there are less entities present in the edge
-            index.
+            the number of selected anchors may be smaller than $k$, if there are less
+            entities present in the edge index.
 
         :param edge_index: shape: (m, 2) the edge_index, i.e., adjacency list.
-        :param known_anchors: numpy.ndarray an array of already known anchors for getting only unique anchors
+        :param known_anchors: numpy.ndarray an array of already known anchors for
+            getting only unique anchors
 
         :returns: (k,) the selected entity ids
         """
@@ -150,7 +155,8 @@ class PageRankAnchorSelection(SingleSelection):
         """Initialize the selection strategy.
 
         :param num_anchors: the number of anchors to select
-        :param kwargs: additional keyword-based parameters passed to :func:`torch_ppr.page_rank`.
+        :param kwargs: additional keyword-based parameters passed to
+            :func:`torch_ppr.page_rank`.
         """
         super().__init__(num_anchors=num_anchors)
         self.kwargs = kwargs
@@ -198,13 +204,14 @@ class MixtureAnchorSelection(AnchorSelection):
     ) -> None:
         """Initialize the selection strategy.
 
-        :param selections: the individual selections. For the sake of selecting unique anchors, selections will be
-            executed in the given order eg, ['degree', 'pagerank'] will be executed differently from ['pagerank',
-            'degree']
+        :param selections: the individual selections. For the sake of selecting unique
+            anchors, selections will be executed in the given order eg, ['degree',
+            'pagerank'] will be executed differently from ['pagerank', 'degree']
         :param ratios: the ratios, cf. normalize_ratios. None means uniform ratios
-        :param selections_kwargs: additional keyword-based arguments for the individual selection strategies
-        :param kwargs: additional keyword-based arguments passed to AnchorSelection.__init__, in particular, the total
-            number of anchors.
+        :param selections_kwargs: additional keyword-based arguments for the individual
+            selection strategies
+        :param kwargs: additional keyword-based arguments passed to
+            AnchorSelection.__init__, in particular, the total number of anchors.
         """
         super().__init__(**kwargs)
         n_selections = len(selections)

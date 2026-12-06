@@ -1,20 +1,24 @@
 """A :class:`~pykeen.models.ERModel` can be constructed from :class:`~pykeen.nn.modules.Interaction`.
 
-The new style-class, :class:`~pykeen.models.ERModel` abstracts the interaction away from the representations
-such that different interactions can be used interchangeably. A new model can be constructed directly from the
-interaction module, given a ``dimensions`` mapping. In each :class:`~pykeen.nn.modules.Interaction`, there
-is a field called ``entity_shape`` and ``relation_shape`` that allows for using eigen-notation for defining
-the different dimensions of the model. Most models share the ``d`` dimensionality for both the entity and relation
-vectors. Some (but not all) exceptions are:
+The new style-class, :class:`~pykeen.models.ERModel` abstracts the interaction away from
+the representations such that different interactions can be used interchangeably. A new
+model can be constructed directly from the interaction module, given a ``dimensions``
+mapping. In each :class:`~pykeen.nn.modules.Interaction`, there is a field called
+``entity_shape`` and ``relation_shape`` that allows for using eigen-notation for
+defining the different dimensions of the model. Most models share the ``d``
+dimensionality for both the entity and relation vectors. Some (but not all) exceptions
+are:
 
-- :class:`~pykeen.nn.modules.RESCALInteraction`, which uses a square matrix for relations written as ``dd``
-- :class:`~pykeen.nn.modules.TransDInteraction`, which uses ``d`` for entity shape and ``e`` for a different
-  relation shape.
+- :class:`~pykeen.nn.modules.RESCALInteraction`, which uses a square matrix for
+  relations written as ``dd``
+- :class:`~pykeen.nn.modules.TransDInteraction`, which uses ``d`` for entity shape and
+  ``e`` for a different relation shape.
 
-With this in mind, you'll have to investigate the dimensions of the vectors through the PyKEEN documentation.
-If you're implementing your own, you have control over this and will know which dimensions to specify (though
-the ``d`` for both entities and relations is standard). As a shorthand for ``{'d': value}``, you can directly
-pass ``value`` for the dimension and it will be automatically interpreted as the ``{'d': value}``.
+With this in mind, you'll have to investigate the dimensions of the vectors through the
+PyKEEN documentation. If you're implementing your own, you have control over this and
+will know which dimensions to specify (though the ``d`` for both entities and relations
+is standard). As a shorthand for ``{'d': value}``, you can directly pass ``value`` for
+the dimension and it will be automatically interpreted as the ``{'d': value}``.
 
 Make a model class from lookup of an interaction module class:
 
@@ -23,18 +27,17 @@ Make a model class from lookup of an interaction module class:
 >>> embedding_dim = 3
 >>> model_cls = make_model_cls(
 ...     dimensions={"d": embedding_dim},
-...     interaction='TransE',
-...     interaction_kwargs={'p': 2},
+...     interaction="TransE",
+...     interaction_kwargs={"p": 2},
 ... )
 
 If there's only one dimension in the ``entity_shapes`` and ``relation_shapes``, it can
 be directly given as an integer as a shortcut.
 
->>> # Implicitly can also be written as:
 >>> model_cls_alt = make_model_cls(
 ...     dimensions=embedding_dim,
-...     interaciton='TransE',
-...     interaction_kwargs={'p': 2},
+...     interaciton="TransE",
+...     interaction_kwargs={"p": 2},
 ... )
 
 Make a model class from an interaction module class:
@@ -42,7 +45,7 @@ Make a model class from an interaction module class:
 >>> from pykeen.nn.modules import TransEInteraction
 >>> from pykeen.models import make_model_cls
 >>> embedding_dim = 3
->>> model_cls = make_model_cls({"d": embedding_dim}, TransEInteraction, {'p': 2})
+>>> model_cls = make_model_cls({"d": embedding_dim}, TransEInteraction, {"p": 2})
 
 Make a model class from an instantiated interaction module:
 
@@ -51,8 +54,8 @@ Make a model class from an instantiated interaction module:
 >>> embedding_dim = 3
 >>> model_cls = make_model_cls({"d": embedding_dim}, TransEInteraction(p=2))
 
-All of these model classes can be passed directly into the ``model``
-argument of :func:`~pykeen.pipeline.pipeline`.
+All of these model classes can be passed directly into the ``model`` argument of
+:func:`~pykeen.pipeline.pipeline`.
 """
 
 import logging
@@ -98,13 +101,10 @@ class DimensionError(ValueError):
     """Raised when the wrong dimensions were supplied."""
 
     def __init__(self, given, expected):
-        """
-        Initialize the error.
+        """Initialize the error.
 
-        :param given:
-            the given keys
-        :param expected:
-            the expected keys
+        :param given: the given keys
+        :param expected: the expected keys
         """
         self.given = given
         self.expected = expected
