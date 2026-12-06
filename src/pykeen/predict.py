@@ -813,17 +813,22 @@ class PartiallyRestrictedPredictionDataset(PredictionDataset):
 
         # train model; note: needs larger number of epochs to do something useful ;-)
         from pykeen.pipeline import pipeline
+
         result = pipeline(dataset="nations", model="mure", training_kwargs=dict(num_epochs=0))
 
         # create prediction dataset, where the head entities is from a set of European countries,
         # and the relations are connected to tourism
         from pykeen.predict import PartiallyRestrictedPredictionDataset
+
         heads = result.training.entities_to_ids(entities=["netherlands", "poland", "uk"])
-        relations = result.training.relations_to_ids(relations=["reltourism", "tourism", "tourism3"])
+        relations = result.training.relations_to_ids(
+            relations=["reltourism", "tourism", "tourism3"]
+        )
         dataset = PartiallyRestrictedPredictionDataset(heads=heads, relations=relations)
 
         # calculate all scores for this restricted set, and keep k=3 largest
         from pykeen.predict import consume_scores, TopKScoreConsumer
+
         consumer = TopKScoreConsumer(k=3)
         consume_scores(result.model, ds, consumer)
         score_pack = consumer.finalize()
