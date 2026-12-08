@@ -5,7 +5,7 @@ import torch
 
 from pykeen.datasets import Nations
 from pykeen.datasets.base import Dataset
-from pykeen.losses import BCEWithLogitsLoss, MarginRankingLoss
+from pykeen.losses import BCEWithLogitsLoss, MarginRankingLoss, SoftplusLoss
 from pykeen.models import UM, ComplEx, DistMult, RotatE, TransE
 from pykeen.sampling import BasicNegativeSampler, expand_corruption
 from pykeen.sampling.filtering import PythonSetFilterer
@@ -66,9 +66,6 @@ def _make_batches(*, filtered: bool = False, weighted: bool = False) -> tuple[Gr
 @pytest.mark.parametrize("weighted", [False, True])
 def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
     """Test that grouped and dense sLCWA batch processing yield the same loss for the same corruptions."""
-    if filtered and weighted:
-        pytest.skip("dense path does not mask neg_weights; not comparable when both filtered and weighted")
-
     torch.manual_seed(0)
     grouped_batch, dense_batch, dataset = _make_batches(filtered=filtered, weighted=weighted)
 
@@ -83,3 +80,30 @@ def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
         model=model, loss=loss, mode=None, batch=dense_batch, start=None, stop=None
     )
     torch.testing.assert_close(loss_grouped, loss_dense)
+
+
+def test_dense_filtered_weighted():
+    """Test that the dense path filters the negative weights alongside the negative scores."""
+    torch.manual_seed(0)
+    _, dense_batch, dataset = _make_batches(filtered=True, weighted=True)
+    mask = dense_batch["masks"]
+    # make sure that some negatives are actually filtered, otherwise the test is meaningless
+    assert not mask.all()
+
+    model = DistMult(triples_factory=dataset.training, random_seed=0)
+    model.eval()
+    loss = SoftplusLoss()
+
+    actual = SLCWATrainingLoop._process_batch_static(
+        model=model, loss=loss, mode=None, batch=dense_batch, start=None, stop=None
+    )
+
+    # manual computation: keep only the non-filtered negatives *and their weights*
+    with torch.no_grad():
+        positive_scores = model.score_hrt(dense_batch["positives"]).view(-1)
+        negative_scores = model.score_hrt(dense_batch["negatives"][mask])
+    scores = torch.cat([positive_scores, negative_scores.view(-1)])
+    labels = torch.cat([torch.ones_like(positive_scores), torch.zeros(negative_scores.numel())])
+    weights = torch.cat([dense_batch["pos_weights"].view(-1), dense_batch["neg_weights"][mask]])
+    expected = loss(x=scores, target=labels, weight=weights)
+    torch.testing.assert_close(actual.detach().view(()), expected)

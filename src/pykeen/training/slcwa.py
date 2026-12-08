@@ -168,14 +168,20 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         # send to device
         positive_batch = positive_batch[start:stop].to(device=model.device)
         negative_batch = negative_batch[start:stop]
+        if neg_weights is not None:
+            neg_weights = neg_weights[start:stop]
         if positive_filter is not None:
             positive_filter = positive_filter[start:stop]
             negative_batch = negative_batch[positive_filter]
+            # the negative weights have to be filtered alike, such that they stay aligned with the (filtered)
+            # negative scores, cf. _process_grouped_batch_static
+            if neg_weights is not None:
+                neg_weights = neg_weights[positive_filter]
             positive_filter = positive_filter.to(model.device)
         if pos_weights is not None:
             pos_weights = pos_weights[start:stop].to(device=model.device)
         if neg_weights is not None:
-            neg_weights = neg_weights[start:stop].to(device=model.device)
+            neg_weights = neg_weights.to(device=model.device)
         # Make it negative batch broadcastable (required for num_negs_per_pos > 1).
         negative_score_shape = negative_batch.shape[:-1]
         negative_batch = negative_batch.view(-1, 3)
