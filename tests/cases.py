@@ -504,6 +504,29 @@ class PointwiseLossTestCase(LossTestCase):
         )
         self._check_loss_value(loss_value)
 
+    def test_weighted_reduction(self):
+        """Test that sample weights are normalized consistently, i.e., the "mean" reduction is a weighted average."""
+        generator = torch.Generator().manual_seed(42)
+        logits = torch.randn(self.batch_size, self.num_entities, generator=generator)
+        labels = (torch.rand(self.batch_size, self.num_entities, generator=generator) > 0.8).float()
+        weights = torch.rand(self.batch_size, self.num_entities, generator=generator)
+        try:
+            weighted = self.instance(logits, labels, weights)
+        except NoSampleWeightSupportError as e:
+            raise SkipTest(f"{self.cls} does not support sample weights") from e
+        # uniform weights
+        unweighted = self.instance(logits, labels)
+        scale = 3.0
+        uniform = self.instance(logits, labels, torch.full_like(logits, fill_value=scale))
+        if self.instance.reduction == "mean":
+            # the weighted mean with uniform weights is the unweighted mean
+            torch.testing.assert_close(uniform, unweighted)
+            # the weighted mean is invariant to re-scaling the weights
+            torch.testing.assert_close(self.instance(logits, labels, scale * weights), weighted)
+        else:
+            torch.testing.assert_close(uniform, scale * unweighted)
+            torch.testing.assert_close(self.instance(logits, labels, scale * weights), scale * weighted)
+
 
 class PairwiseLossTestCase(LossTestCase):
     """Base unit test for pair-wise losses."""
