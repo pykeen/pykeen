@@ -608,8 +608,16 @@ class BCEWithLogitsLoss(PointwiseLoss):
             self.pos_weight = None
 
     def forward(self, x: FloatTensor, target: FloatTensor, weight: FloatTensor | None = None) -> FloatTensor:  # noqa: D102
-        return functional.binary_cross_entropy_with_logits(
-            x, target, reduction=self.reduction, weight=weight, pos_weight=self.pos_weight
+        if weight is None:
+            return functional.binary_cross_entropy_with_logits(
+                x, target, reduction=self.reduction, pos_weight=self.pos_weight
+            )
+        # note: torch's `weight` parameter only re-scales the individual terms, and "mean" reduction still divides by
+        # the number of elements; we normalize by the sum of weights instead, cf. weighted_reduction
+        return weighted_reduction(
+            functional.binary_cross_entropy_with_logits(x, target, reduction="none", pos_weight=self.pos_weight),
+            weight=weight,
+            reduction=self.reduction,
         )
 
 
@@ -1213,7 +1221,14 @@ class BCEAfterSigmoidLoss(PointwiseLoss):
     """
 
     def forward(self, x: FloatTensor, target: FloatTensor, weight: FloatTensor | None = None) -> FloatTensor:  # noqa: D102
-        return functional.binary_cross_entropy(x.sigmoid(), target, weight=weight, reduction=self.reduction)
+        if weight is None:
+            return functional.binary_cross_entropy(x.sigmoid(), target, reduction=self.reduction)
+        # note: normalize by the sum of weights for "mean" reduction, cf. weighted_reduction
+        return weighted_reduction(
+            functional.binary_cross_entropy(x.sigmoid(), target, reduction="none"),
+            weight=weight,
+            reduction=self.reduction,
+        )
 
 
 def prepare_negative_scores_for_softmax(
