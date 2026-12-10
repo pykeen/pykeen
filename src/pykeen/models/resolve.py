@@ -58,6 +58,7 @@ All of these model classes can be passed directly into the ``model`` argument of
 :func:`~pykeen.pipeline.pipeline`.
 """
 
+import copy
 import logging
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -129,6 +130,14 @@ def make_model_cls(
     else:
         interaction_instance = interaction_resolver.make(interaction, interaction_kwargs)
 
+    # the arguments required to re-create this class, e.g., when un-pickling an instance of it
+    factory_kwargs: dict[str, Any] = {
+        "dimensions": dimensions,
+        "interaction": interaction_instance,
+        "entity_representations_kwargs": entity_representations_kwargs,
+        "relation_representations_kwargs": relation_representations_kwargs,
+    }
+
     entity_representations_kwargs, relation_representations_kwargs = _normalize_representation_kwargs(
         dimensions=dimensions,
         interaction=interaction_instance,  # type: ignore[arg-type]
@@ -157,9 +166,30 @@ def make_model_cls(
                 **kwargs,
             )
 
+        def __reduce__(self):
+            """Support pickling, e.g., by :func:`torch.save`, although the class is defined locally.
+
+            Instead of a reference to this (unreachable) class, the arguments of :func:`make_model_cls` are stored,
+            and the class is re-created upon loading.
+            """
+            return _new_child_model, (factory_kwargs,), self.__getstate__()
+
+        def __deepcopy__(self, memo: dict[int, Any]) -> "ChildERModel":
+            """Copy the model while keeping its class, as for any other model."""
+            new = type(self).__new__(type(self))
+            memo[id(self)] = new
+            new.__setstate__(copy.deepcopy(self.__getstate__(), memo))
+            return new
+
     ChildERModel._interaction = interaction_instance
 
     return ChildERModel
+
+
+def _new_child_model(factory_kwargs: Mapping[str, Any]) -> ERModel:
+    """Create an empty instance of a class created by :func:`make_model_cls`; its state is restored by pickle."""
+    model_cls = make_model_cls(**factory_kwargs)
+    return model_cls.__new__(model_cls)
 
 
 def _normalize_representation_kwargs(

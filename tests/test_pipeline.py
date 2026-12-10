@@ -117,6 +117,29 @@ class TestPipelineTriples(unittest.TestCase):
         model_cls = make_model_cls({"d": 3}, "TransE", {"p": 2})
         self._help_test_interaction_resolver(model_cls)
 
+    def test_interaction_builder_save(self):
+        """Test saving and loading a model whose class was created by make_model_cls (cf. #1145)."""
+        model_cls = make_model_cls({"d": 3}, "TransE", {"p": 2})
+        result = pipeline(
+            training=self.training,
+            testing=self.testing,
+            validation=self.validation,
+            model=model_cls,
+            training_kwargs={"num_epochs": 1, "use_tqdm": False},
+            evaluation_kwargs={"use_tqdm": False},
+            random_seed=0,
+        )
+        batch = self.training.mapped_triples[:4]
+        with tempfile.TemporaryDirectory() as directory:
+            result.save_to_directory(directory)
+            loaded = torch.load(pathlib.Path(directory, "trained_model.pkl"), weights_only=False)
+        assert isinstance(loaded, ERModel)
+        assert isinstance(loaded.interaction, TransEInteraction)
+        assert loaded.interaction.p == 2
+        # the re-created class shares the (restored) interaction instance with the model
+        assert type(loaded)._interaction is loaded.interaction
+        assert torch.allclose(loaded.score_hrt(batch), result.model.score_hrt(batch))
+
     def _help_test_interaction_resolver(self, model_cls):
         assert issubclass(model_cls, ERModel)
         assert isinstance(model_cls._interaction, TransEInteraction)
