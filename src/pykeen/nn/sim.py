@@ -51,16 +51,18 @@ class KG2ESimilarity(nn.Module, abc.ABC):
 class ExpectedLikelihood(KG2ESimilarity):
     r"""Compute the similarity based on expected likelihood.
 
-    Denoting :math:`\mu = \mu_e - \mu_r` and :math:`\Sigma = \Sigma_e + \Sigma_t`, it is
-    given by
+    Denoting :math:`\mu = \mu_h - \mu_t - \mu_r` and :math:`\Sigma = \Sigma_h + \Sigma_t + \Sigma_r`, it is
+    given by the log density of :math:`\mathcal{N}(\mu, \Sigma)` at zero, i.e., larger values are more similar:
 
     .. math::
 
-        sim(\mathcal{N}(\mu_e, \Sigma_e),~\mathcal{N}(\mu_r, \Sigma_r)))
-        = \frac{1}{2} \left(
+        sim(\mathcal{N}(\mu_h, \Sigma_h),~\mathcal{N}(\mu_t, \Sigma_t),~\mathcal{N}(\mu_r, \Sigma_r))
+        = -\frac{1}{2} \left(
             \mu^T\Sigma^{-1}\mu
             + \log \det \Sigma + d \log (2 \pi)
         \right)
+
+    If ``exact`` is false, the factor and the constant :math:`d \log (2 \pi)` are left out.
     """
 
     def forward(self, h: GaussianDistribution, r: GaussianDistribution, t: GaussianDistribution) -> FloatTensor:  # noqa: D102
@@ -74,8 +76,9 @@ class ExpectedLikelihood(KG2ESimilarity):
         #: b = \log \det \Sigma
         sim = sim + safe_sigma.log().sum(dim=-1)
         if not self.exact:
-            return sim
-        return sim + sim.shape[-1] * math.log(2.0 * math.pi)
+            return -sim
+        # d is the embedding dimension, which is no longer part of the shape of sim
+        return -0.5 * (sim + var.shape[-1] * math.log(2.0 * math.pi))
 
 
 class NegativeKullbackLeiblerDivergence(KG2ESimilarity):
