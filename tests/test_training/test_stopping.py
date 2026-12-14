@@ -106,6 +106,8 @@ class TestTrainingEarlyStopping(unittest.TestCase):
     def test_early_stopper_resume_from_checkpoint(self):
         """Test that resuming from a checkpoint with an early stopper restores the best epoch's weights."""
         training = self.triples_factory.training
+        validation = self.triples_factory.validation
+        assert validation is not None
         with tempfile.TemporaryDirectory() as directory:
             checkpoint_directory = pathlib.Path(directory)
 
@@ -116,7 +118,7 @@ class TestTrainingEarlyStopping(unittest.TestCase):
                     model=model,
                     evaluator=MockEvaluator(key=("hits_at_10", SIDE_BOTH, RANK_REALISTIC), values=values),
                     training_triples_factory=training,
-                    evaluation_triples_factory=self.triples_factory.validation,
+                    evaluation_triples_factory=validation,
                     patience=3,
                     relative_delta=0.0,
                     larger_is_better=False,

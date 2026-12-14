@@ -941,7 +941,7 @@ class TrainingLoop(ABC, Generic[BatchType]):
                 logger.warning(f"The training loop just failed during epoch {epoch} due to error {e!s}.")
                 if checkpoint_on_failure_file_path:
                     # When there wasn't a best epoch the checkpoint path should be None
-                    # note: the callback keeps track of the best epoch reached *during* this training run
+                    # note: last_best_epoch is only set when resuming; the callback tracks the current best epoch
                     if (
                         stopper_callback is not None
                         and stopper_callback.last_best_epoch is not None
@@ -973,7 +973,7 @@ class TrainingLoop(ABC, Generic[BatchType]):
                 minutes_since_last_checkpoint = (time.time() - last_checkpoint) // 60
                 if minutes_since_last_checkpoint >= checkpoint_frequency or self._should_stop or epoch == num_epochs:
                     # When there wasn't a best epoch the checkpoint path should be None
-                    # note: the callback keeps track of the best epoch reached *during* this training run
+                    # note: last_best_epoch is only set when resuming; the callback tracks the current best epoch
                     if (
                         stopper_callback is not None
                         and stopper_callback.last_best_epoch is not None

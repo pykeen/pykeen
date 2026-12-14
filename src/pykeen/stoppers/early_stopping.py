@@ -302,7 +302,7 @@ class EarlyStopper(Stopper):
             continue_callback(self, result, epoch)
         return False
 
-    def _restore_best_model_state_dict(self, state_dict: Mapping[str, Any]) -> None:  # noqa: D102
+    def _restore_best_model_state_dict(self, state_dict: Mapping[str, Any]) -> None:
         torch.save(state_dict, self.best_model_path)
         logger.info(f"Restored model weights of best epoch {self.best_epoch} to {self.best_model_path}")
 
