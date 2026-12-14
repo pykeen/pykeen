@@ -7,7 +7,7 @@ from typing import Any, ClassVar, Literal
 import torch
 from unittest_templates import GenericTestCase
 
-from pykeen.nn.sim import NegativeKullbackLeiblerDivergence
+from pykeen.nn.sim import ExpectedLikelihood, NegativeKullbackLeiblerDivergence
 from pykeen.typing import GaussianDistribution
 from pykeen.utils import calculate_broadcasted_elementwise_result_shape
 
@@ -122,3 +122,34 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(GenericTestCase[NegativeKullb
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
         sim = self.instance(h=h, r=r, t=t)
         assert (sim <= 0).all()
+
+
+class ExpectedLikelihoodKG2ESimilarityTests(GenericTestCase[ExpectedLikelihood]):
+    """Tests for the expected likelihood similarity."""
+
+    cls = ExpectedLikelihood
+    kwargs: ClassVar[Mapping[str, Any]] = {"exact": True}
+
+    def _get(self, mean: float) -> GaussianDistribution:
+        return GaussianDistribution(mean=torch.full((3, 4), mean), diagonal_covariance=torch.full((3, 4), 0.5))
+
+    def test_against_torch_builtin(self):
+        """Compare the exact value against the log density of the difference distribution at zero."""
+        h, r, t = torch.rand(3, 5, 4), torch.rand(3, 5, 4), torch.rand(3, 5, 4)
+        v_h, v_r, v_t = (torch.rand(3, 5, 4) + 0.1 for _ in range(3))
+        sim = self.instance(
+            h=GaussianDistribution(h, v_h), r=GaussianDistribution(r, v_r), t=GaussianDistribution(t, v_t)
+        )
+        normal = torch.distributions.Normal(loc=h - t - r, scale=(v_h + v_r + v_t).sqrt())
+        expected = normal.log_prob(torch.zeros(())).sum(dim=-1)
+        assert sim.shape == expected.shape
+        assert torch.allclose(sim, expected, atol=1e-5), f"Difference: {(sim - expected).abs()}"
+
+    def test_higher_is_more_similar(self):
+        """A head that is a perfect translation of the tail scores higher than a perturbed one."""
+        for exact in (False, True):
+            sim = ExpectedLikelihood(exact=exact)
+            r, t = self._get(0.0), self._get(0.0)
+            good = sim(h=self._get(0.0), r=r, t=t)
+            bad = sim(h=self._get(2.0), r=r, t=t)
+            assert (good > bad).all(), f"exact={exact}: perfect={good}, perturbed={bad}"
