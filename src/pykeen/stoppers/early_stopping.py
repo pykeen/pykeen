@@ -278,11 +278,18 @@ class EarlyStopper(Stopper):
             )
             for stopped_callback in self.stopped_callbacks:
                 stopped_callback(self, result, epoch)
-            logger.info(f"Re-loading weights from best epoch from {self.best_model_path}")
-            self.model.load_state_dict(torch.load(self.best_model_path, weights_only=False))
-            if self.clean_up_checkpoint:
-                self.best_model_path.unlink()
-                logger.debug(f"Clean up checkpoint with best weights: {self.best_model_path}")
+            if self.best_model_path.is_file():
+                logger.info(f"Re-loading weights from best epoch from {self.best_model_path}")
+                self.model.load_state_dict(torch.load(self.best_model_path, weights_only=False))
+                if self.clean_up_checkpoint:
+                    self.best_model_path.unlink()
+                    logger.debug(f"Clean up checkpoint with best weights: {self.best_model_path}")
+            else:
+                # this may happen when resuming training from a checkpoint which does not contain the best weights
+                logger.warning(
+                    f"Could not find the weights of the best epoch {self.best_epoch} at {self.best_model_path}. "
+                    f"Keeping the weights of the current epoch {epoch}.",
+                )
             return True
 
         if self._stopper.is_best:
@@ -294,6 +301,10 @@ class EarlyStopper(Stopper):
         for continue_callback in self.continue_callbacks:
             continue_callback(self, result, epoch)
         return False
+
+    def _restore_best_model_state_dict(self, state_dict: Mapping[str, Any]) -> None:  # noqa: D102
+        torch.save(state_dict, self.best_model_path)
+        logger.info(f"Restored model weights of best epoch {self.best_epoch} to {self.best_model_path}")
 
     def get_summary_dict(self) -> Mapping[str, Any]:
         """Get a summary dict."""

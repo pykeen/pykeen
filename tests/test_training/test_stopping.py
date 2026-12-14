@@ -1,12 +1,15 @@
 """Test that training loops work correctly."""
 
+import pathlib
+import tempfile
 import unittest
 from typing import ClassVar
 
+import torch
 from torch import optim
 
 from pykeen.datasets import Nations
-from pykeen.models import FixedModel, Model
+from pykeen.models import FixedModel, Model, TransE
 from pykeen.stoppers.early_stopping import EarlyStopper
 from pykeen.training import SLCWATrainingLoop
 from pykeen.triples import GroupedSLCWABatch, SLCWABatch, TriplesFactory
@@ -99,3 +102,54 @@ class TestTrainingEarlyStopping(unittest.TestCase):
             use_tqdm=False,
         )
         assert training_loop._epoch == self.stop_constant + 1
+
+    def test_early_stopper_resume_from_checkpoint(self):
+        """Test that resuming from a checkpoint with an early stopper restores the best epoch's weights."""
+        training = self.triples_factory.training
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint_directory = pathlib.Path(directory)
+
+            def _train(values: list[float], random_seed: int, num_epochs: int) -> tuple[Model, EarlyStopper]:
+                # note: each run creates a new stopper, as happens when the training script is re-run
+                model = TransE(triples_factory=training, embedding_dim=8, random_seed=random_seed)
+                stopper = EarlyStopper(
+                    model=model,
+                    evaluator=MockEvaluator(key=("hits_at_10", SIDE_BOTH, RANK_REALISTIC), values=values),
+                    training_triples_factory=training,
+                    evaluation_triples_factory=self.triples_factory.validation,
+                    patience=3,
+                    relative_delta=0.0,
+                    larger_is_better=False,
+                    frequency=1,
+                    best_model_path=checkpoint_directory.joinpath(f"best-{random_seed}.pt"),
+                )
+                SLCWATrainingLoop(model=model, triples_factory=training).train(
+                    triples_factory=training,
+                    num_epochs=num_epochs,
+                    batch_size=self.batch_size,
+                    stopper=stopper,
+                    checkpoint_directory=checkpoint_directory,
+                    checkpoint_name="checkpoint.pt",
+                    checkpoint_frequency=0,
+                    use_tqdm=False,
+                )
+                return model, stopper
+
+            # first run: the best result occurs at epoch 1, and training is interrupted after epoch 3
+            _, stopper = _train(values=[1.0, 2.0, 3.0], random_seed=0, num_epochs=3)
+            assert not stopper.stopped
+            assert stopper.best_epoch == 1
+
+            # the checkpoint has to contain the weights of the best epoch
+            checkpoint = torch.load(checkpoint_directory.joinpath("checkpoint.pt"), weights_only=False)
+            best_epoch_checkpoint = checkpoint["best_epoch_model_checkpoint"]
+            assert best_epoch_checkpoint is not None
+            assert best_epoch_checkpoint["epoch"] == 1
+
+            # second run: resume from the checkpoint; the next result exhausts the patience at epoch 4
+            model, stopper = _train(values=[4.0], random_seed=1, num_epochs=6)
+            assert stopper.stopped
+            assert stopper.best_epoch == 1
+            # the model has to be reset to the weights of the best epoch
+            for key, value in best_epoch_checkpoint["model_state_dict"].items():
+                assert torch.equal(model.state_dict()[key], value), key
