@@ -7,9 +7,35 @@ from typing import Any, ClassVar, Literal
 import torch
 from unittest_templates import GenericTestCase
 
-from pykeen.nn.sim import NegativeKullbackLeiblerDivergence
+from pykeen.nn.sim import ExpectedLikelihood, NegativeKullbackLeiblerDivergence
 from pykeen.typing import GaussianDistribution
 from pykeen.utils import calculate_broadcasted_elementwise_result_shape
+
+
+def test_expected_likelihood() -> None:
+    """Compare broadcast scores with Gaussian log densities and check the ranking in both modes."""
+    h = GaussianDistribution(
+        mean=torch.tensor([[3.0, 1.0, 0.0], [4.0, 2.0, 1.0]]), diagonal_covariance=torch.ones(2, 3)
+    )
+    r = GaussianDistribution(mean=torch.tensor([1.0, 2.0, 0.0]), diagonal_covariance=torch.tensor([0.5, 1.0, 2.0]))
+    t = GaussianDistribution(mean=torch.tensor([2.0, -1.0, 0.0]), diagonal_covariance=torch.ones(3))
+
+    variance = h.diagonal_covariance + r.diagonal_covariance + t.diagonal_covariance
+    dist = torch.distributions.Normal(loc=r.mean, scale=variance.sqrt())
+    expected = dist.log_prob(h.mean - t.mean).sum(dim=-1)
+    scores = ExpectedLikelihood()(h=h, r=r, t=t)
+    torch.testing.assert_close(scores, expected)
+    approximate = ExpectedLikelihood(exact=False)(h=h, r=r, t=t)
+    assert approximate[0] > approximate[1]
+    torch.testing.assert_close(approximate[0] - approximate[1], 2 * (expected[0] - expected[1]))
+
+
+def test_expected_likelihood_unbatched() -> None:
+    """The normalization constant depends on the embedding dimension even without a batch axis."""
+    x = GaussianDistribution(mean=torch.zeros(3), diagonal_covariance=torch.ones(3))
+    score = ExpectedLikelihood()(h=x, r=x, t=x)
+    expected = torch.distributions.Normal(0.0, 3.0**0.5).log_prob(x.mean).sum()
+    torch.testing.assert_close(score, expected)
 
 
 def _torch_kl_similarity(
