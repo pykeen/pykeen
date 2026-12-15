@@ -303,6 +303,16 @@ class RotatETests(cases.InteractionTestCase):
     cls = pykeen.nn.modules.RotatEInteraction
     dtype = torch.cfloat
 
+    def test_configured_norm(self):
+        """Check L1, L2, and squared L2 for a rotation with residual magnitudes 3 and 4."""
+        h = torch.tensor([[4, 5]], dtype=torch.cfloat)
+        r = torch.tensor([[1j, -1j]])
+        t = torch.tensor([[1j, -1j]])
+        for p, power_norm, expected in [(1, False, -7.0), (2, False, -5.0), (2, True, -25.0)]:
+            with self.subTest(p=p, power_norm=power_norm):
+                interaction = self.cls(p=p, power_norm=power_norm)
+                assert interaction(h=h, r=r, t=t).item() == expected
+
     def _get_hrt(self, *shapes):
         h, r, t = super()._get_hrt(*shapes)
         # normalize rotations to unit modulus

@@ -1456,7 +1456,9 @@ class RotatEInteraction(NormBasedInteraction[FloatTensor, FloatTensor, FloatTens
     The interaction function is given by
 
     .. math ::
-        \| \mathbf{h} \odot \mathbf{r} - \mathbf{t} \|
+        -\| \mathbf{h} \odot \mathbf{r} - \mathbf{t} \|_p
+
+    If ``power_norm=True``, the score is the negative $p$-th power of this norm.
 
     .. note::
         this method generally expects all tensors to be of complex datatype, i.e., `torch.is_complex(x)` to evaluate to
@@ -1472,8 +1474,6 @@ class RotatEInteraction(NormBasedInteraction[FloatTensor, FloatTensor, FloatTens
         link: https://arxiv.org/abs/1902.10197
         year: 2019
     """
-
-    # TODO: update docstring
 
     is_complex: ClassVar[bool] = True
 
@@ -1523,7 +1523,7 @@ class RotatEInteraction(NormBasedInteraction[FloatTensor, FloatTensor, FloatTens
             # |h * r - t| = |h - conj(r) * t|
             t = t * torch.conj(r)
 
-        return negative_norm(h - t, p=2, power_norm=False)
+        return negative_norm(h - t, p=self.p, power_norm=self.power_norm)
 
 
 @parse_docdata
