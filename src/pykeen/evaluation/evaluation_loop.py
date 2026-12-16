@@ -4,7 +4,7 @@ import dataclasses
 import logging
 from abc import abstractmethod
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from typing import Any, Generic, TypeAlias, TypeVar
 
 import numpy as np
@@ -12,7 +12,7 @@ import pandas as pd
 import torch
 from class_resolver import HintOrType, OptionalKwargs
 from torch.utils.data import Dataset
-from torch.utils.data.dataloader import DataLoader, _collate_fn_t
+from torch.utils.data.dataloader import DataLoader
 from torch_max_mem import maximize_memory_utilization
 from tqdm.auto import tqdm
 
@@ -128,7 +128,7 @@ class EvaluationLoop(Generic[BatchType]):
         """
         raise NotImplementedError
 
-    def get_collator(self) -> _collate_fn_t | None:
+    def get_collator(self) -> Callable[..., Any] | None:
         """Get the collator to use for the data loader."""
         return None
 
