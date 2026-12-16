@@ -67,7 +67,7 @@ try:
         base=MessagePassing,
         suffix="Conv",
     )
-except ImportError:
+except (ImportError, AttributeError):
     MessagePassing = None
     layer_resolver = None
     k_hop_subgraph = None
