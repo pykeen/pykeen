@@ -348,8 +348,9 @@ class Loss(_Loss):
             The number of entities. Only required if label smoothing is enabled.
         :param pos_weights: shape: (batch_size, 1)
             Positive sample weights.
-        :param neg_weights: shape: (batch_size, num_neg_per_pos)
-            Negative sample weights.
+        :param neg_weights: shape: (batch_size, num_neg_per_pos) or (num_unfiltered_negatives,)
+            Negative sample weights, in the same shape as negative_scores, i.e., already filtered if batch_filter is
+            given.
 
         :return:
             A scalar loss term.

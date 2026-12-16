@@ -1,5 +1,7 @@
 """Equivalence tests between grouped and dense sLCWA batch processing."""
 
+import itertools
+
 import pytest
 import torch
 
@@ -66,9 +68,6 @@ def _make_batches(*, filtered: bool = False, weighted: bool = False) -> tuple[Gr
 @pytest.mark.parametrize("weighted", [False, True])
 def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
     """Test that grouped and dense sLCWA batch processing yield the same loss for the same corruptions."""
-    if filtered and weighted:
-        pytest.skip("dense path does not mask neg_weights; not comparable when both filtered and weighted")
-
     torch.manual_seed(0)
     grouped_batch, dense_batch, dataset = _make_batches(filtered=filtered, weighted=weighted)
 
@@ -83,3 +82,27 @@ def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
         model=model, loss=loss, mode=None, batch=dense_batch, start=None, stop=None
     )
     torch.testing.assert_close(loss_grouped, loss_dense)
+
+
+@pytest.mark.parametrize("grouped", [False, True])
+@pytest.mark.parametrize("filtered", [False, True])
+@pytest.mark.parametrize("weighted", [False, True])
+def test_sub_batch_additivity(grouped: bool, filtered: bool, weighted: bool):
+    """Test that with sum reduction, the full-batch loss equals the sum of the losses over sub-batches."""
+    torch.manual_seed(0)
+    grouped_batch, dense_batch, dataset = _make_batches(filtered=filtered, weighted=weighted)
+    batch = grouped_batch if grouped else dense_batch
+    model = DistMult(triples_factory=dataset.training, random_seed=0)
+    model.eval()
+    loss = BCEWithLogitsLoss(reduction="sum")
+
+    def _loss(start: int | None, stop: int | None) -> torch.Tensor:
+        with torch.no_grad():
+            return SLCWATrainingLoop._process_batch_static(
+                model=model, loss=loss, mode=None, batch=batch, start=start, stop=stop
+            )
+
+    batch_size = batch["positives"].shape[0]
+    bounds = [0, 3, 5, batch_size]
+    sub_batch_sum = sum(_loss(start, stop) for start, stop in itertools.pairwise(bounds))
+    torch.testing.assert_close(_loss(None, None), sub_batch_sum)
