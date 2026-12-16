@@ -304,11 +304,11 @@ class RotatETests(cases.InteractionTestCase):
     dtype = torch.cfloat
 
     def test_configured_norm(self):
-        """Check L1, L2, and squared L2 for a rotation with residual magnitudes 3 and 4."""
-        h = torch.tensor([[4, 5]], dtype=torch.cfloat)
+        """Check L1, L2, and squared L2 for a rotation with residuals 3+4i and 12i (moduli 5 and 12)."""
+        h = torch.tensor([[5 - 3j, -11]], dtype=torch.cfloat)
         r = torch.tensor([[1j, -1j]])
         t = torch.tensor([[1j, -1j]])
-        for p, power_norm, expected in [(1, False, -7.0), (2, False, -5.0), (2, True, -25.0)]:
+        for p, power_norm, expected in [(1, False, -17.0), (2, False, -13.0), (2, True, -169.0)]:
             with self.subTest(p=p, power_norm=power_norm):
                 interaction = self.cls(p=p, power_norm=power_norm)
                 assert interaction(h=h, r=r, t=t).item() == expected
