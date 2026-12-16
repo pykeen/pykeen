@@ -79,6 +79,7 @@ class TestFowlkesMallowsIndex(unittest.TestCase):
 @pytest.mark.parametrize(("policy", "expected"), [(0, 0.0), (1, 0.5)])
 def test_prevalence_threshold_zero_division_policy(policy: Literal["warn", 0, 1], expected: float) -> None:
     """Test that the inner rates of the prevalence threshold honor the zero-division policy."""
+
     class _Metric(PrevalenceThreshold):
         zero_division = policy
 

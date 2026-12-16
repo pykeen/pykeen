@@ -297,7 +297,7 @@ def evaluators(tablefmt: str) -> None:
     click.echo(_help_evaluators(tablefmt))
 
 
-def _help_evaluators(tablefmt, link_fmt: str | None = None):
+def _help_evaluators(tablefmt, link_fmt: str | None = None) -> str:
     lines = sorted(_get_resolver_lines(evaluator_resolver.lookup_dict, tablefmt, "evaluation", link_fmt=link_fmt))
     return tabulate(
         lines,
@@ -313,7 +313,7 @@ def losses(tablefmt: str) -> None:
     click.echo(_help_losses(tablefmt))
 
 
-def _help_losses(tablefmt: str, link_fmt: str | None = None):
+def _help_losses(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(tablefmt, loss_resolver.lookup_dict, "torch.nn", "pykeen.losses", link_fmt)
     return tabulate(
         lines,
@@ -329,7 +329,7 @@ def optimizers(tablefmt: str) -> None:
     click.echo(_help_optimizers(tablefmt))
 
 
-def _help_optimizers(tablefmt: str, link_fmt: str | None = None):
+def _help_optimizers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(
         tablefmt,
         optimizer_resolver.lookup_dict,
@@ -351,7 +351,7 @@ def lr_schedulers(tablefmt: str) -> None:
     click.echo(_help_lr_schedulers(tablefmt))
 
 
-def _help_lr_schedulers(tablefmt: str, link_fmt: str | None = None):
+def _help_lr_schedulers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(
         tablefmt,
         lr_scheduler_resolver.lookup_dict,
@@ -382,7 +382,13 @@ def _help_regularizers(tablefmt, link_fmt: str | None = None) -> str:
     )
 
 
-def _get_lines_alternative(tablefmt, d, torch_prefix, pykeen_prefix, link_fmt: str | None = None):
+def _get_lines_alternative(
+    tablefmt: str,
+    d: dict[str, type],
+    torch_prefix,
+    pykeen_prefix,
+    link_fmt: str | None = None,
+) -> Iterable[tuple[str, str, str] | tuple[str, str]]:
     for name, cls in sorted(d.items()):
         if any(cls.__module__.startswith(_prefix) for _prefix in ("torch", "optuna")):
             path = f"{torch_prefix}.{cls.__qualname__}"
@@ -467,7 +473,7 @@ def _help_hpo_samplers(tablefmt: str, link_fmt: str | None = None) -> str:
     )
 
 
-METRIC_NAMES: Mapping[type[MetricResults], str] = {
+METRIC_NAMES: Mapping[type[MetricResults[Any]], str] = {
     ClassificationMetricResults: "Classification",
     RankBasedMetricResults: "Ranking",
 }
@@ -594,7 +600,7 @@ def _link(text: str, link: str, fmt: str) -> str:
     return f"[{text}]({link})"
 
 
-def get_metric_list() -> list[tuple[str, type[Metric], type[MetricResults]]]:
+def get_metric_list() -> list[tuple[str, type[Metric], type[MetricResults[Any]]]]:
     """Get info about all metrics across all evaluators."""
     return [
         (metric_key, metric_cls, resolver_cls)

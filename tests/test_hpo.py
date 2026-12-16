@@ -3,7 +3,7 @@
 import inspect
 import tempfile
 import unittest
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -253,8 +253,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
         assert all(ca[1]["success"] is False for ca in mock_result_tracker.end_run.call_args_list)
 
 
-def _test_suggest(kwargs_ranges) -> ObjectiveFuncType:
-    def objective(trial):
+def _test_suggest(kwargs_ranges: Mapping[str, Any]) -> ObjectiveFuncType:
+    def objective(trial: optuna.trial.Trial) -> float:
         suggest_kwargs(prefix="model", trial=trial, kwargs_ranges=kwargs_ranges)
         return 1.0
 

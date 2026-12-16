@@ -140,7 +140,7 @@ class RandomWalkPositionalEncodingInitializerTestCase(cases.InitializerTestCase)
         self.num_entities = dataset.num_entities
         self.shape = self.initializer.tensor.shape[1:]
 
-    def test_invariances(self):
+    def test_invariances(self) -> None:
         """Test some invariances."""
         self.initializer: pykeen.nn.init.PretrainedInitializer
         x = self.initializer.tensor
@@ -152,7 +152,7 @@ class RandomWalkPositionalEncodingInitializerTestCase(cases.InitializerTestCase)
         center = uniq[counts.argmax()]
         assert (x.argmax(dim=0) == center).all()
 
-    def test_decalin(self):
+    def test_decalin(self) -> None:
         """Test decalin example."""
         # Decalin molecule from Fig 4 page 15 from the paper https://arxiv.org/pdf/2110.07875.pdf
         source, target = torch.as_tensor(
