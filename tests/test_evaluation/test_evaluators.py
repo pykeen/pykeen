@@ -120,7 +120,7 @@ class RankBasedEvaluatorTests(cases.EvaluatorTestCase):
         # check length
         assert all(len(v) == n_boot for v in result.values())
 
-    def test_finalize_with_confidence(self):
+    def test_finalize_with_confidence(self) -> None:
         """Test finalization with confidence estimation."""
         self._process_batches()
         assert isinstance(self.instance, RankBasedEvaluator)

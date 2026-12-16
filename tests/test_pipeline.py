@@ -394,7 +394,7 @@ class TestPipelineEvaluationFiltering(unittest.TestCase):
         assert results.metric_results.get_metric("mr") == 1, "The rank should equal 1"
 
 
-def test_negative_sampler_kwargs():
+def test_negative_sampler_kwargs() -> None:
     """Test whether negative sampler kwargs are correctly passed through."""
     # cf. https://github.com/pykeen/pykeen/issues/1118
 

@@ -146,7 +146,7 @@ class DatasetTestCase(unittest.TestCase):
     #: Should the validation be assumed to have been loaded with train/test?
     autoloaded_validation: ClassVar[bool] = False
 
-    def test_dataset(self):
+    def test_dataset(self) -> None:
         """Generic test for datasets."""
         assert isinstance(self.dataset, LazyDataset)
 
@@ -210,7 +210,7 @@ class DatasetTestCase(unittest.TestCase):
 class LocalDatasetTestCase(DatasetTestCase):
     """A test case for datasets that don't need a cache directory."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Set up the test case."""
         self.dataset = self.dataset_cls()
 
@@ -221,7 +221,7 @@ class CachedDatasetCase(DatasetTestCase):
     #: The directory, if there is caching
     directory: tempfile.TemporaryDirectory
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Set up the test with a temporary cache directory."""
         self.directory = tempfile.TemporaryDirectory()
         kwargs: dict[str, Any] = {"cache_root": self.directory.name}
@@ -356,12 +356,12 @@ class LossTestCase(GenericTestCase[Loss]):
         negative_scores = torch.rand(self.batch_size, self.num_neg_per_pos, requires_grad=True)
         return positive_scores, negative_scores
 
-    def test_process_slcwa_scores(self):
+    def test_process_slcwa_scores(self) -> None:
         """Test processing scores from SLCWA training loop."""
         positive_scores, negative_scores = self._make_slcwa()
         self.help_test_process_slcwa_scores(positive_scores=positive_scores, negative_scores=negative_scores)
 
-    def test_process_slcwa_scores_filtered(self):
+    def test_process_slcwa_scores_filtered(self) -> None:
         """Test processing scores from SLCWA training loop with filtering."""
         positive_scores, negative_scores = self._make_slcwa()
         batch_filter = torch.rand(self.batch_size, self.num_neg_per_pos) < 0.5
@@ -371,7 +371,7 @@ class LossTestCase(GenericTestCase[Loss]):
             batch_filter=batch_filter,
         )
 
-    def test_process_slcwa_scores_filtered_smooth(self):
+    def test_process_slcwa_scores_filtered_smooth(self) -> None:
         """Test processing scores from SLCWA training loop with filtering and label smoothing."""
         positive_scores, negative_scores = self._make_slcwa()
         batch_filter = torch.rand(self.batch_size, self.num_neg_per_pos) < 0.5
@@ -402,7 +402,7 @@ class LossTestCase(GenericTestCase[Loss]):
         )
         torch.testing.assert_close(filtered, unfiltered)
 
-    def test_process_slcwa_scores_weights(self):
+    def test_process_slcwa_scores_weights(self) -> None:
         """Test processing scores from SLCWA training loop with weights."""
         positive_scores, negative_scores = self._make_slcwa()
         pos_weights = torch.rand_like(positive_scores)
@@ -422,12 +422,12 @@ class LossTestCase(GenericTestCase[Loss]):
         labels = (torch.rand(self.batch_size, self.num_entities, requires_grad=True) > 0.8).float()
         return predictions, labels
 
-    def test_process_lcwa_scores(self):
+    def test_process_lcwa_scores(self) -> None:
         """Test processing scores from LCWA training loop without smoothing."""
         predictions, labels = self._make_lcwa()
         self.help_test_process_lcwa_scores(predictions=predictions, labels=labels)
 
-    def test_process_lcwa_scores_smooth(self):
+    def test_process_lcwa_scores_smooth(self) -> None:
         """Test processing scores from LCWA training loop with smoothing."""
         predictions, labels = self._make_lcwa()
         try:
@@ -435,7 +435,7 @@ class LossTestCase(GenericTestCase[Loss]):
         except UnsupportedLabelSmoothingError as error:
             raise SkipTest("smoothing isn't supported") from error
 
-    def test_process_lcwa_scores_weights(self):
+    def test_process_lcwa_scores_weights(self) -> None:
         """Test processing scores from LCWA training loop with weights."""
         predictions, labels = self._make_lcwa()
         weights = torch.rand_like(predictions)
@@ -461,7 +461,7 @@ class LossTestCase(GenericTestCase[Loss]):
         )
         self._check_loss_value(loss_value=loss_value)
 
-    def test_optimization_direction_lcwa(self):
+    def test_optimization_direction_lcwa(self) -> None:
         """Test whether the loss leads to increasing positive scores, and decreasing negative scores."""
         labels = torch.as_tensor(data=[0, 1], dtype=torch.get_default_dtype()).view(1, -1)
         predictions = torch.zeros(1, 2, requires_grad=True)
@@ -477,7 +477,7 @@ class LossTestCase(GenericTestCase[Loss]):
         # negative scores decreased compared to positive ones
         assert predictions[0, 0] < predictions[0, 1] - 1.0e-06
 
-    def test_optimization_direction_slcwa(self):
+    def test_optimization_direction_slcwa(self) -> None:
         """Test whether the loss leads to increasing positive scores, and decreasing negative scores."""
         positive_scores = torch.zeros(self.batch_size, 1, requires_grad=True)
         negative_scores = torch.zeros(self.batch_size, self.num_neg_per_pos, requires_grad=True)
@@ -495,7 +495,7 @@ class LossTestCase(GenericTestCase[Loss]):
         # negative scores decreased compared to positive ones
         assert (negative_scores < positive_scores.unsqueeze(dim=1) - 1.0e-06).all()
 
-    def test_hpo_defaults(self):
+    def test_hpo_defaults(self) -> None:
         """Test hpo defaults."""
         signature = inspect.signature(self.cls.__init__)
         # check for invalid keys
@@ -521,11 +521,11 @@ class PointwiseLossTestCase(LossTestCase):
     #: The number of entities.
     num_entities: ClassVar[int] = 17
 
-    def test_type(self):
+    def test_type(self) -> None:
         """Test the loss is the right type."""
         assert isinstance(self.instance, PointwiseLoss)
 
-    def test_label_loss(self):
+    def test_label_loss(self) -> None:
         """Test ``forward(logits, labels)``."""
         logits = torch.rand(self.batch_size, self.num_entities, requires_grad=True)
         labels = functional.normalize(torch.rand(self.batch_size, self.num_entities, requires_grad=False), p=1, dim=-1)
@@ -542,11 +542,11 @@ class PairwiseLossTestCase(LossTestCase):
     #: The number of negative samples
     num_negatives: int = 5
 
-    def test_type(self):
+    def test_type(self) -> None:
         """Test the loss is the right type."""
         assert isinstance(self.instance, PairwiseLoss)
 
-    def test_pair_loss(self):
+    def test_pair_loss(self) -> None:
         """Test ``forward(pos_scores, neg_scores)``."""
         pos_scores = torch.rand(self.batch_size, 1, requires_grad=True)
         neg_scores = torch.rand(self.batch_size, self.num_negatives, requires_grad=True)
@@ -560,7 +560,7 @@ class PairwiseLossTestCase(LossTestCase):
 class GMRLTestCase(PairwiseLossTestCase):
     """Tests for generalized margin ranking loss."""
 
-    def test_label_smoothing_raise(self):
+    def test_label_smoothing_raise(self) -> None:
         """Test errors are raised if label smoothing is given."""
         with pytest.raises(UnsupportedLabelSmoothingError):
             self.instance.process_lcwa_scores(..., ..., label_smoothing=5, num_entities=self.num_entities)
@@ -574,7 +574,7 @@ class SetwiseLossTestCase(LossTestCase):
     #: The number of entities.
     num_entities: ClassVar[int] = 13
 
-    def test_type(self):
+    def test_type(self) -> None:
         """Test the loss is the right type."""
         assert isinstance(self.instance, SetwiseLoss)
 
@@ -1722,7 +1722,7 @@ class EdgeWeightingTestCase(GenericTestCase[pykeen.nn.weighting.EdgeWeighting]):
         # TODO: separation message vs. entity dim?
         self.x_e = torch.rand(self.num_entities, self.message_dim)
 
-    def _test(self, weights: torch.FloatTensor, shape: tuple[int, ...]):
+    def _test(self, weights: torch.FloatTensor, shape: tuple[int, ...]) -> None:
         """Perform common tests."""
         # check shape
         assert weights.shape == shape
