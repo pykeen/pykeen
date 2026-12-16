@@ -1298,9 +1298,12 @@ class CrossEntropyLoss(SetwiseLoss):
         )
         # use sparse version of cross entropy
         true_indices = positive_scores.new_zeros(size=positive_scores.shape[:-1], dtype=torch.long)
-        if batch_filter is not None and label_smoothing is not None and 0.0 < label_smoothing <= 1.0:
+        if batch_filter is not None and label_smoothing:
             # Smooth only over retained candidates. Filtered scores are -inf, so assigning them
             # any target probability would produce an infinite loss.
+            # This equals torch's smoothed cross entropy over each row's retained candidates, i.e., with a
+            # per-row number of classes C = 1 + #kept negatives, and epsilon / C on every class including the
+            # true one (unlike apply_label_smoothing, which uses epsilon / (C - 1) on the false classes only).
             log_probabilities = functional.log_softmax(scores, dim=-1)
             negative_log_probabilities = log_probabilities[:, 1:].masked_fill(~batch_filter, 0.0)
             smooth_loss = -(log_probabilities[:, 0] + negative_log_probabilities.sum(dim=-1))
