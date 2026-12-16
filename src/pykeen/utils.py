@@ -853,7 +853,7 @@ def upgrade_to_sequence(x: X | Sequence[X]) -> Sequence[X]:
 
             isinstance("test", typing.Sequence) is True
 
-        this may lead to unexpected behaviour when calling `upgrade_to_sequence("test")`.
+        this may lead to unexpected behavior when calling `upgrade_to_sequence("test")`.
         We thus handle strings as non-sequences. To recover the other behavior, the following may be used:
 
         .. code-block:: python

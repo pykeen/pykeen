@@ -55,7 +55,7 @@ class Regularizer(nn.Module, ABC):
         weight: float = 1.0,
         apply_only_once: bool = False,
         parameters: Iterable[nn.Parameter] | None = None,
-    ):
+    ) -> None:
         """Instantiate the regularizer.
 
         :param weight: The relative weight of the regularization

@@ -1061,7 +1061,7 @@ class RegularizerTestCase(GenericTestCase[Regularizer]):
     def test_apply_only_once(self) -> None:
         """Test apply-only-once support."""
         # create another instance with apply_only_once enabled
-        instance = self.cls(**ChainMap({"apply_only_once": True}, self.instance_kwargs)).to(self.device)
+        instance = self.cls(**ChainMap({"apply_only_once": True}, self.instance_kwargs)).to(self.device)  # type:ignore[arg-type]
 
         # test initial state
         self._check_reset(instance=instance)
