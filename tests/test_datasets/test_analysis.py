@@ -26,7 +26,7 @@ def _old_skyline(xs):
 class TestUtils(unittest.TestCase):
     """Test skyline."""
 
-    def test_skyline(self):
+    def test_skyline(self) -> None:
         """Test the skyline function."""
         n = 500
         rng = np.random.default_rng(seed=42)
@@ -46,7 +46,7 @@ def _test_count_dataframe(
     labels: bool = True,
     merge_subsets: bool = True,
     merge_sides: bool = True,
-):
+) -> None:
     """Check the general structure of a count dataframe."""
     # check correct output type
     assert isinstance(df, pd.DataFrame)
@@ -127,7 +127,7 @@ class DatasetAnalysisTests(unittest.TestCase):
         """Initialize the unittest."""
         self.dataset = Nations()
 
-    def test_relation_count_dataframe(self):
+    def test_relation_count_dataframe(self) -> None:
         """Test relation count dataframe."""
         for labels, merge_subsets in itertools.product((False, True), repeat=2):
             _test_count_dataframe(
@@ -141,7 +141,7 @@ class DatasetAnalysisTests(unittest.TestCase):
                 merge_subsets=merge_subsets,
             )
 
-    def test_entity_count_dataframe(self):
+    def test_entity_count_dataframe(self) -> None:
         """Test entity count dataframe."""
         for labels, merge_subsets, merge_sides in itertools.product((False, True), repeat=3):
             _test_count_dataframe(
@@ -157,7 +157,7 @@ class DatasetAnalysisTests(unittest.TestCase):
                 merge_sides=merge_sides,
             )
 
-    def test_entity_relation_co_occurrence_dataframe(self):
+    def test_entity_relation_co_occurrence_dataframe(self) -> None:
         """Test entity-relation co-occurrence dataframe."""
         for labels, merge_sides, merge_subsets in itertools.product((False, True), repeat=3):
             _test_count_dataframe(
@@ -173,7 +173,7 @@ class DatasetAnalysisTests(unittest.TestCase):
                 merge_sides=merge_sides,
             )
 
-    def test_relation_pattern_types(self):
+    def test_relation_pattern_types(self) -> None:
         """Helper method for relation pattern classification."""
         # use a temporary cache directory to make sure that the patterns are actually computed (rather than loaded)
         with (
@@ -210,7 +210,7 @@ class DatasetAnalysisTests(unittest.TestCase):
         x = df[triple_analysis.SUPPORT_COLUMN_NAME].to_numpy()
         assert (x >= 1).all()
 
-    def test_relation_cardinality_types(self):
+    def test_relation_cardinality_types(self) -> None:
         """Tests for relation cardinality type classification."""
         df = dataset_analysis.get_relation_cardinality_types_df(
             dataset=self.dataset,
@@ -225,7 +225,7 @@ class DatasetAnalysisTests(unittest.TestCase):
         # check pattern value range
         assert df[triple_analysis.CARDINALITY_TYPE_COLUMN_NAME].isin(triple_analysis.RELATION_CARDINALITY_TYPES).all()
 
-    def test_calculate_relation_functionality(self):
+    def test_calculate_relation_functionality(self) -> None:
         """Tests calculate_relation_functionality."""
         df = dataset_analysis.get_relation_functionality_df(
             dataset=self.dataset,
@@ -318,7 +318,7 @@ class PatternMiningTests(unittest.TestCase):
             assert type(pattern.support) is int
             assert type(pattern.confidence) is float
 
-    def test_random(self):
+    def test_random(self) -> None:
         """Test on random graphs."""
         generator = np.random.default_rng(seed=42)
         for num_entities, num_relations, num_triples in [
@@ -332,7 +332,7 @@ class PatternMiningTests(unittest.TestCase):
             with self.subTest(num_entities=num_entities, num_relations=num_relations, num_triples=num_triples):
                 self._assert_same_patterns(_random_triples(generator, num_entities, num_relations, num_triples))
 
-    def test_skip_zero(self):
+    def test_skip_zero(self) -> None:
         """Test skipping zero-confidence matches."""
         triples = _random_triples(np.random.default_rng(seed=3), 20, 6, 150)
         expected = Counter(p for p in triple_analysis.iter_patterns(triples) if p.confidence > 0)
@@ -344,7 +344,7 @@ class PatternMiningTests(unittest.TestCase):
     def _inversions(self, mapped_triples) -> Counter[triple_analysis.PatternMatch]:
         return self._matches(mapped_triples, triple_analysis.PATTERN_TYPE_INVERSION)
 
-    def test_inversion_perfect(self):
+    def test_inversion_perfect(self) -> None:
         """Test a perfect inversion pair, which should be detected in both directions."""
         assert self._inversions([(0, 0, 1), (1, 1, 0)]) == Counter(
             [
@@ -353,7 +353,7 @@ class PatternMiningTests(unittest.TestCase):
             ]
         )
 
-    def test_inversion_containment(self):
+    def test_inversion_containment(self) -> None:
         """Test that containment, r'(x, y) => r(x, y), is not mistaken for inversion."""
         assert all(p.confidence == 0 for p in self._inversions([(0, 0, 1), (0, 1, 1)]))
         df = triple_analysis.relation_pattern_types([(0, 0, 1), (0, 1, 1)])
@@ -381,12 +381,12 @@ class PatternMiningTests(unittest.TestCase):
             )
         )
 
-    def test_implication_inversion_disjoint(self):
+    def test_implication_inversion_disjoint(self) -> None:
         """Test that a perfect inversion pair has no implication."""
         matches = self._matches([(0, 0, 1), (1, 1, 0)], triple_analysis.PATTERN_TYPE_IMPLICATION)
         assert all(p.confidence == 0 for p in matches)
 
-    def test_order_invariance(self):
+    def test_order_invariance(self) -> None:
         """Test that the result does not depend on the order of triples."""
         for triples in (
             [(0, 0, 1), (1, 1, 0), (0, 1, 1)],
@@ -396,18 +396,18 @@ class PatternMiningTests(unittest.TestCase):
             assert Counter(triple_analysis.iter_patterns(triples[::-1])) == expected
             assert Counter(triple_analysis.iter_patterns(sorted(triples))) == expected
 
-    def test_empty(self):
+    def test_empty(self) -> None:
         """Test on empty triples."""
         assert list(triple_analysis.iter_patterns([])) == []
 
-    def test_input_types(self):
+    def test_input_types(self) -> None:
         """Test that lists, numpy arrays, and tensors give the same result."""
         triples = _random_triples(np.random.default_rng(seed=0), 10, 4, 50)
         expected = Counter(triple_analysis.iter_patterns(triples))
         assert Counter(triple_analysis.iter_patterns(np.asarray(triples))) == expected
         assert Counter(triple_analysis.iter_patterns(torch.as_tensor(triples))) == expected
 
-    def test_composition_chunking(self):
+    def test_composition_chunking(self) -> None:
         """Test that the chunk size does not affect the composition statistics."""
         mapped_triples = _random_triples(np.random.default_rng(seed=1), 20, 5, 200)
         index = triple_analysis.HeadTailPairIndex.from_mapped_triples(mapped_triples)
@@ -420,7 +420,7 @@ class PatternMiningTests(unittest.TestCase):
                 np.testing.assert_array_equal(actual.support, expected.support)
                 np.testing.assert_array_equal(actual.hits.toarray(), expected.hits.toarray())
 
-    def test_datasets(self):
+    def test_datasets(self) -> None:
         """Test on the (packaged) Nations and Kinships datasets."""
         for dataset_cls in (Nations, Kinships):
             with self.subTest(dataset=dataset_cls.__name__):

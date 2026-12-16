@@ -81,7 +81,7 @@ class GeometricMeanRankTests(cases.RankBasedMetricTestCase):
 
     cls = pykeen.metrics.ranking.GeometricMeanRank
 
-    def test_integer_weights(self):
+    def test_integer_weights(self) -> None:
         """Integer weights give the same expectation and variance as float weights."""
         num_candidates = np.array([5, 7, 11])
         int_weights = np.array([1, 2, 3])
@@ -93,7 +93,7 @@ class GeometricMeanRankTests(cases.RankBasedMetricTestCase):
             self.instance.variance(num_candidates, weights=float_weights)
         )
 
-    def test_moments_against_sampling(self):
+    def test_moments_against_sampling(self) -> None:
         """Expectation and variance match a Monte-Carlo estimate with weights."""
         num_candidates = np.array([3, 6, 10])
         weights = np.array([1.0, 2.0, 0.5])
@@ -167,13 +167,13 @@ class MedianAbsoluteDeviationTests(cases.RankBasedMetricTestCase):
 
     cls = pykeen.metrics.ranking.MedianAbsoluteDeviation
 
-    def test_weights_coherence(self):
+    def test_weights_coherence(self) -> None:
         raise unittest.SkipTest("Does not work well with the sampling weight interpretation.")
 
     def test_weights_direction(self) -> None:
         raise unittest.SkipTest("Test does not make sense to dispersion metrics")
 
-    def test_equal_weights_match_unweighted(self):
+    def test_equal_weights_match_unweighted(self) -> None:
         """Test that equal weights reproduce the unweighted MAD to tight tolerance."""
         metric = self.cls()
         for n in (9, 10):
@@ -232,24 +232,24 @@ class BaseExpectationTests(unittest.TestCase):
         """Prepare ranks."""
         self.ranks = np.arange(1, self.n + 1).astype(float)
 
-    def test_rank_mean(self):
+    def test_rank_mean(self) -> None:
         """Verify expectation of individual ranks."""
         # expectation = (1 + n) / 2
         mean = self.ranks.mean()
         np.testing.assert_allclose(mean, 0.5 * (1 + self.n))
 
-    def test_rank_var(self):
+    def test_rank_var(self) -> None:
         """Verify variance of individual ranks."""
         # variance = (n**2 - 1) / 12
         variance = self.ranks.var()
         np.testing.assert_allclose(variance, (self.n**2 - 1) / 12.0)
 
-    def test_inverse_rank_mean(self):
+    def test_inverse_rank_mean(self) -> None:
         """Verify the expectation of the inverse rank."""
         mean = np.reciprocal(self.ranks).mean()
         np.testing.assert_allclose(mean, generalized_harmonic_numbers(n=self.n, p=-1)[-1] / self.n)
 
-    def test_inverse_rank_var(self):
+    def test_inverse_rank_var(self) -> None:
         """Verify the variance of the inverse rank."""
         var = np.reciprocal(self.ranks).var()
         np.testing.assert_allclose(var, harmonic_variances(n=self.n)[-1])
@@ -268,15 +268,15 @@ class WeightedTests(unittest.TestCase):
         weights = np.full_like(self.array, fill_value=2.0)
         assert func(self.array, None).item() == pytest.approx(func(self.array, weights).item())
 
-    def test_weighted_harmonic_mean(self):
+    def test_weighted_harmonic_mean(self) -> None:
         """Test weighted harmonic mean."""
         self._test_equal_weights(weighted_harmonic_mean)
 
-    def test_weighted_median(self):
+    def test_weighted_median(self) -> None:
         """Test weighted median."""
         self._test_equal_weights(weighted_median)
 
-    def test_weighted_median_equal_weights_matches_median(self):
+    def test_weighted_median_equal_weights_matches_median(self) -> None:
         """Test that equal weights of any scale reproduce the unweighted median (including averaging the middle)."""
         for n in (1, 2, 3, 10, 11, 100):
             for weight in (0.1, 1, 3, 0.3, 1 / 7, 1.0e-3, 1.0e3):
@@ -284,14 +284,14 @@ class WeightedTests(unittest.TestCase):
                     a = np.random.default_rng(seed=n).permutation(np.arange(1, n + 1))
                     assert weighted_median(a, np.full(n, weight)) == np.median(a)
 
-    def test_weighted_median_low_precision_weights(self):
+    def test_weighted_median_low_precision_weights(self) -> None:
         """Test that exact ties are detected for float32 weights, whose representation error exceeds 1e-9."""
         # two groups of equal total weight 1, i.e., the cumulative weight is exactly half after the first group
         for dtype in (np.float32, np.float64):
             weights = np.concatenate([np.full(3, 1 / 3), np.full(7, 1 / 7)]).astype(dtype)
             assert weighted_median(np.arange(10), weights) == 2.5
 
-    def test_weighted_median_degenerate(self):
+    def test_weighted_median_degenerate(self) -> None:
         """Test that all-zero weights are rejected."""
         with pytest.raises(ValueError, match="must be positive"):
             weighted_median(np.arange(3), np.zeros(3))
@@ -301,7 +301,7 @@ class WeightedTests(unittest.TestCase):
         closed_form: Callable[[np.ndarray, np.ndarray | None], float],
         statistic: Callable[[np.ndarray], np.ndarray],
         key: str,
-    ):
+    ) -> None:
         """Check the analytic expectation / variance of weighted mean against bootstrapped confidence intervals."""
         generator = np.random.default_rng(seed=0)
         individual = generator.random(size=(13,))
@@ -319,11 +319,11 @@ class WeightedTests(unittest.TestCase):
             assert low <= closed
             assert closed <= high
 
-    def test_weighted_mean_expectation(self):
+    def test_weighted_mean_expectation(self) -> None:
         """Test weighted mean expectation."""
         self._test_weighted_mean_moment(closed_form=weighted_mean_expectation, statistic=np.mean, key="loc")
 
-    def test_weighted_mean_variance(self):
+    def test_weighted_mean_variance(self) -> None:
         """Test weighted mean variance."""
         self._test_weighted_mean_moment(closed_form=weighted_mean_variance, statistic=np.var, key="scale")
 
@@ -389,7 +389,7 @@ def test_compute_log_expected_power_batching_consistency() -> None:
     assert result_tiny == pytest.approx(expected, rel=1e-10)
 
 
-def test_compute_log_expected_power_sorted_vs_unsorted():
+def test_compute_log_expected_power_sorted_vs_unsorted() -> None:
     """Test that the function handles both sorted and unsorted k_values correctly."""
     # Base data
     k_values = np.array([5, 10, 15, 20])
@@ -448,7 +448,7 @@ def _assert_valid_survival_function(sf: np.ndarray, k_max: int, atol: float = 0.
     assert all(differences <= atol)
 
 
-def test_median_survival_function_single_candidate():
+def test_median_survival_function_single_candidate() -> None:
     """Test with a single variable."""
     # Single variable with k=10
     num_candidates = np.array([10])
@@ -469,13 +469,13 @@ def test_median_survival_function_single_candidate():
         pytest.param(np.full(3, 6), id="three_variables_odd"),
     ],
 )
-def test_median_survival_function_basic_properties(num_candidates: np.ndarray):
+def test_median_survival_function_basic_properties(num_candidates: np.ndarray) -> None:
     """Test basic survival function properties for various candidate configurations."""
     sf = truncated_median_survival_function(num_candidates)
     _assert_valid_survival_function(sf, k_max=int(num_candidates.max()))
 
 
-def test_median_survival_function_against_simulation():
+def test_median_survival_function_against_simulation() -> None:
     """Test against empirical simulation for validation."""
     generator = np.random.default_rng(seed=42)
     num_candidates = np.array([10, 15, 20])
@@ -513,7 +513,7 @@ MEDIAN_BRUTE_FORCE_CASES = [
 
 
 @pytest.mark.parametrize("num_candidates", MEDIAN_BRUTE_FORCE_CASES)
-def test_median_moments_brute_force(num_candidates: list[int]):
+def test_median_moments_brute_force(num_candidates: list[int]) -> None:
     """Compare the closed-form mean and variance of the median to exhaustive enumeration."""
     expected_mean, expected_variance = _brute_force_median_moments(num_candidates)
     ks = np.asarray(num_candidates)
@@ -528,7 +528,7 @@ def test_median_moments_brute_force(num_candidates: list[int]):
     assert metric.std(num_candidates=ks) == pytest.approx(expected_variance**0.5, abs=1e-6)
 
 
-def test_median_survival_function_even_is_upper_median():
+def test_median_survival_function_even_is_upper_median() -> None:
     """For even n, the survival function is that of the upper median, i.e., the order statistic n // 2 + 1."""
     num_candidates = [5, 5, 5, 5]
     upper = np.array([sorted(ranks)[2] for ranks in itertools.product(*(range(1, k + 1) for k in num_candidates))])
@@ -536,7 +536,7 @@ def test_median_survival_function_even_is_upper_median():
     np.testing.assert_allclose(sf, [(upper > x).mean() for x in range(len(sf))], atol=1e-12)
 
 
-def test_median_expected_value_even_regression():
+def test_median_expected_value_even_regression() -> None:
     """Regression test: the expected median of 4 ranks with k=5 is 3.0, not the upper median 3.5."""
     ks = np.full(4, 5)
     assert pykeen.metrics.ranking.MedianRank().expected_value(num_candidates=ks) == pytest.approx(3.0)
@@ -544,7 +544,7 @@ def test_median_expected_value_even_regression():
 
 @pytest.mark.parametrize("num_ranks", [1, 2, 3, 4, 50, 51])
 @pytest.mark.parametrize("k", [1, 2, 7])
-def test_median_variance_non_negative(num_ranks: int, k: int):
+def test_median_variance_non_negative(num_ranks: int, k: int) -> None:
     """The variance must never be negative (e.g., due to cancellation), so that the standard deviation is defined."""
     metric = pykeen.metrics.ranking.MedianRank()
     ks = np.full(num_ranks, k)
@@ -552,12 +552,12 @@ def test_median_variance_non_negative(num_ranks: int, k: int):
     assert metric.std(num_candidates=ks) >= 0.0
 
 
-def test_median_variance_degenerate():
+def test_median_variance_degenerate() -> None:
     """If there is a single candidate, the median is deterministic."""
     assert compute_median_moments(np.ones(4, dtype=int)) == (1.0, 0.0)
 
 
-def test_median_variance_fallback_to_sampling(monkeypatch: pytest.MonkeyPatch):
+def test_median_variance_fallback_to_sampling(monkeypatch: pytest.MonkeyPatch) -> None:
     """For even n with multiple k whose exact variance is too expensive, the sampling path is used."""
     monkeypatch.setattr(pykeen.metrics.utils, "_MAX_PAIRWISE_WORK", 0.0)
     ks = np.array([4, 4, 6, 6])
@@ -574,7 +574,7 @@ def test_median_variance_fallback_to_sampling(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.mark.parametrize("num_ranks", [2_000, 2_001])
-def test_median_moments_single_k_large(num_ranks: int):
+def test_median_moments_single_k_large(num_ranks: int) -> None:
     """Smoke test: with a single k, the cost is independent of the number of ranks; compare to simulation."""
     k = 1_500
     start = time.perf_counter()
@@ -587,7 +587,7 @@ def test_median_moments_single_k_large(num_ranks: int):
     assert variance == pytest.approx(samples.var(), rel=0.15)
 
 
-def test_median_moments_multiple_k_against_simulation():
+def test_median_moments_multiple_k_against_simulation() -> None:
     """Compare the exact moments for many distinct k (even and odd n) to a simulation."""
     generator = np.random.default_rng(seed=1)
     for n in (40, 41):
@@ -598,7 +598,7 @@ def test_median_moments_multiple_k_against_simulation():
         assert variance == pytest.approx(samples.var(), rel=0.05)
 
 
-def test_generate_num_candidates_and_ranks_range():
+def test_generate_num_candidates_and_ranks_range() -> None:
     """Test that the maximum number of candidates is reachable, and all values are within valid ranges."""
     max_num_candidates = 5
     ranks, num_candidates = pykeen.metrics.ranking.generate_num_candidates_and_ranks(

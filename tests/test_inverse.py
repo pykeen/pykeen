@@ -38,7 +38,7 @@ def model() -> Model:
 
 
 @pytest.mark.parametrize("method_name", ["invert_internal_batch", "to_internal_batch"])
-def test_batch_methods_do_not_modify_input(relation_inverter: RelationInverter, method_name: str):
+def test_batch_methods_do_not_modify_input(relation_inverter: RelationInverter, method_name: str) -> None:
     """Test that the batch-level methods leave their input alone."""
     batch = torch.as_tensor([[0, 1, 2], [3, 4, 5]])
     copy = batch.clone()
@@ -47,7 +47,7 @@ def test_batch_methods_do_not_modify_input(relation_inverter: RelationInverter, 
     assert not torch.equal(result, copy)
 
 
-def test_get_inverse_id_is_involution(relation_inverter: RelationInverter):
+def test_get_inverse_id_is_involution(relation_inverter: RelationInverter) -> None:
     """Test that applying the inverse-ID mapping twice is the identity."""
     relation_id = torch.arange(10)
     inverse_id = relation_inverter.get_inverse_id(relation_id=relation_id)
@@ -58,7 +58,7 @@ def test_get_inverse_id_is_involution(relation_inverter: RelationInverter):
     assert relation_inverter.is_inverse(inverse_id).sum() == relation_id.numel() // 2
 
 
-def test_is_inverse_accepts_plain_ints(relation_inverter: RelationInverter):
+def test_is_inverse_accepts_plain_ints(relation_inverter: RelationInverter) -> None:
     """Test that the ID-level methods work on plain integers, too."""
     for relation in range(5):
         internal = relation_inverter.to_internal(relation_id=relation)
@@ -67,7 +67,7 @@ def test_is_inverse_accepts_plain_ints(relation_inverter: RelationInverter):
         assert relation_inverter.to_real(relation_id=internal) == relation
 
 
-def test_default_inverter_ids():
+def test_default_inverter_ids() -> None:
     """Test the ID scheme of the default relation inverter."""
     inverter = DefaultRelationInverter()
     batch = torch.as_tensor([[0, 3, 1]])
@@ -82,7 +82,7 @@ def test_default_inverter_ids():
     ("method_name", "columns"),
     [("score_hrt_inverse", [0, 1, 2]), ("score_t_inverse", [0, 1]), ("score_h_inverse", [1, 2])],
 )
-def test_score_inverse_does_not_modify_input(model: Model, method_name: str, columns: list[int]):
+def test_score_inverse_does_not_modify_input(model: Model, method_name: str, columns: list[int]) -> None:
     """Test that the public inverse scoring methods do not modify their input batch."""
     batch = Nations().testing.mapped_triples[:3, columns].clone()
     copy = batch.clone()
@@ -91,7 +91,7 @@ def test_score_inverse_does_not_modify_input(model: Model, method_name: str, col
 
 
 @pytest.mark.parametrize("use_inverse_triples", [False, True])
-def test_predict_r_uses_real_relation_ids(use_inverse_triples: bool):
+def test_predict_r_uses_real_relation_ids(use_inverse_triples: bool) -> None:
     """Test that predict_r scores against the real relations, while score_r stays internal."""
     factory = Nations().training
     model = TransE(triples_factory=factory, embedding_dim=2, random_seed=0, use_inverse_triples=use_inverse_triples)
@@ -108,7 +108,7 @@ def test_predict_r_uses_real_relation_ids(use_inverse_triples: bool):
     assert torch.allclose(scores, explicit)
 
 
-def test_get_inverse_relation_id():
+def test_get_inverse_relation_id() -> None:
     """Test that the factory's inverse relation ID matches the one used by models."""
     factory = Nations().training
     model = TransE(triples_factory=factory, embedding_dim=2, random_seed=0, use_inverse_triples=True)
@@ -122,7 +122,7 @@ def test_get_inverse_relation_id():
         assert expected.indices.relation.item() == inverse_id
 
 
-def test_get_inverse_relation_id_errors():
+def test_get_inverse_relation_id_errors() -> None:
     """Test the input validation of the factory's inverse relation ID lookup."""
     factory = Nations().training
     with pytest.raises(ValueError, match="Invalid relation"):
@@ -132,7 +132,7 @@ def test_get_inverse_relation_id_errors():
 
 
 @pytest.mark.parametrize("model_flag", [None, False, True])
-def test_model_flag(model_flag: bool | None):
+def test_model_flag(model_flag: bool | None) -> None:
     """Test that the model flag determines the number of relations, and that it is disabled by default."""
     tf = Nations().training
     kwargs = {} if model_flag is None else {"use_inverse_triples": model_flag}
@@ -145,7 +145,7 @@ def test_model_flag(model_flag: bool | None):
 
 
 @pytest.mark.parametrize("flag", [False, True])
-def test_lcwa_instances_flag(flag: bool):
+def test_lcwa_instances_flag(flag: bool) -> None:
     """Test that the LCWA instances flag controls whether inverse triples are added."""
     tf = Nations().training
     instances = LCWAInstances.from_triples_factory(tf, create_inverse_triples=flag)
@@ -162,7 +162,7 @@ def test_lcwa_instances_flag(flag: bool):
 
 
 @pytest.mark.parametrize("training_loop_cls", [SLCWATrainingLoop, LCWATrainingLoop])
-def test_training_with_model_flag(training_loop_cls: type[TrainingLoop]):
+def test_training_with_model_flag(training_loop_cls: type[TrainingLoop]) -> None:
     """Test that training a model with inverse relations updates the inverse relation representations, too."""
     tf = Nations().training
     model = TransE(triples_factory=tf, embedding_dim=2, random_seed=0, use_inverse_triples=True)
@@ -181,7 +181,7 @@ def test_training_with_model_flag(training_loop_cls: type[TrainingLoop]):
 
 
 @pytest.mark.parametrize("model_cls", [ConvE, NodePiece, CompGCN])
-def test_model_builds_with_inverse_relations(model_cls: Callable[..., Model]):
+def test_model_builds_with_inverse_relations(model_cls: Callable[..., Model]) -> None:
     """Test that models requiring inverse relations enable them."""
     tf = Nations().training
     model = model_cls(triples_factory=tf, embedding_dim=16, random_seed=0)
@@ -192,7 +192,7 @@ def test_model_builds_with_inverse_relations(model_cls: Callable[..., Model]):
 
 
 @pytest.mark.parametrize("model_cls", [NodePiece, CompGCN])
-def test_model_requires_flag(model_cls: Callable[..., Model]):
+def test_model_requires_flag(model_cls: Callable[..., Model]) -> None:
     """Test that models requiring inverse relations raise an error if they are disabled."""
     with pytest.raises(ValueError, match="use_inverse_triples=True"):
         model_cls(
@@ -203,7 +203,7 @@ def test_model_requires_flag(model_cls: Callable[..., Model]):
         )
 
 
-def test_filtered_model_mirrors_base_flag():
+def test_filtered_model_mirrors_base_flag() -> None:
     """Test that the co-occurrence filtered model uses the base model's flag."""
     tf = Nations().training
     model = CooccurrenceFilteredModel(triples_factory=tf, base=TransE, use_inverse_triples=True, random_seed=0)
@@ -212,7 +212,7 @@ def test_filtered_model_mirrors_base_flag():
     assert model.num_relations == model.base.num_relations
 
 
-def test_scoring_batch_invert(relation_inverter: RelationInverter):
+def test_scoring_batch_invert(relation_inverter: RelationInverter) -> None:
     """Test that inverting a scoring request swaps head and tail, and inverts the relations."""
     head, relation, tail = torch.as_tensor([0, 1]), torch.as_tensor([2, 5]), torch.as_tensor([3, 4])
     triples = TripleScoringBatch.from_transposed_batch(head=head, relation=relation, tail=tail)
@@ -241,7 +241,7 @@ def test_scoring_batch_invert(relation_inverter: RelationInverter):
             method(relation_inverter)
 
 
-def test_predict_h_via_inverse(model: Model):
+def test_predict_h_via_inverse(model: Model) -> None:
     """Test that head prediction scores the tails of the inverse triples, including a heads restriction."""
     rt_batch = Nations().testing.mapped_triples[:3, 1:]
     heads = torch.as_tensor([0, 2, 4])
@@ -254,14 +254,14 @@ def test_predict_h_via_inverse(model: Model):
     torch.testing.assert_close(model.score_h_inverse(rt_internal, heads=heads), expected)
 
 
-def test_inverse_scoring_requires_flag():
+def test_inverse_scoring_requires_flag() -> None:
     """Test that the inverse scoring methods raise an error for models without inverse relations."""
     model = TransE(triples_factory=Nations().training, embedding_dim=2, random_seed=0)
     with pytest.raises(ValueError, match="use_inverse_triples=True"):
         model.score_h_inverse(rt_batch=Nations().testing.mapped_triples[:3, 1:])
 
 
-def test_predict_h_slice_and_per_batch_heads(model: Model):
+def test_predict_h_slice_and_per_batch_heads(model: Model) -> None:
     """Test that head prediction with per-batch heads and slicing matches scoring the tails of the inverse triples."""
     rt_batch = Nations().testing.mapped_triples[:3, 1:]
     heads = torch.randint(model.num_entities, size=(3, 4), generator=torch.manual_seed(0))
@@ -271,7 +271,7 @@ def test_predict_h_slice_and_per_batch_heads(model: Model):
     torch.testing.assert_close(model.predict_h(rt_batch, heads=heads, slice_size=2), expected)
 
 
-def test_score_t_inverse(model: Model):
+def test_score_t_inverse(model: Model) -> None:
     """Test that the tail scores via inverse relations equal the head scores of the manually inverted pairs."""
     hr_batch = Nations().testing.mapped_triples[:3, :2]
     hr_internal = model.relation_inverter.to_internal_batch(batch=hr_batch, index=1)
@@ -280,7 +280,7 @@ def test_score_t_inverse(model: Model):
     torch.testing.assert_close(model.score_t_inverse(hr_internal), expected)
 
 
-def test_subclass_score_is_used(model: Model):
+def test_subclass_score_is_used(model: Model) -> None:
     """Test that an overridden ``_score`` is used by both ``predict_*`` and ``score_*_inverse``."""
 
     class ShiftedTransE(TransE):
@@ -299,7 +299,7 @@ def test_subclass_score_is_used(model: Model):
     torch.testing.assert_close(shifted.score_t_inverse(hr_internal), model.score_t_inverse(hr_internal) + 1.0)
 
 
-def test_predict_unknown_kwarg(model: Model):
+def test_predict_unknown_kwarg(model: Model) -> None:
     """Test that unknown keyword arguments are rejected."""
     with pytest.raises(TypeError):
         model.predict_t(Nations().testing.mapped_triples[:3, :2], foo=1)
@@ -307,7 +307,7 @@ def test_predict_unknown_kwarg(model: Model):
 
 @pytest.mark.parametrize("conjunctive", [False, True])
 @pytest.mark.parametrize("use_inverse_triples", [False, True])
-def test_filtered_model_training_mask(use_inverse_triples: bool, conjunctive: bool):
+def test_filtered_model_training_mask(use_inverse_triples: bool, conjunctive: bool) -> None:
     """Test that the training-time co-occurrence mask is computed in the internal relation ID space."""
     tf = Nations().training
     model = CooccurrenceFilteredModel(
@@ -354,7 +354,7 @@ def test_filtered_model_training_mask(use_inverse_triples: bool, conjunctive: bo
 @pytest.mark.parametrize("mode", [TRAINING, VALIDATION, TESTING])
 def test_filtered_model_inductive_mask(
     mode: InductiveMode, conjunctive: bool, apply_in_training: bool, wrap_instance: bool
-):
+) -> None:
     """Test that the co-occurrence mask is computed from the training graph, or the inference graph for evaluation.
 
     The base model is either instantiated by the filtered model, or an already
@@ -425,7 +425,7 @@ def test_filtered_model_inductive_mask(
 
 
 @pytest.mark.parametrize("mode", [VALIDATION, TESTING])
-def test_filtered_model_requires_inference_factory(mode: InductiveMode):
+def test_filtered_model_requires_inference_factory(mode: InductiveMode) -> None:
     """Test that the filtered model rejects an inference mode without an inference graph."""
     model = CooccurrenceFilteredModel(triples_factory=Nations().training, base=TransE, random_seed=0)
     with pytest.raises(ValueError, match="inference_factory"):
@@ -442,7 +442,7 @@ class _SwappedRelationInverter(DefaultRelationInverter):
         return (relation_id & 1) == 0
 
 
-def test_compgcn_uses_relation_inverter():
+def test_compgcn_uses_relation_inverter() -> None:
     """Test that the CompGCN encoder picks forward and inverse relation representations via the relation inverter."""
     tf = Nations().training
     default, swapped = (
@@ -468,7 +468,7 @@ def test_compgcn_uses_relation_inverter():
     assert torch.allclose(x_r_default, x_r_swapped[permutation])
 
 
-def test_compgcn_encoder_shares_model_relation_inverter():
+def test_compgcn_encoder_shares_model_relation_inverter() -> None:
     """Test that the CompGCN model's encoder uses the model's relation inverter."""
     model: CompGCN = CompGCN(triples_factory=Nations().training, embedding_dim=4, random_seed=0)
     representation = model.entity_representations[0]
@@ -476,7 +476,7 @@ def test_compgcn_encoder_shares_model_relation_inverter():
     assert representation.combined.relation_inverter is model.relation_inverter
 
 
-def test_compgcn_rejects_encoder_relation_inverter():
+def test_compgcn_rejects_encoder_relation_inverter() -> None:
     """Test that CompGCN rejects a relation inverter in the encoder arguments, and uses the model's one."""
     tf = Nations().training
     with pytest.raises(ValueError, match="encoder_kwargs"):
@@ -491,7 +491,7 @@ def test_compgcn_rejects_encoder_relation_inverter():
     assert model.relation_inverter is inverter
 
 
-def test_relation_inverter_equality():
+def test_relation_inverter_equality() -> None:
     """Test that relation inverters are compared by type."""
     assert DefaultRelationInverter() == DefaultRelationInverter()
     assert hash(DefaultRelationInverter()) == hash(DefaultRelationInverter())

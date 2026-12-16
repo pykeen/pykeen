@@ -36,7 +36,7 @@ class TestLossWeighters(unittest_templates.MetaTestCase[pykeen.triples.weights.L
 
 
 @pytest.mark.parametrize("loss_cls", [BCEWithLogitsLoss, SoftplusLoss, MSELoss])
-def test_slcwa_filtered_negative_weights_ignored(loss_cls):
+def test_slcwa_filtered_negative_weights_ignored(loss_cls) -> None:
     """Test that in dense sLCWA, the weights of filtered-out negatives do not affect the loss."""
     generator = torch.Generator().manual_seed(0)
     dataset = Nations()

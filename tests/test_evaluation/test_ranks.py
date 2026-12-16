@@ -9,7 +9,7 @@ NAN = float("nan")
 INF = float("inf")
 
 
-def test_from_scores_nan_and_inf():
+def test_from_scores_nan_and_inf() -> None:
     """Test hand-computed ranks with NaN-filtered and infinite candidate scores."""
     true_score = torch.as_tensor([[1.0], [1.0], [INF], [-INF]])
     all_scores = torch.as_tensor(
@@ -31,7 +31,7 @@ def test_from_scores_nan_and_inf():
     assert ranks.realistic.tolist() == [2.5, 3.0, 1.5, 3.5]
 
 
-def test_from_scores_invariant():
+def test_from_scores_invariant() -> None:
     """Test the rank ordering invariant, also for infinite scores."""
     generator = torch.manual_seed(42)
     all_scores = torch.randint(0, 4, size=(50, 12), generator=generator).float()
@@ -48,14 +48,14 @@ def test_from_scores_invariant():
     assert (ranks.pessimistic <= ranks.number_of_options).all()
 
 
-def test_from_scores_nan_true_score_warns(caplog: pytest.LogCaptureFixture):
+def test_from_scores_nan_true_score_warns(caplog: pytest.LogCaptureFixture) -> None:
     """Test that a NaN true score emits a warning."""
     with caplog.at_level("WARNING", logger="pykeen.evaluation.ranks"):
         Ranks.from_scores(true_score=torch.as_tensor([[NAN]]), all_scores=torch.as_tensor([[NAN, 1.0]]))
     assert "NaN" in caplog.text
 
 
-def test_from_scores_finite_true_score_no_warning(caplog: pytest.LogCaptureFixture):
+def test_from_scores_finite_true_score_no_warning(caplog: pytest.LogCaptureFixture) -> None:
     """Test that no warning is emitted for finite true scores."""
     with caplog.at_level("WARNING", logger="pykeen.evaluation.ranks"):
         Ranks.from_scores(true_score=torch.as_tensor([[1.0]]), all_scores=torch.as_tensor([[1.0, NAN]]))

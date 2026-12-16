@@ -109,7 +109,7 @@ class TestDistMult(cases.ModelTestCase):
 
     cls = pykeen.models.DistMult
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity embeddings have to have unit L2 norm.
@@ -151,7 +151,7 @@ class TestHolE(cases.ModelTestCase):
 
     cls = pykeen.models.HolE
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity embeddings have to have at most unit L2 norm.
@@ -187,7 +187,7 @@ class TestKG2EWithEL(cases.BaseKG2ETest):
 class TestNodePiece(cases.BaseNodePieceTest):
     """Test the NodePiece model."""
 
-    def test_disconnected(self):
+    def test_disconnected(self) -> None:
         """Test handling of disconnected entities."""
         edges = torch.tensor(
             [[0, 0, 1], [1, 1, 0], [3, 1, 0], [3, 2, 1]], dtype=torch.long
@@ -201,7 +201,7 @@ class TestNodePieceMLP(cases.BaseNodePieceTest):
 
     kwargs: ClassVar[Mapping[str, Any]] = {"aggregation": "mlp"}
 
-    def test_aggregation(self):
+    def test_aggregation(self) -> None:
         """Test that the MLP gets registered properly and is trainable."""
         assert isinstance(self.instance, pykeen.models.NodePiece)
         r = self.instance.entity_representations[0]
@@ -256,7 +256,7 @@ class TestNodePieceJoint(cases.BaseNodePieceTest):
         kwargs["tokenizers_kwargs"][0]["selection_kwargs"] = {"num_anchors": self.num_anchors}
         return kwargs
 
-    def test_vocabulary_size(self):
+    def test_vocabulary_size(self) -> None:
         """Test the expected vocabulary size of the individual tokenizations."""
         node_piece = self.instance.entity_representations[0]
         assert isinstance(node_piece, NodePieceRepresentation)
@@ -273,7 +273,7 @@ class TestInductiveNodePiece(cases.InductiveModelTestCase):
     cls = pykeen.models.InductiveNodePiece
     use_inverse_triples = True
 
-    def test_create_entity_representation_for_new_triples(self):
+    def test_create_entity_representation_for_new_triples(self) -> None:
         """Test create_entity_representation_for_new_triples."""
         assert isinstance(self.instance, pykeen.models.InductiveNodePiece)
         # simulate creating a new triples factory with shared set of relations by shuffling
@@ -372,7 +372,7 @@ class TestRotatE(cases.ModelTestCase):
 
     cls = pykeen.models.RotatE
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Relation embeddings' entries have to have absolute value 1 (i.e. represent a
@@ -393,7 +393,7 @@ class TestSE(cases.ModelTestCase):
 
     cls = pykeen.models.SE
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity embeddings have to have unit L2 norm.
@@ -416,7 +416,7 @@ class TestTransD(cases.DistanceModelTestCase):
         "relation_dim": 4,
     }
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity and relation embeddings have to have at most unit L2 norm.
@@ -425,7 +425,7 @@ class TestTransD(cases.DistanceModelTestCase):
         for emb in (self.instance.entity_representations[0], self.instance.relation_representations[0]):
             assert all_in_bounds(emb(indices=None).norm(p=2, dim=-1), high=1.0, a_tol=EPSILON)
 
-    def test_score_hrt_manual(self):
+    def test_score_hrt_manual(self) -> None:
         """Manually test interaction function of TransD."""
         # entity embeddings
         weights = torch.as_tensor(data=[[2.0, 2.0], [4.0, 4.0]], dtype=torch.float)
@@ -553,7 +553,7 @@ class TestTransE(cases.DistanceModelTestCase):
 
     cls = pykeen.models.TransE
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity embeddings have to have unit L2 norm.
@@ -562,7 +562,7 @@ class TestTransE(cases.DistanceModelTestCase):
         assert torch.allclose(entity_norms, torch.ones_like(entity_norms))
 
     @pytest.mark.slow
-    def test_cli_training_nations(self):
+    def test_cli_training_nations(self) -> None:
         """Test running the pipeline via the CLI with only training data, i.e., evaluating on the training data."""
         self._help_test_cli(["-t", NATIONS_TRAIN_PATH, *self._cli_extras])
 
@@ -578,7 +578,7 @@ class TestTransH(cases.DistanceModelTestCase):
 
     cls = pykeen.models.TransH
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Normal vectors of relation-specific hyperplanes have unit length.
@@ -595,7 +595,7 @@ class TestTransR(cases.DistanceModelTestCase):
         "relation_dim": 4,
     }
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Entity and relation embeddings have to have at most unit L2 norm.
@@ -656,7 +656,7 @@ class TestTesting(unittest_templates.MetaTestCase[Model]):
     # `SKIP_MODULES` holds abstract classes, which mypy does not accept as `type[Model]`.
     skip_cls = SKIP_MODULES  # type: ignore[assignment]
 
-    def test_documentation(self):
+    def test_documentation(self) -> None:
         """Test all models have appropriate structured documentation."""
         for name, cls in sorted(model_resolver.lookup_dict.items()):
             with self.subTest(name=name):
@@ -669,7 +669,7 @@ class TestTesting(unittest_templates.MetaTestCase[Model]):
                 assert "link" in docdata["citation"]
                 assert "year" in docdata["citation"]
 
-    def test_importing(self):
+    def test_importing(self) -> None:
         """Test that all models are available from :mod:`pykeen.models`."""
         models_path = pathlib.Path(pykeen.models.__file__).parent.absolute()
 
@@ -700,7 +700,7 @@ class TestTesting(unittest_templates.MetaTestCase[Model]):
 class TestModelUtilities(unittest.TestCase):
     """Extra tests for utility functions."""
 
-    def test_extend_batch(self):
+    def test_extend_batch(self) -> None:
         """Test `_extend_batch()`."""
         batch = torch.tensor([[a, b] for a in range(3) for b in range(4)]).view(-1, 2)
         max_id = 5
@@ -741,10 +741,10 @@ class ERModelTests(cases.ModelTestCase):
         kwargs["relation_representations_kwargs"] = {"shape": shape}
         return kwargs
 
-    def test_has_hpo_defaults(self):
+    def test_has_hpo_defaults(self) -> None:
         raise unittest.SkipTest(f"Base class {self.cls} does not provide HPO defaults.")
 
-    def test_multi_t_and_slicing(self):
+    def test_multi_t_and_slicing(self) -> None:
         """Test whether we can use multi-tail scoring with slicing."""
         hr_batch = torch.stack(
             [
@@ -766,7 +766,7 @@ class CooccurrenceFilteredModelTests(cases.ModelTestCase):
 
     cls = pykeen.models.meta.filtered.CooccurrenceFilteredModel
 
-    def test_predict_restricted_ids(self):
+    def test_predict_restricted_ids(self) -> None:
         """Test that restricting the prediction to some ids selects the corresponding columns of the full one."""
         hrt_batch = self.factory.mapped_triples[: self.batch_size].to(self.device)
         generator = torch.Generator().manual_seed(42)

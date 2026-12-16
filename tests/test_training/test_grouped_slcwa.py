@@ -66,7 +66,7 @@ def _make_batches(*, filtered: bool = False, weighted: bool = False) -> tuple[Gr
 @pytest.mark.parametrize("model_cls", MODELS)
 @pytest.mark.parametrize("filtered", [False, True])
 @pytest.mark.parametrize("weighted", [False, True])
-def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
+def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool) -> None:
     """Test that grouped and dense sLCWA batch processing yield the same loss for the same corruptions."""
     torch.manual_seed(0)
     grouped_batch, dense_batch, dataset = _make_batches(filtered=filtered, weighted=weighted)
@@ -87,7 +87,7 @@ def test_grouped_dense_equivalence(model_cls, filtered: bool, weighted: bool):
 @pytest.mark.parametrize("grouped", [False, True])
 @pytest.mark.parametrize("filtered", [False, True])
 @pytest.mark.parametrize("weighted", [False, True])
-def test_sub_batch_additivity(grouped: bool, filtered: bool, weighted: bool):
+def test_sub_batch_additivity(grouped: bool, filtered: bool, weighted: bool) -> None:
     """Test that with sum reduction, the full-batch loss equals the sum of the losses over sub-batches."""
     torch.manual_seed(0)
     grouped_batch, dense_batch, dataset = _make_batches(filtered=filtered, weighted=weighted)

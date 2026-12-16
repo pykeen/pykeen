@@ -44,7 +44,7 @@ class TestPipelineTriples(unittest.TestCase):
         )
         self.training, self.testing, self.validation = self.base_tf.split([0.8, 0.1, 0.1])
 
-    def test_unlabeled_triples(self):
+    def test_unlabeled_triples(self) -> None:
         """Test running the pipeline on unlabeled triples factories."""
         _ = pipeline(
             training=self.training,
@@ -55,7 +55,7 @@ class TestPipelineTriples(unittest.TestCase):
             evaluation_kwargs={"use_tqdm": False},
         )
 
-    def test_eager_unlabeled_dataset(self):
+    def test_eager_unlabeled_dataset(self) -> None:
         """Test running the pipeline on unlabeled triples factories in a dataset."""
         dataset = EagerDataset(
             training=self.training,
@@ -69,7 +69,7 @@ class TestPipelineTriples(unittest.TestCase):
             evaluation_kwargs={"use_tqdm": False},
         )
 
-    def test_interaction_instance_missing_dimensions(self):
+    def test_interaction_instance_missing_dimensions(self) -> None:
         """Test when a dimension is missing."""
         with pytest.raises(DimensionError) as exc:
             make_model_cls(
@@ -81,7 +81,7 @@ class TestPipelineTriples(unittest.TestCase):
         assert set() == exc.value.given
         assert str(exc.value) == "Expected dimensions dictionary with keys {'d'} but got keys set()"
 
-    def test_interaction_instance_builder(self):
+    def test_interaction_instance_builder(self) -> None:
         """Test resolving an interaction model instance."""
         model = make_model(
             dimensions={"d": 3},
@@ -102,22 +102,22 @@ class TestPipelineTriples(unittest.TestCase):
             random_seed=0,
         )
 
-    def test_interaction_builder(self):
+    def test_interaction_builder(self) -> None:
         """Test resolving an interaction model."""
         model_cls = make_model_cls({"d": 3}, TransEInteraction(p=2))
         self._help_test_interaction_resolver(model_cls)
 
-    def test_interaction_resolver_cls(self):
+    def test_interaction_resolver_cls(self) -> None:
         """Test resolving the interaction function."""
         model_cls = make_model_cls({"d": 3}, TransEInteraction, {"p": 2})
         self._help_test_interaction_resolver(model_cls)
 
-    def test_interaction_resolver_lookup(self):
+    def test_interaction_resolver_lookup(self) -> None:
         """Test resolving the interaction function."""
         model_cls = make_model_cls({"d": 3}, "TransE", {"p": 2})
         self._help_test_interaction_resolver(model_cls)
 
-    def _help_test_interaction_resolver(self, model_cls):
+    def _help_test_interaction_resolver(self, model_cls: type[ERModel]) -> None:
         assert issubclass(model_cls, ERModel)
         assert isinstance(model_cls._interaction, TransEInteraction)
         assert model_cls._interaction.p == 2
@@ -131,7 +131,7 @@ class TestPipelineTriples(unittest.TestCase):
             random_seed=0,
         )
 
-    def test_custom_training_loop(self):
+    def test_custom_training_loop(self) -> None:
         """Test providing a custom training loop."""
         losses = []
 
@@ -158,14 +158,14 @@ class TestPipelineTriples(unittest.TestCase):
         assert losses
 
     @needs_packages("matplotlib", "seaborn")
-    def test_plot(self):
+    def test_plot(self) -> None:
         """Test plotting."""
         result = pipeline(dataset="nations", model="transe", training_kwargs={"num_epochs": 0})
         fig, axes = result.plot()
         assert fig is not None
         assert axes is not None
 
-    def test_with_evaluation_loop_callback(self):
+    def test_with_evaluation_loop_callback(self) -> None:
         """Smoke-Test for running pipeline with evaluation loop callback."""
         dataset = Nations()
         result = pipeline(
@@ -195,7 +195,7 @@ class TestPipelineReplicate(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp_dir.cleanup()
 
-    def test_replicate_pipeline_from_config(self):
+    def test_replicate_pipeline_from_config(self) -> None:
         """Test replication from config."""
         replicate_pipeline_from_config(
             config={
@@ -228,15 +228,15 @@ class TestPipelineCheckpoints(unittest.TestCase):
         """Tear down the test case."""
         self.temporary_directory.cleanup()
 
-    def test_pipeline_resumption(self):
+    def test_pipeline_resumption(self) -> None:
         """Test whether the resumed LCWA pipeline creates the same results as the one shot pipeline."""
         self._test_pipeline_x_resumption(training_loop_type="LCWA")
 
-    def test_pipeline_slcwa_resumption(self):
+    def test_pipeline_slcwa_resumption(self) -> None:
         """Test whether the resumed sLCWA pipeline creates the same results as the one shot pipeline."""
         self._test_pipeline_x_resumption(training_loop_type="sLCWA")
 
-    def _test_pipeline_x_resumption(self, training_loop_type: str):
+    def _test_pipeline_x_resumption(self, training_loop_type: str) -> None:
         """Test whether the resumed pipeline creates the same results as the one shot pipeline."""
         # As the resumption capability currently is a function of the training loop, more thorough tests can be found
         # in the test_training.py unit tests. In the tests below the handling of training loop checkpoints by the
@@ -294,7 +294,7 @@ class TestPipelineCheckpoints(unittest.TestCase):
 class TestAttributes(unittest.TestCase):
     """Test that the keywords given to the pipeline make it through."""
 
-    def test_specify_regularizer(self):
+    def test_specify_regularizer(self) -> None:
         """Test a pipeline that uses a regularizer."""
         for regularizer, cls in [
             (None, None),
@@ -330,7 +330,7 @@ class TestPipelineEvaluationFiltering(unittest.TestCase):
     model: ClassVar[FixedModel]
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         """Set up a shared result."""
         cls.device = resolve_device("cuda")
         cls.dataset = Nations()
@@ -363,7 +363,7 @@ class TestPipelineEvaluationFiltering(unittest.TestCase):
             ],
         )
 
-    def test_pipeline_evaluation_filtering_without_validation_triples(self):
+    def test_pipeline_evaluation_filtering_without_validation_triples(self) -> None:
         """Test if the evaluator's triple filtering works as expected using the pipeline."""
         results = pipeline(
             model=self.model,
@@ -378,7 +378,7 @@ class TestPipelineEvaluationFiltering(unittest.TestCase):
         )
         assert results.metric_results.get_metric("mr") == 2, "The rank should equal 2"
 
-    def test_pipeline_evaluation_filtering_with_validation_triples(self):
+    def test_pipeline_evaluation_filtering_with_validation_triples(self) -> None:
         """Test if the evaluator's triple filtering with validation triples works as expected using the pipeline."""
         results = pipeline(
             model=self.model,
@@ -428,7 +428,7 @@ def test_negative_sampler_kwargs():
     assert all(value == _num_neg_per_pos for value in observed_num_negs_per_pos), observed_num_negs_per_pos
 
 
-def test_resolve_pipeline():
+def test_resolve_pipeline() -> None:
     """Test that resolve_pipeline instantiates all components correctly before training."""
     tf = generate_triples_factory(num_entities=20, num_relations=5, num_triples=100)
     training, testing, validation = tf.split([0.8, 0.1, 0.1])
@@ -459,7 +459,7 @@ def test_resolve_pipeline():
     assert resolution.configuration
 
 
-def test_training_only():
+def test_training_only() -> None:
     """Test training without testing triples (training-only mode, issue #1579)."""
     tf = generate_triples_factory(num_entities=20, num_relations=5, num_triples=100)
     training, testing, validation = tf.split([0.8, 0.1, 0.1])
@@ -485,7 +485,7 @@ def test_training_only():
     assert pipeline_result.metric_results is not None
 
 
-def test_deferred_evaluate():
+def test_deferred_evaluate() -> None:
     """Test that .evaluate() can use a different testing factory than the one resolved at pipeline setup."""
     tf = generate_triples_factory(num_entities=20, num_relations=5, num_triples=100)
     training, testing_a, testing_b, validation = tf.split([0.7, 0.1, 0.1, 0.1])
@@ -511,7 +511,7 @@ def test_deferred_evaluate():
     assert result_a.metric_results.to_dict() != result_b.metric_results.to_dict()
 
 
-def test_inductive_pipeline_evaluation_uses_local_entity_ids():
+def test_inductive_pipeline_evaluation_uses_local_entity_ids() -> None:
     """Test that filtered inductive evaluation does not mix transductive entity IDs."""
     dataset = create_inductive_dataset(
         num_relations=3,
@@ -548,13 +548,13 @@ def _resolve_loss(**kwargs) -> Loss:
     return resolve_pipeline(dataset="nations", random_seed=0, **kwargs).model.loss
 
 
-def test_pipeline_uses_model_loss_default():
+def test_pipeline_uses_model_loss_default() -> None:
     """Test that a model without an explicitly requested loss is built with its own ``loss_default``."""
     # ConvE declares BCEAfterSigmoidLoss; before, the loss resolver's default silently won instead
     assert isinstance(_resolve_loss(model="ConvE"), BCEAfterSigmoidLoss)
 
 
-def test_pipeline_uses_model_loss_default_kwargs():
+def test_pipeline_uses_model_loss_default_kwargs() -> None:
     """Test that ``loss_default_kwargs`` are used along with ``loss_default``."""
     loss = _resolve_loss(model="PairRE")
     assert isinstance(loss, NSSALoss)
@@ -562,7 +562,7 @@ def test_pipeline_uses_model_loss_default_kwargs():
     assert loss.margin == pytest.approx(12.0)
 
 
-def test_pipeline_loss_default_is_noop_for_margin_ranking_models():
+def test_pipeline_loss_default_is_noop_for_margin_ranking_models() -> None:
     """Test that models inheriting the base ``loss_default`` are unaffected."""
     # TransE names no loss of its own, so it inherits Model.loss_default -- exactly what the loss
     # resolver produced before, i.e., previously reported results for such models do not change
@@ -571,14 +571,14 @@ def test_pipeline_loss_default_is_noop_for_margin_ranking_models():
     assert loss.margin == pytest.approx(1.0)
 
 
-def test_pipeline_explicit_loss_wins():
+def test_pipeline_explicit_loss_wins() -> None:
     """Test that an explicitly requested loss is not overridden by the model's default."""
     assert isinstance(_resolve_loss(model="ConvE", loss="MarginRanking"), MarginRankingLoss)
     # ... also when it is passed inside model_kwargs
     assert isinstance(_resolve_loss(model="ConvE", model_kwargs={"loss": "MarginRanking"}), MarginRankingLoss)
 
 
-def test_pipeline_loss_kwargs_without_loss():
+def test_pipeline_loss_kwargs_without_loss() -> None:
     """Test that ``loss_kwargs`` given without a ``loss`` are applied to the model's default loss."""
     loss = _resolve_loss(model="PairRE", loss_kwargs={"margin": 2.0})
     assert isinstance(loss, NSSALoss)
@@ -588,7 +588,7 @@ def test_pipeline_loss_kwargs_without_loss():
 
 
 @pytest.mark.parametrize("tf_cls", [CoreTriplesFactory, TriplesFactory])
-def test_loading_training_triples_factory(tf_cls: type[CoreTriplesFactory]):
+def test_loading_training_triples_factory(tf_cls: type[CoreTriplesFactory]) -> None:
     """Test re-loading the training triples factory."""
     result = pipeline(model="rescal", dataset="nations", training_kwargs={"num_epochs": 0})
     with tempfile.TemporaryDirectory() as directory:

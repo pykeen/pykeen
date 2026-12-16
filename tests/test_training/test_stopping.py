@@ -65,7 +65,7 @@ class TestTrainingEarlyStopping(unittest.TestCase):
     #: The best results
     best_results: ClassVar[list[float]] = [10.0, 9.0, 8.0, 8.0, 8.0]
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare for testing the early stopper."""
         # Set automatic_memory_optimization to false for tests
         self.mock_evaluator = MockEvaluator(key=("hits_at_10", SIDE_BOTH, RANK_REALISTIC), values=self.mock_losses)
@@ -83,7 +83,7 @@ class TestTrainingEarlyStopping(unittest.TestCase):
             frequency=1,
         )
 
-    def test_early_stopper_best_epoch_model_retrieval(self):
+    def test_early_stopper_best_epoch_model_retrieval(self) -> None:
         """Test if the best epoch model is returned when using the early stopper."""
         training_loop = DummyTrainingLoop(
             model=self.model,

@@ -95,7 +95,7 @@ PYKEEN_TARGETS = _collect_pykeen_targets()
     PYKEEN_TARGETS,
     ids=[f"{path}:{lineno}:{target}" for target, role, path, lineno, tilde in PYKEEN_TARGETS],
 )
-def test_pykeen_reference_prefers_short_form(target, role, path, lineno, tilde):
+def test_pykeen_reference_prefers_short_form(target, role, path, lineno, tilde) -> None:
     """A fully-qualified pykeen.* role should use ``~`` so prose renders the short name (except ``:mod:``)."""
     if role == "mod":
         assert tilde == "", f"{path}:{lineno}: :mod:`~{target}` should be :mod:`{target}` (long form)"
@@ -110,7 +110,7 @@ def test_pykeen_reference_prefers_short_form(target, role, path, lineno, tilde):
     PYKEEN_TARGETS,
     ids=[f"{path}:{lineno}:{target}" for target, role, path, lineno, tilde in PYKEEN_TARGETS],
 )
-def test_pykeen_reference_import_resolves(target, role, path, lineno, tilde):
+def test_pykeen_reference_import_resolves(target, role, path, lineno, tilde) -> None:
     """A fully-qualified pykeen.* role should point at something importable.
 
     This does NOT guarantee Sphinx can generate a link to it -- see the module
