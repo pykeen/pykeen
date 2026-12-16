@@ -89,7 +89,6 @@ typing = [
     "types-tabulate",
     "types-PyYAML",
     "types-decorator",
-    "unittest-typing",
     "unittest-templates",
 ]
 
