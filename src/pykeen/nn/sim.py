@@ -26,10 +26,12 @@ class KG2ESimilarity(nn.Module, abc.ABC):
     """
 
     def __init__(self, exact: bool = True):
-        """Initialize the similarity module.
+        r"""Initialize the similarity module.
 
-        :param exact: Whether to return the exact similarity, or leave out constant
-            offsets for slightly improved speed.
+        :param exact: Whether to return the exact similarity. If ``False``, constant
+            offsets are left out, and the factor of :math:`\frac{1}{2}` is dropped, i.e.,
+            the result is *twice* the exact similarity plus a constant. Note that this
+            scaling also scales the effective margin of margin-based losses.
         """
         super().__init__()
         self.exact = exact
@@ -61,6 +63,19 @@ class ExpectedLikelihood(KG2ESimilarity):
             \mu^T\Sigma^{-1}\mu
             + \log \det \Sigma + d \log (2 \pi)
         \right)
+
+    i.e., the log-density of :math:`\mathcal{N}(0, \Sigma)` evaluated at :math:`\mu`. With
+    ``exact=False``, the constant term and the factor :math:`\frac{1}{2}` are left out, and
+
+    .. math::
+
+        sim(\mathcal{N}(\mu_e, \Sigma_e),~\mathcal{N}(\mu_r, \Sigma_r))
+        = -\left(
+            \mu^T\Sigma^{-1}\mu
+            + \log \det \Sigma
+        \right)
+
+    is returned instead.
     """
 
     def forward(self, h: GaussianDistribution, r: GaussianDistribution, t: GaussianDistribution) -> FloatTensor:  # noqa: D102
