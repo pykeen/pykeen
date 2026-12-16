@@ -94,7 +94,7 @@ typing = [
 ]
 
 [project.optional-dependencies]
-templating = ["jinja2"]
+templating = ["jinja2", "wcwidth"]
 plotting = ["matplotlib", "seaborn"]
 wordcloud = ["wordcloud", "IPython"]
 opt_einsum = ["opt_einsum"]

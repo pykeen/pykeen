@@ -64,7 +64,7 @@ GitHub as shown above):
 
 If you're having trouble with ``pip`` or ``sqlite``, you might also have to use ``conda install pip setuptools wheel
 sqlite``. See our `GitHub Actions configuration
-<https://github.com/pykeen/pykeen/blob/master/.github/workflows/tests.yml>`_ on GitHub for inspiration.
+<https://github.com/pykeen/pykeen/blob/master/.github/workflows/common.yml>`_ on GitHub for inspiration.
 
 If you know better ways to install on Windows or would like to share some references, we'd really appreciate it.
 
@@ -75,7 +75,7 @@ The latest code can be installed in development mode with:
 
 .. code-block:: bash
 
-    $ git clone https://github.com/pykeen/pykeeen.git pykeen
+    $ git clone https://github.com/pykeen/pykeen.git pykeen
     $ cd pykeen
     $ pip install -e .
 
