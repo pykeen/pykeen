@@ -999,7 +999,7 @@ def check_shapes(
     >>> check_shapes(((10, 20), "bd"), ((10, 30, 20), "bdd"), raise_on_errors=False)
     False
     """
-    dims: dict[str, tuple[int, ...]] = {}
+    dims: dict[str, int] = {}
     errors = []
     for tensor_or_shape, shape in x:
         actual_shape = tensor_or_shape
