@@ -1,5 +1,6 @@
 """Implementation of the R-GCN model."""
 
+import inspect
 from collections.abc import Mapping
 from typing import Any, ClassVar
 
@@ -9,7 +10,7 @@ from torch import nn
 from ..nbase import CUSTOMIZING_REPRESENTATIONS_HINT, ERModel
 from ...constants import DEFAULT_DROPOUT_HPO_RANGE, DEFAULT_EMBEDDING_HPO_EMBEDDING_DIM_RANGE
 from ...nn.message_passing import Decomposition, RGCNRepresentation
-from ...nn.modules import Interaction
+from ...nn.modules import Interaction, interaction_resolver
 from ...nn.representation import Representation
 from ...nn.weighting import EdgeWeighting
 from ...regularizers import Regularizer
@@ -20,6 +21,40 @@ from ...utils import forbid_kwargs
 __all__ = [
     "RGCN",
 ]
+
+
+def _forward_embedding_dim(
+    interaction: HintOrType[Interaction],
+    interaction_kwargs: Mapping[str, Any] | None,
+    embedding_dim: int,
+) -> Mapping[str, Any] | None:
+    """Pass the model's embedding dimension to interactions whose parameters depend on it.
+
+    Some interactions, e.g., :class:`pykeen.nn.modules.ERMLPInteraction` or
+    :class:`pykeen.nn.modules.TuckERInteraction`, have trainable parameters whose shape depends on the
+    dimension of the representations they are applied to. Since R-GCN creates its representations
+    with ``embedding_dim``, it is forwarded to the interaction unless it is given explicitly, e.g.,
+    when ``embedding_dim`` is sampled during hyper-parameter optimization (cf. #1568).
+
+    :param interaction:
+        the interaction, or a hint thereof
+    :param interaction_kwargs:
+        the keyword-based parameters for the interaction
+    :param embedding_dim:
+        the embedding dimension of the entity and relation representations
+
+    :return:
+        the (possibly extended) interaction keyword-based parameters
+    """
+    # pre-instantiated interactions are used as-is
+    if isinstance(interaction, Interaction):
+        return interaction_kwargs
+    interaction_cls = interaction_resolver.lookup(interaction)
+    if "embedding_dim" not in inspect.signature(interaction_cls.__init__).parameters:
+        return interaction_kwargs
+    if interaction_kwargs and "embedding_dim" in interaction_kwargs:
+        return interaction_kwargs
+    return {**(interaction_kwargs or {}), "embedding_dim": embedding_dim}
 
 
 class RGCN(ERModel[FloatTensor, RelationRepresentation, FloatTensor]):
@@ -66,9 +101,8 @@ class RGCN(ERModel[FloatTensor, RelationRepresentation, FloatTensor]):
         "num_layers": {"type": int, "low": 1, "high": 5, "q": 1},
         "use_bias": {"type": "bool"},
         "activation": {"type": "categorical", "choices": [nn.ReLU, nn.LeakyReLU]},
-        # ERMLP requires interaction_kwargs["embedding_dim"] to match the sampled embedding_dim.
-        # The default HPO search does not provide this dependent parameter (see #1568).
-        "interaction": {"type": "categorical", "choices": ["distmult", "complex"]},
+        # dimension-dependent interactions, e.g., ERMLP, receive the sampled embedding_dim (cf. #1568)
+        "interaction": {"type": "categorical", "choices": ["distmult", "complex", "ermlp"]},
         "edge_dropout": DEFAULT_DROPOUT_HPO_RANGE,
         "self_loop_dropout": DEFAULT_DROPOUT_HPO_RANGE,
         "edge_weighting": {"type": "categorical", "choices": ["inverse_in_degree", "inverse_out_degree", "symmetric"]},
@@ -164,6 +198,9 @@ class RGCN(ERModel[FloatTensor, RelationRepresentation, FloatTensor]):
         :param kwargs:
             additional keyword-based parameters passed to :meth:`ERModel.__init__`
         """
+        interaction_kwargs = _forward_embedding_dim(
+            interaction=interaction, interaction_kwargs=interaction_kwargs, embedding_dim=embedding_dim
+        )
         super().__init__(
             entity_representations=RGCNRepresentation,
             entity_representations_kwargs={
