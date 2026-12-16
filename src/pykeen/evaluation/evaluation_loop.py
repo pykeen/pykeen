@@ -12,7 +12,7 @@ import pandas as pd
 import torch
 from class_resolver import HintOrType, OptionalKwargs
 from torch.utils.data import Dataset
-from torch.utils.data.dataloader import DataLoader
+from torch.utils.data.dataloader import DataLoader, _collate_fn_t
 from torch_max_mem import maximize_memory_utilization
 from tqdm.auto import tqdm
 
@@ -128,9 +128,9 @@ class EvaluationLoop(Generic[BatchType]):
         """
         raise NotImplementedError
 
-    def get_collator(self):
+    def get_collator(self) -> _collate_fn_t | None:
         """Get the collator to use for the data loader."""
-        return
+        return None
 
     def get_loader(self, batch_size: int, pin_memory: bool = True, **kwargs) -> DataLoader:
         """Create a data loader for a single evaluation round.

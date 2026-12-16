@@ -90,6 +90,7 @@ typing = [
     "types-PyYAML",
     "types-decorator",
     "unittest-templates",
+    "class-resolver",
 ]
 
 [project.optional-dependencies]

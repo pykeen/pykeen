@@ -1,5 +1,7 @@
 """Non-parametric baseline models."""
 
+from typing import Any, Never
+
 import numpy as np
 import torch
 
@@ -34,19 +36,19 @@ class EvaluationOnlyModel(Model):
     def _get_entity_len(self, *, mode: InductiveMode | None) -> int:
         return self.num_entities
 
-    def _reset_parameters_(self):
+    def _reset_parameters_(self) -> Never:
         """Non-parametric models do not implement :meth:`Model._reset_parameters_`."""
         raise RuntimeError
 
-    def collect_regularization_term(self):
+    def collect_regularization_term(self) -> Never:
         """Non-parametric models do not implement :meth:`Model.collect_regularization_term`."""
         raise RuntimeError
 
-    def score_hrt(self, hrt_batch: LongTensor, **kwargs):
+    def score_hrt(self, hrt_batch: LongTensor, **kwargs: Any) -> Never:
         """Non-parametric models do not implement :meth:`Model.score_hrt`."""
         raise RuntimeError
 
-    def score_r(self, ht_batch: LongTensor, **kwargs):
+    def score_r(self, ht_batch: LongTensor, **kwargs: Any) -> Never:
         """Non-parametric models do not implement :meth:`Model.score_r`."""
         raise RuntimeError
 
@@ -80,7 +82,7 @@ class MarginalDistributionBaseline(EvaluationOnlyModel):
         triples_factory: CoreTriplesFactory,
         entity_margin: bool = True,
         relation_margin: bool = True,
-    ):
+    ) -> None:
         """
         Initialize the model.
 
@@ -119,7 +121,7 @@ class MarginalDistributionBaseline(EvaluationOnlyModel):
         else:
             self.head_per_tail = self.tail_per_head = None
 
-    def score_t(self, hr_batch: LongTensor, **kwargs) -> FloatTensor:  # noqa: D102
+    def score_t(self, hr_batch: LongTensor, **kwargs: Any) -> FloatTensor:  # noqa: D102
         return marginal_score(
             entity_relation_batch=hr_batch,
             per_entity=self.tail_per_head,
@@ -152,7 +154,7 @@ class SoftInverseTripleBaseline(EvaluationOnlyModel):
         self,
         triples_factory: CoreTriplesFactory,
         threshold: float | None = None,
-    ):
+    ) -> None:
         """
         Initialize the model.
 
@@ -175,13 +177,13 @@ class SoftInverseTripleBaseline(EvaluationOnlyModel):
             for col_indices in (h, t)
         )
 
-    def score_t(self, hr_batch: LongTensor, **kwargs) -> FloatTensor:  # noqa: D102
+    def score_t(self, hr_batch: LongTensor, **kwargs: Any) -> FloatTensor:  # noqa: D102
         r = hr_batch[:, 1].cpu().numpy()
         scores = self.sim[r, :] @ self.rel_to_tail + self.sim_inv[r, :] @ self.rel_to_head
         scores = np.asarray(scores.todense())
         return torch.from_numpy(scores)
 
-    def score_h(self, rt_batch: LongTensor, **kwargs) -> FloatTensor:  # noqa: D102
+    def score_h(self, rt_batch: LongTensor, **kwargs: Any) -> FloatTensor:  # noqa: D102
         r = rt_batch[:, 0].cpu().numpy()
         scores = self.sim[r, :] @ self.rel_to_head + self.sim_inv[r, :] @ self.rel_to_tail
         scores = np.asarray(scores.todense())

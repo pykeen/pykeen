@@ -190,16 +190,16 @@ class Model(nn.Module, ABC):
 
     """Base methods"""
 
-    def post_forward_pass(self):
+    def post_forward_pass(self) -> None:
         """Run after calculating the forward loss."""
 
-    def _free_graph_and_cache(self):
+    def _free_graph_and_cache(self) -> None:
         """Run to free the graph and cache."""
 
     """Abstract methods"""
 
     @abstractmethod
-    def _reset_parameters_(self):
+    def _reset_parameters_(self) -> None:
         """Reset all parameters of the model in-place."""
 
     @abstractmethod

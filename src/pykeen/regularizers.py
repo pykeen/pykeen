@@ -113,7 +113,7 @@ class Regularizer(nn.Module, ABC):
         self.reset()
         return result
 
-    def post_parameter_update(self):
+    def post_parameter_update(self) -> None:
         """Reset the regularizer's term.
 
         .. warning::

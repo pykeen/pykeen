@@ -1076,7 +1076,7 @@ class Bias(nn.Module):
         self.bias = nn.Parameter(torch.empty(dim), requires_grad=True)
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         nn.init.zeros_(self.bias)
 
@@ -2043,7 +2043,7 @@ def max_value(x: LongTensor | np.ndarray) -> int | None:
     """Return the maximum value, or None if the tensor / array is empty."""
     if 0 in x.shape:
         return None
-    return x.max().item()
+    return cast(int, x.max().item())
 
 
 def get_num_ids(x: LongTensor | np.ndarray) -> int:

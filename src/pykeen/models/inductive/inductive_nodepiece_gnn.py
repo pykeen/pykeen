@@ -99,7 +99,7 @@ class InductiveNodePieceGNN(InductiveNodePiece):
             self.register_buffer(name="testing_edge_index", tensor=get_edge_index(triples_factory=test_factory))
             self.register_buffer(name="testing_edge_type", tensor=test_factory.mapped_triples[:, 1])
 
-    def reset_parameters_(self):
+    def reset_parameters_(self) -> None:
         """Reset the GNN encoder explicitly in addition to other params."""
         super().reset_parameters_()
         if getattr(self, "gnn_encoder", None) is not None:

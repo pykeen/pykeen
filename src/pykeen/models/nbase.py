@@ -144,7 +144,7 @@ class _NewAbstractModel(Model, ABC):
             default=self.regularizer_default,
             default_kwargs=self.regularizer_default_kwargs,
         )
-        return regularizer_resolver.make_safe(regularizer, regularizer_kwargs)
+        return regularizer_resolver.make_safe(regularizer, regularizer_kwargs)  # type:ignore [no-any-return]
 
     def post_parameter_update(self) -> None:
         """Has to be called after each parameter update."""

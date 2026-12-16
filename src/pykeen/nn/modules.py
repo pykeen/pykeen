@@ -2667,7 +2667,7 @@ class SimplEInteraction(DirectionAverageInteraction):
     entity_shape = ("d", "d")
     relation_shape = ("d", "d")
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the interaction module."""
         super().__init__(DistMultInteraction)
 

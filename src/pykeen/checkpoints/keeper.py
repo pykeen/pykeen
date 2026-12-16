@@ -69,7 +69,7 @@ class ExplicitCheckpointKeeper(CheckpointKeeper):
 
     keep: Collection[int]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # convert to set for better lookup speed
         self.keep = set(self.keep)
 
@@ -93,7 +93,7 @@ class BestCheckpointKeeper(CheckpointKeeper):
     # note: internal detail
     _adapter: ResultListenerAdapter = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self._adapter = ResultListenerAdapter(self.result_tracker, metric_selection=self.metric_selection)
 
     def __call__(self, steps: Sequence[int]) -> Iterator[int]:  # noqa: D102  # dunder override, see D105
@@ -109,7 +109,7 @@ class UnionCheckpointKeeper(CheckpointKeeper):
 
     _bases: Sequence[CheckpointKeeper] = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self._bases = keeper_resolver.make_many(self.bases, self.bases_kwargs)
 
     def __call__(self, steps: Sequence[int]) -> Iterator[int]:  # noqa: D102  # dunder override, see D105
