@@ -37,6 +37,12 @@ PyTorch. The source is in `src/pykeen/`, tests are in `tests/`, and Sphinx docum
   draft an issue instead of code (see CONTRIBUTING.md).
 - Change only what the task requires. Do not reformat, rename, or "improve" unrelated code, and do
   not fix unrelated problems you notice on the way. List them in your final message instead.
+- Follow the existing style of the file you edit, including its imports: if it uses
+  `from unittest_templates import GenericTestCase`, keep doing so. Do not switch it to
+  `import unittest_templates`, or the other way around.
+- Before you finish, read your complete diff against `master` and revert every hunk the task does not
+  need. Reviewers notice incidental changes immediately, and they make the rest of the diff harder
+  to trust.
 - Do not add a base class, a resolver, a hook, or a configuration option that has only one user.
 
 ## Conventions That Are Easy to Get Wrong
