@@ -118,7 +118,7 @@ class WikidataTextCache(TextCache):
     #: Wikidata SPARQL endpoint. See https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service#Interfacing
     WIKIDATA_ENDPOINT: ClassVar[str] = "https://query.wikidata.org/bigdata/namespace/wdq/sparql"
 
-    HEADERS: ClassVar[dict[str, str | bytes | None]] = {
+    HEADERS: ClassVar[dict[str, str | bytes]] = {
         # cf. https://meta.wikimedia.org/wiki/User-Agent_policy
         "User-Agent": (
             f"PyKEEN-Bot/{get_version()} (https://pykeen.github.io; pykeen2019@gmail.com) "

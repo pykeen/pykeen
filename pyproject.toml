@@ -81,6 +81,18 @@ dependencies = [
     "typing_extensions",
 ]
 
+[dependency-groups]
+typing = [
+    "mypy",
+    "types-requests",
+    "types-setuptools",
+    "types-tabulate",
+    "types-PyYAML",
+    "types-decorator",
+    "unittest-typing",
+    "unittest-templates",
+]
+
 [project.optional-dependencies]
 templating = ["jinja2"]
 plotting = ["matplotlib", "seaborn"]

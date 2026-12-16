@@ -50,7 +50,7 @@ def _legacy_randomized_cleanup_pair(
     return reference, other
 
 
-def test_get_absolute_split_sizes():
+def test_get_absolute_split_sizes() -> None:
     """Test get_absolute_split_sizes."""
     for num_splits, n_total in zip(
         (2, 3, 4),
@@ -78,7 +78,7 @@ def test_get_absolute_split_sizes():
         np.testing.assert_almost_equal(rel_size, ratios, decimal=decimal)
 
 
-def test_normalize_ratios():
+def test_normalize_ratios() -> None:
     """Test normalize_ratios."""
     for ratios, exp_output in (
         (0.5, (0.5, 0.5)),
@@ -98,7 +98,7 @@ def test_normalize_ratios():
         np.testing.assert_almost_equal(output_np, np.asarray(exp_output))
 
 
-def test_normalize_invalid_ratio():
+def test_normalize_invalid_ratio() -> None:
     """Test invalid ratios."""
     cases: list[float | list[float]] = [
         1.1,
@@ -117,7 +117,7 @@ class DeterministicCleanerTests(CleanerTestCase):
 
     cls = DeterministicCleaner
 
-    def test_manual(self):
+    def test_manual(self) -> None:
         """Test that triples in a test set can get moved properly to the training set."""
         training = torch.as_tensor(
             data=[
@@ -160,7 +160,7 @@ class RandomizedCleanerTests(CleanerTestCase):
 
     cls = RandomizedCleaner
 
-    def test_manual(self):
+    def test_manual(self) -> None:
         """Test that triples in a test set can get moved properly to the training set."""
         training = torch.as_tensor(
             data=[
@@ -211,7 +211,7 @@ class RandomizedCleanerTests(CleanerTestCase):
         else:
             self.fail("training was not correct")
 
-    def test_rare_entities(self):
+    def test_rare_entities(self) -> None:
         """Test coverage, reproducibility, and the number of moved triples on random data with rare entities."""
         reference, other = _generate_rare_triples(num_triples=3_000, num_entities=1_000, num_relations=20, seed=0)
         # check for unclean split
@@ -269,7 +269,7 @@ class CoverageSplitterTest(SplitterTestCase):
 
     cls = CoverageSplitter
 
-    def test_get_cover_deterministic(self):
+    def test_get_cover_deterministic(self) -> None:
         """Test _get_cover_deterministic."""
         # generated_triples = generate_triples()
         cover = _get_cover_deterministic(triples=self.mapped_triples)

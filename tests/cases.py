@@ -1949,7 +1949,7 @@ class SplitterTestCase(GenericTestCase[Splitter]):
         self.all_entities = set(range(dataset.num_entities))
         self.mapped_triples = dataset.training.mapped_triples
 
-    def _test_split(self, ratios: float | Sequence[float], exp_parts: int):
+    def _test_split(self, ratios: float | Sequence[float], exp_parts: int) -> None:
         """Test splitting."""
         split_triples = self.instance.split(
             mapped_triples=self.mapped_triples,
@@ -1964,11 +1964,11 @@ class SplitterTestCase(GenericTestCase[Splitter]):
         # check that all entities are covered in first part
         assert get_entities(split_triples[0]) == self.all_entities
 
-    def test_split_two(self):
+    def test_split_two(self) -> None:
         """Test splitting into two parts."""
         self._test_split(ratios=0.8, exp_parts=2)
 
-    def test_split_three(self):
+    def test_split_three(self) -> None:
         """Test splitting into three parts."""
         self._test_split(ratios=(0.8, 0.1), exp_parts=3)
 
@@ -1997,10 +1997,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
         # Use small model (untrained)
         self.model = TransE(triples_factory=self.factory, embedding_dim=self.embedding_dim)
 
-    def _get_input(
-        self,
-        inverse: bool = False,
-    ) -> tuple[torch.LongTensor, torch.FloatTensor, torch.BoolTensor | None]:
+    def _get_input(self, inverse: bool = False) -> tuple[torch.LongTensor, torch.FloatTensor, torch.BoolTensor | None]:
         # Get batch
         hrt_batch = self.factory.mapped_triples[: self.batch_size].to(self.model.device)
 
@@ -2034,7 +2031,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
         return hrt_batch, scores, mask
 
     def _test_process_scores(self, target: Target) -> None:
-        """Test processing the scores for a single side, and finalizing afterwards."""
+        """Test processing the scores for a single side, and finalizing afterward."""
         inverse = target == LABEL_HEAD
         hrt_batch, scores, mask = self._get_input(inverse=inverse)
         column = 0 if inverse else 2
@@ -2154,7 +2151,7 @@ class AnchorSearcherTestCase(GenericTestCase[pykeen.nn.node_piece.AnchorSearcher
         )
         self.anchors = np.arange(0, self.num_entities, 10)
 
-    def test_call(self):
+    def test_call(self) -> None:
         """Test __call__."""
         tokens = self.instance(edge_index=self.edge_index, anchors=self.anchors, k=self.k)
         # shape
@@ -2166,7 +2163,7 @@ class AnchorSearcherTestCase(GenericTestCase[pykeen.nn.node_piece.AnchorSearcher
         for row in tokens.tolist():
             assert {k: v for k, v in Counter(row).items() if k >= 0 and v > 1} == {}, "duplicate token"
 
-    def test_call_disconnected(self):
+    def test_call_disconnected(self) -> None:
         """Test __call__ on a disconnected graph, where some anchors are unreachable."""
         # two cycles 0-...-5 and 6-...-11, and an isolated entity 12
         cycle = np.arange(6)
@@ -2184,7 +2181,7 @@ class AnchorSearcherTestCase(GenericTestCase[pykeen.nn.node_piece.AnchorSearcher
             assert set(row[: len(exp)]) == exp
             assert row[len(exp) :] == [-1] * (k - len(exp))
 
-    def test_call_more_tokens_than_anchors(self):
+    def test_call_more_tokens_than_anchors(self) -> None:
         """Test __call__ with more tokens than anchors, which requires padding."""
         num_anchors = len(self.anchors)
         k = num_anchors + 2
@@ -2212,7 +2209,7 @@ class TokenizerTestCase(GenericTestCase[pykeen.nn.node_piece.Tokenizer]):
         self.factory = Nations().training
         return {}
 
-    def test_call(self):
+    def test_call(self) -> None:
         """Test __call__."""
         vocabulary_size, tokens = self.instance(
             mapped_triples=self.factory.mapped_triples,
@@ -2247,7 +2244,7 @@ class NodePieceTestCase(RepresentationTestCase):
         kwargs.pop("max_id")
         return kwargs
 
-    def test_estimate_diversity(self):
+    def test_estimate_diversity(self) -> None:
         """Test estimating diversity."""
         diversity = self.instance.estimate_diversity()
         assert len(diversity.uniques_per_representation) == len(self.instance.base)
@@ -2267,7 +2264,7 @@ class EvaluationLoopTestCase(GenericTestCase[pykeen.evaluation.evaluation_loop.E
         return kwargs
 
     @torch.inference_mode()
-    def test_process_batch(self):
+    def test_process_batch(self) -> None:
         """Test processing a single batch."""
         batch = next(iter(self.instance.get_loader(batch_size=self.batch_size)))
         evaluator = self.instance.evaluator
@@ -2310,17 +2307,17 @@ class EvaluationOnlyModelTestCase(unittest_templates.GenericTestCase[pykeen.mode
         self.factory = kwargs["triples_factory"] = dataset.training
         return kwargs
 
-    def _verify(self, scores: torch.FloatTensor):
+    def _verify(self, scores: torch.FloatTensor) -> None:
         """Verify scores."""
 
-    def test_score_t(self):
+    def test_score_t(self) -> None:
         """Test score_t."""
         hr_batch = self.factory.mapped_triples[torch.randint(self.factory.num_triples, size=(self.batch_size,))][:, :2]
         scores = self.instance.score_t(hr_batch=hr_batch)
         assert scores.shape == (self.batch_size, self.factory.num_entities)
         self._verify(scores)
 
-    def test_score_h(self):
+    def test_score_h(self) -> None:
         """Test score_h."""
         rt_batch = self.factory.mapped_triples[torch.randint(self.factory.num_triples, size=(self.batch_size,))][:, 1:]
         scores = self.instance.score_h(rt_batch=rt_batch)
@@ -2354,7 +2351,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
             seed=42,
         )
 
-    def test_docdata(self):
+    def test_docdata(self) -> None:
         """Test the docdata contents of the metric."""
         assert hasattr(self.instance, "increasing")
         assert (self.cls.__doc__ or "").splitlines()[0].strip() != "", "First line of docstring should not be blank"
@@ -2364,7 +2361,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         assert getattr_or_docdata(self.cls, "description") is not None
         assert self.instance.key is not None
 
-    def _test_call(self, ranks: np.ndarray, num_candidates: np.ndarray | None):
+    def _test_call(self, ranks: np.ndarray, num_candidates: np.ndarray | None) -> None:
         """Verify call."""
         x = self.instance(ranks=ranks, num_candidates=num_candidates)
         # data type
@@ -2372,25 +2369,25 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         # value range
         assert x in self.instance.value_range.approximate(epsilon=1e-08)
 
-    def test_call(self):
+    def test_call(self) -> None:
         """Test __call__."""
         self._test_call(ranks=self.ranks, num_candidates=self.num_candidates)
 
-    def test_call_best(self):
+    def test_call_best(self) -> None:
         """Test __call__ with optimal ranks."""
         self._test_call(ranks=np.ones(shape=(self.num_ranks,)), num_candidates=self.num_candidates)
 
-    def test_call_worst(self):
+    def test_call_worst(self) -> None:
         """Test __call__ with worst ranks."""
         self._test_call(ranks=self.num_candidates, num_candidates=self.num_candidates)
 
-    def test_call_no_candidates(self):
+    def test_call_no_candidates(self) -> None:
         """Test __call__ without candidates."""
         if self.instance.needs_candidates:
             raise SkipTest(f"{self.instance} requires candidates.")
         self._test_call(ranks=self.ranks, num_candidates=None)
 
-    def test_increasing(self):
+    def test_increasing(self) -> None:
         """Test correct increasing annotation."""
         # TODO: this does not necessarily hold for dispersion metrics (std, var)
         x, y = (
@@ -2407,7 +2404,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         else:
             assert y <= x
 
-    def _test_expectation(self, weights: np.ndarray | None):
+    def _test_expectation(self, weights: np.ndarray | None) -> None:
         """Test the numeric expectation is close to the closed form one."""
         try:
             closed = self.instance.expected_value(num_candidates=self.num_candidates, weights=weights)
@@ -2424,15 +2421,15 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         assert low <= closed
         assert closed <= high
 
-    def test_expectation(self):
+    def test_expectation(self) -> None:
         """Test the numeric expectation is close to the closed form one."""
         self._test_expectation(weights=None)
 
-    def test_expectation_weighted(self):
+    def test_expectation_weighted(self) -> None:
         """Test for weighted expectation."""
         self._test_expectation(weights=self._generate_weights())
 
-    def _test_variance(self, weights: np.ndarray | None):
+    def _test_variance(self, weights: np.ndarray | None) -> None:
         """Test the numeric variance is close to the closed form one."""
         try:
             closed = self.instance.variance(num_candidates=self.num_candidates, weights=weights)
@@ -2452,15 +2449,15 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         assert low <= closed
         assert closed <= high
 
-    def test_variance(self):
+    def test_variance(self) -> None:
         """Test the numeric variance is close to the closed form one."""
         self._test_variance(weights=None)
 
-    def test_variance_weighted(self):
+    def test_variance_weighted(self) -> None:
         """Test the weighted numeric variance is close to the closed form one."""
         self._test_variance(weights=self._generate_weights())
 
-    def _generate_weights(self):
+    def _generate_weights(self) -> np.ndarray:
         """Generate weights."""
         if not self.instance.supports_weights:
             raise SkipTest(f"{self.instance} does not support weights")
@@ -2469,7 +2466,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         weights = generator.random(size=self.num_candidates.shape)
         return self.num_ranks * weights / weights.sum()
 
-    def test_different_to_base_metric(self):
+    def test_different_to_base_metric(self) -> None:
         """Check whether the value is different from the base metric (relevant for adjusted metrics)."""
         if not isinstance(self.instance, DerivedRankBasedMetric):
             self.skipTest("no base metric")
@@ -2479,7 +2476,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
             ranks=self.ranks, num_candidates=self.num_candidates
         )
 
-    def test_weights_direction(self):
+    def test_weights_direction(self) -> None:
         """Test monotonicity of weighting."""
         # TODO: this does not necessarily hold for dispersion metrics (std, var)
         if not self.instance.supports_weights:
@@ -2496,7 +2493,7 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
         else:
             assert weighted <= unweighted
 
-    def test_weights_coherence(self):
+    def test_weights_coherence(self) -> None:
         """Test coherence for weighted metrics & metric in repeated array."""
         if not self.instance.supports_weights:
             raise SkipTest(f"{self.instance} does not support weights")
@@ -2520,14 +2517,14 @@ class RankBasedMetricTestCase(unittest_templates.GenericTestCase[RankBasedMetric
 class ZRankBasedMetricTestCase(RankBasedMetricTestCase):
     """Test cases for z-normalized metrics."""
 
-    def test_weights_coherence(self):
+    def test_weights_coherence(self) -> None:
         raise unittest.SkipTest("Z-normalized metrics do not work well with the sampling weight interpretation.")
 
 
 class MetricResultTestCase(unittest_templates.GenericTestCase[MetricResults]):
     """Test for metric results."""
 
-    def test_flat_dict(self):
+    def test_flat_dict(self) -> None:
         """Test to_flat_dict."""
         flat_dict = self.instance.to_flat_dict()
         # check flatness
@@ -2538,7 +2535,7 @@ class MetricResultTestCase(unittest_templates.GenericTestCase[MetricResults]):
             assert isinstance(value, (float, int)), key
         self._verify_flat_dict(flat_dict)
 
-    def _verify_flat_dict(self, flat_dict: Mapping[str, Any]):
+    def _verify_flat_dict(self, flat_dict: Mapping[str, Any]) -> None:
         pass
 
 
@@ -2549,7 +2546,7 @@ class TrainingInstancesTestCase(unittest_templates.GenericTestCase[Instances]):
         self.factory = Nations().training
         return kwargs
 
-    def test_data_loader(self):
+    def test_data_loader(self) -> None:
         """Test usage with data loader."""
         for batch in torch.utils.data.DataLoader(dataset=self.instance, batch_size=2, shuffle=True):
             assert batch is not None
@@ -2572,7 +2569,7 @@ class BatchSLCWATrainingInstancesTestCase(unittest_templates.GenericTestCase[Bas
         kwargs["mapped_triples"] = self.factory.mapped_triples
         return kwargs
 
-    def test_data_loader(self):
+    def test_data_loader(self) -> None:
         """Test data loader."""
         for batch in torch.utils.data.DataLoader(dataset=self.instance, batch_size=None):
             assert batch["positives"].shape == (self.batch_size, 3)
@@ -2583,11 +2580,11 @@ class BatchSLCWATrainingInstancesTestCase(unittest_templates.GenericTestCase[Bas
             if "neg_weights" in batch:
                 assert batch["neg_weights"].shape == batch["negatives"].shape
 
-    def test_length(self):
+    def test_length(self) -> None:
         """Test length."""
         assert len(self.instance) == more_itertools.ilen(self.instance)
 
-    def test_data_loader_multiprocessing(self):
+    def test_data_loader_multiprocessing(self) -> None:
         """Test data loader with multiple workers."""
         assert (
             sum(
@@ -2606,7 +2603,7 @@ class TrainingCallbackTestCase(unittest_templates.GenericTestCase[TrainingCallba
         self.dataset = Nations()
         return kwargs
 
-    def test_pipeline(self):
+    def test_pipeline(self) -> None:
         """Test running a small pipeline with the provided callback."""
         pipeline(
             dataset=self.dataset,
@@ -2617,7 +2614,7 @@ class TrainingCallbackTestCase(unittest_templates.GenericTestCase[TrainingCallba
         )
 
 
-class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCombinator]):
+class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCombinator], ABC):
     """Base test for graph pair combination methods."""
 
     def _add_labels(self, tf: CoreTriplesFactory) -> TriplesFactory:
@@ -2628,7 +2625,7 @@ class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCo
             mapped_triples=tf.mapped_triples, entity_to_id=entity_to_id, relation_to_id=relation_to_id
         )
 
-    def _test_combination(self, labels: bool):
+    def _test_combination(self, labels: bool) -> None:
         # generate random triples factories
         left, right = (generation.generate_triples_factory(random_state=random_state) for random_state in (0, 1))
         # generate random alignment
@@ -2650,15 +2647,15 @@ class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCo
         assert alignment_t.shape[0] == 2
         assert alignment_t.shape[1] <= len(alignment)
 
-    def test_combination_label(self):
+    def test_combination_label(self) -> None:
         """Test combination with labels."""
         self._test_combination(labels=True)
 
-    def test_combination_id(self):
+    def test_combination_id(self) -> None:
         """Test combination without labels."""
         self._test_combination(labels=False)
 
-    def test_manual(self):
+    def test_manual(self) -> None:
         """Smoke-test on a manual example.
 
         cf. https://github.com/pykeen/pykeen/pull/893#discussion_r861553903
@@ -2698,7 +2695,7 @@ class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCo
         self._verify_manual(combined_tf=combined_tf)
 
     @abstractmethod
-    def _verify_manual(self, combined_tf: CoreTriplesFactory):
+    def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         """Verify the result of the combination of the manual example."""
 
 
@@ -2742,13 +2739,13 @@ class EarlyStopperTestCase(unittest_templates.GenericTestCase[EarlyStopper]):
         """Tear down the test case by cleaning up the temporary directory."""
         self.directory.cleanup()
 
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         """Test warm-up phase."""
         for epoch in range(self.patience):
             should_stop = self.instance.should_stop(epoch=epoch)
             assert not should_stop
 
-    def test_result_processing(self):
+    def test_result_processing(self) -> None:
         """Test that the mock evaluation of the early stopper always gives the right loss."""
         for epoch in range(len(self.mock_losses)):
             # Step early stopper
@@ -2760,13 +2757,13 @@ class EarlyStopperTestCase(unittest_templates.GenericTestCase[EarlyStopper]):
             assert self.instance.results == self.mock_losses[: epoch + 1]
             assert self.instance.best_metric == self.best_results[epoch]
 
-    def test_should_stop(self):
+    def test_should_stop(self) -> None:
         """Test that the stopper knows when to stop."""
         for epoch in range(self.stop_constant):
             assert not self.instance.should_stop(epoch=epoch)
         assert self.instance.should_stop(epoch=self.stop_constant)
 
-    def test_result_logging(self):
+    def test_result_logging(self) -> None:
         """Test whether result logger is called properly."""
         self.instance.result_tracker = mock_tracker = Mock()
         self.instance.should_stop(epoch=0)
@@ -2779,7 +2776,7 @@ class EarlyStopperTestCase(unittest_templates.GenericTestCase[EarlyStopper]):
         assert "prefix" in call_args
         assert call_args["prefix"] == "validation"
 
-    def test_keeps_evaluation_sizes(self):
+    def test_keeps_evaluation_sizes(self) -> None:
         """Test that explicitly set evaluation batch and slice sizes are not overwritten by an evaluation."""
         self.instance.evaluation_batch_size = 7
         self.instance.evaluation_slice_size = 3
@@ -2787,7 +2784,7 @@ class EarlyStopperTestCase(unittest_templates.GenericTestCase[EarlyStopper]):
         assert self.instance.evaluation_batch_size == 7
         assert self.instance.evaluation_slice_size == 3
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Test for serialization."""
         summary = self.instance.get_summary_dict()
         new_stopper = EarlyStopper(
@@ -2816,11 +2813,11 @@ class CombinationTestCase(unittest_templates.GenericTestCase[pykeen.nn.combinati
     def _create_input(self, input_shapes: Sequence[tuple[int, ...]]) -> Sequence[torch.FloatTensor]:
         return [torch.empty(size=size) for size in input_shapes]
 
-    def test_inputs(self):
+    def test_inputs(self) -> None:
         """Test that the test uses at least one input shape."""
         assert list(self._iter_input_shapes())
 
-    def test_forward(self):
+    def test_forward(self) -> None:
         """Test forward call."""
         for input_shapes in self._iter_input_shapes():
             xs = self._create_input(input_shapes=input_shapes)
@@ -2841,7 +2838,7 @@ class CombinationTestCase(unittest_templates.GenericTestCase[pykeen.nn.combinati
 class TextEncoderTestCase(unittest_templates.GenericTestCase[pykeen.nn.text.TextEncoder]):
     """Base tests for text encoders."""
 
-    def test_encode(self):
+    def test_encode(self) -> None:
         """Test encoding of texts."""
         labels = ["A first sentence", "some other label"]
         x = self.instance.encode_all(labels=labels)
@@ -2861,7 +2858,7 @@ class PredictionTestCase(unittest_templates.GenericTestCase[pykeen.predict.Predi
         kwargs["factory"] = self.dataset.training
         return kwargs
 
-    def test_contains(self):
+    def test_contains(self) -> None:
         """Test contains method."""
         pred_annotated = self.instance.add_membership_columns(**self.dataset.factory_dict)
         assert isinstance(pred_annotated, pykeen.predict.Predictions)
@@ -2875,7 +2872,7 @@ class PredictionTestCase(unittest_templates.GenericTestCase[pykeen.predict.Predi
         for new_col in set(df_annot.columns).difference(self.df.columns):
             assert df_annot[new_col].dtype == bool
 
-    def test_filter(self):
+    def test_filter(self) -> None:
         """Test filter method."""
         pred_filtered = self.instance.filter_triples(*self.dataset.factory_dict.values())
         assert isinstance(pred_filtered, pykeen.predict.Predictions)
@@ -2893,7 +2890,7 @@ class ScoreConsumerTests(unittest_templates.GenericTestCase[pykeen.predict.Score
     num_entities: int = 3
     target: Target = LABEL_TAIL
 
-    def test_consumption(self):
+    def test_consumption(self) -> None:
         """Test calling."""
         generator = torch.manual_seed(seed=42)
         batch = torch.randint(self.num_entities, size=(self.batch_size, 2), generator=generator)
@@ -2904,7 +2901,6 @@ class ScoreConsumerTests(unittest_templates.GenericTestCase[pykeen.predict.Score
     @abstractmethod
     def check(self, batch: LongTensor, scores: FloatTensor) -> None:
         """Verify the consumer's state after consuming the scores for the given batch."""
-        raise NotImplementedError
 
 
 class CheckpointScheduleTests(GenericTestCase[CheckpointSchedule], ABC):
