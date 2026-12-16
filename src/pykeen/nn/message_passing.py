@@ -170,7 +170,7 @@ class Decomposition(nn.Module, ExtraReprMixin, ABC):
         """
         raise NotImplementedError
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         # note: the base class does not have any parameters
 
@@ -233,7 +233,7 @@ class BasesDecomposition(Decomposition):
         """Return the base weights."""
         return self.relation_representations.weight(indices=None)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # note: the only parameters are inside the relation representation module, which has its own reset_parameters
         pass
 
@@ -331,7 +331,7 @@ class BlockDecomposition(Decomposition):
         )
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         xavier_normal_(self.blocks.data)
 
@@ -677,7 +677,7 @@ class RGCNRepresentation(Representation):
         # invalidate enriched embeddings
         self.enriched_embeddings = None
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.entity_embeddings.reset_parameters()
 
         for m in self.layers:

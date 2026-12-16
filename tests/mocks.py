@@ -56,7 +56,7 @@ class MockEvaluator(Evaluator[RankBasedMetricKey]):
     ) -> None:
         pass
 
-    def clear(self):
+    def clear(self) -> None:
         pass
 
     def finalize(self) -> MetricResults[RankBasedMetricKey]:

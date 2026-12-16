@@ -75,7 +75,7 @@ class _NewAbstractModel(Model, ABC):
     #: The default parameters for the default regularizer class
     regularizer_default_kwargs: ClassVar[Mapping[str, Any] | None] = None
 
-    def _reset_parameters_(self):
+    def _reset_parameters_(self) -> None:
         """Reset all parameters of the model in-place."""
         # cf. https://github.com/mberr/ea-sota-comparison/blob/6debd076f93a329753d819ff4d01567a23053720/src/kgm/utils/torch_utils.py#L317-L372
         # Make sure that all modules with parameters do have a reset_parameters method.
@@ -154,7 +154,7 @@ class _NewAbstractModel(Model, ABC):
             if hasattr(module, "post_parameter_update"):
                 module.post_parameter_update()
 
-    def collect_regularization_term(self):
+    def collect_regularization_term(self) -> FloatTensor:
         return sum(
             regularizer.pop_regularization_term()
             for regularizer in self.modules()

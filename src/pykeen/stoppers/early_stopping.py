@@ -75,7 +75,7 @@ class EarlyStoppingLogic:
     #: The remaining patience
     remaining_patience: int = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Infer remaining default values."""
         self.remaining_patience = self.patience
         self.best_metric = float("-inf") if self.larger_is_better else float("+inf")
@@ -187,7 +187,7 @@ class EarlyStopper(Stopper):
 
     _stopper: EarlyStoppingLogic = dataclasses.field(init=False, repr=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Run after initialization and check the metric is valid."""
         # TODO: Fix this
         # if all(f.name != self.metric for f in dataclasses.fields(self.evaluator.__class__)):

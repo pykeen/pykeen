@@ -364,7 +364,7 @@ def reindex(*triples_factories: CoreTriplesFactory) -> list[CoreTriplesFactory]:
 
 
 @click.command()
-def _main():
+def _main() -> None:
     """Test unleaking FB15K.
 
     Run with ``python -m pykeen.triples.leakage``.
