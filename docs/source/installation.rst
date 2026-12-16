@@ -80,7 +80,8 @@ The latest code can be installed in development mode with:
     $ pip install -e .
 
 If you're interested in making contributions, please see our `contributing guide
-<https://github.com/pykeen/pykeen/blob/master/CONTRIBUTING.md>`_.
+<https://github.com/pykeen/pykeen/blob/master/CONTRIBUTING.md>`_. It describes which changes are welcome directly as a
+pull request and which should be discussed in an issue first, as well as the checks every pull request has to pass.
 
 To automatically ensure compliance to our style guide, please install pre-commit hooks using the following code block
 from in the same directory.

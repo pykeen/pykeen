@@ -471,7 +471,9 @@ at https://github.com/pykeen/benchmarking.
 ## Contributing
 
 Contributions, whether filing an issue, making a pull request, or forking, are appreciated.
-See [CONTRIBUTING.md](/CONTRIBUTING.md) for more information on getting involved.
+See [CONTRIBUTING.md](/CONTRIBUTING.md) for more information on getting involved, including which
+changes we welcome directly as a pull request and which should be discussed in an issue first.
+Coding agents should also read [AGENTS.md](/AGENTS.md).
 
 If you have questions, please use the GitHub discussions feature at
 https://github.com/pykeen/pykeen/discussions/new.

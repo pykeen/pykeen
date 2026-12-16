@@ -320,6 +320,8 @@ ignore = [
     "TC003",
     # Quoting the type argument of `typing.cast` reduces readability and editors do not look inside strings
     "TC006",
+    # Do not push towards ternary expressions; an explicit if-else block is often easier to read (cf. CONTRIBUTING.md)
+    "SIM108",
 ]
 
 # See https://docs.astral.sh/ruff/settings/#per-file-ignores

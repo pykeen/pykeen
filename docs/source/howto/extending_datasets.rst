@@ -45,7 +45,9 @@ How a dataset gets registered with ``pykeen.datasets.dataset_resolver``, such th
 
 **Inside PyKEEN.** The resolver automatically contains all subclasses of :class:`~pykeen.datasets.Dataset` which are
 imported in :mod:`pykeen.datasets`. Import your class in ``src/pykeen/datasets/__init__.py``, add it to ``__all__``, and
-run ``pykeen readme`` (or ``tox -e readme-build``) to update the dataset table in ``README.md``.
+run ``pykeen readme`` (or ``tox -e readme-build``) to update the dataset table in ``README.md``. Before you start
+implementing, please open an issue to discuss the dataset, cf. the `contributing guide
+<https://github.com/pykeen/pykeen/blob/master/CONTRIBUTING.md>`_.
 
 **In your own package.** Use the ``pykeen.datasets`` group of Python entrypoints in your package's ``pyproject.toml``.
 The key on the left side of the equals sign is the name for the dataset, and the right side is the path to the module, a

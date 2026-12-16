@@ -1,0 +1,7 @@
+contact_links:
+  - name: Question
+    url: https://github.com/pykeen/pykeen/discussions
+    about: Ask usage questions in GitHub Discussions instead of opening an issue.
+  - name: Contributing guide
+    url: https://github.com/pykeen/pykeen/blob/master/CONTRIBUTING.md
+    about: Read this before proposing a change; new features need an issue before a pull request.
