@@ -1,7 +1,9 @@
 """Tests for training with PyTorch Lightning."""
 
+from __future__ import annotations
+
 import itertools
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -11,16 +13,17 @@ from pykeen.models import Model
 from pykeen.typing import TRAINING
 from tests.utils import needs_packages
 
+if TYPE_CHECKING:
+    from pykeen.contrib.lightning import LitModule
+
 try:
-    from pykeen.contrib.lightning import LitModule, lit_module_resolver, lit_pipeline
+    from pykeen.contrib.lightning import lit_module_resolver
 
     # sorted since lookup_dict's order is not deterministic across processes,
     # which would break pytest-xdist's collection consistency check
     LIT_MODULES = sorted(lit_module_resolver.lookup_dict.keys())
 except ImportError:
     LIT_MODULES = []
-    # Placeholder when the optional lightning dependency is missing; the tests using it are skipped.
-    lit_pipeline = None  # type: ignore[assignment]
 
 
 EMBEDDING_DIM = 8
@@ -75,6 +78,8 @@ TEST_CONFIGURATIONS = [
 @pytest.mark.parametrize(("model", "model_kwargs", "training_loop"), TEST_CONFIGURATIONS)
 def test_lit_training(model: type[Model], model_kwargs: dict[str, Any], training_loop: type[LitModule]) -> None:
     """Test training models with PyTorch Lightning."""
+    from pykeen.contrib.lightning import lit_pipeline
+
     dataset = get_dataset(dataset="nations")
     # some models require inverse relations
     model_kwargs = {**model_kwargs, "use_inverse_triples": model is not models.RGCN}
@@ -120,6 +125,8 @@ def test_lit_training(model: type[Model], model_kwargs: dict[str, Any], training
 @needs_packages("pytorch_lightning")
 def test_lit_training_grouped() -> None:
     """Test training with the sLCWA lightning module using grouped negative sampling."""
+    from pykeen.contrib.lightning import lit_pipeline
+
     dataset = get_dataset(dataset="nations")
     lit_pipeline(
         training_loop="slcwa",
@@ -150,6 +157,8 @@ def test_lit_training_grouped() -> None:
 @needs_packages("pytorch_lightning")
 def test_lit_pipeline_with_dataset_without_validation() -> None:
     """Test training on a dataset without validation triples."""
+    from pykeen.contrib.lightning import lit_pipeline
+
     dataset = get_dataset(dataset="nations")
     dataset = EagerDataset(training=dataset.training, testing=dataset.testing, metadata=dataset.metadata)
     lit_pipeline(
