@@ -304,7 +304,7 @@ class RotatETests(cases.InteractionTestCase):
     dtype = torch.cfloat
 
     def test_configured_norm(self):
-        """Check L1, L2, and squared L2 for a rotation with residuals 3+4i and 12i (moduli 5 and 12)."""
+        """Check that the score uses the configured norm and power of the complex residual."""
         h = torch.tensor([[5 - 3j, -11]], dtype=torch.cfloat)
         r = torch.tensor([[1j, -1j]])
         t = torch.tensor([[1j, -1j]])
