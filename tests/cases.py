@@ -601,10 +601,7 @@ class InteractionTestCase(
         """Initialize parameters."""
         self.instance.reset_parameters()
 
-    def _get_hrt(
-        self,
-        *shapes: tuple[int, ...],
-    ):
+    def _get_hrt(self, *shapes: tuple[int, ...]):
         shape_kwargs = dict(self.shape_kwargs)
         shape_kwargs.setdefault("d", self.dim)
         result = tuple(
@@ -641,7 +638,7 @@ class InteractionTestCase(
             return [self.batch_size]
         return [1, self.batch_size]
 
-    def test_score_hrt(self):
+    def test_score_hrt(self) -> None:
         """Test score_hrt."""
         for batch_size in self._score_batch_sizes:
             h, r, t = self._get_hrt(
@@ -652,7 +649,7 @@ class InteractionTestCase(
             scores = self.instance.score_hrt(h=h, r=r, t=t)
             self._check_scores(scores=scores, exp_shape=(batch_size, 1))
 
-    def test_score_h(self):
+    def test_score_h(self) -> None:
         """Test score_h."""
         for batch_size in self._score_batch_sizes:
             h, r, t = self._get_hrt(
@@ -663,7 +660,7 @@ class InteractionTestCase(
             scores = self.instance.score_h(all_entities=h, r=r, t=t)
             self._check_scores(scores=scores, exp_shape=(batch_size, self.num_entities))
 
-    def test_score_h_slicing(self):
+    def test_score_h_slicing(self) -> None:
         """Test score_h with slicing."""
         #: The equivalence for models with batch norm only holds in evaluation mode
         self.instance.eval()
@@ -676,7 +673,7 @@ class InteractionTestCase(
         scores_no_slice = self.instance.score_h(all_entities=h, r=r, t=t, slice_size=None)
         self._check_close_scores(scores=scores, scores_no_slice=scores_no_slice)
 
-    def test_score_r(self):
+    def test_score_r(self) -> None:
         """Test score_r."""
         for batch_size in self._score_batch_sizes:
             h, r, t = self._get_hrt(
@@ -688,7 +685,7 @@ class InteractionTestCase(
             exp_shape = (batch_size, 1) if len(self.cls.relation_shape) == 0 else (batch_size, self.num_relations)
             self._check_scores(scores=scores, exp_shape=exp_shape)
 
-    def test_score_r_slicing(self):
+    def test_score_r_slicing(self) -> None:
         """Test score_r with slicing."""
         if len(self.cls.relation_shape) == 0:
             raise unittest.SkipTest("No use in slicing relations for models without relation information.")
@@ -703,7 +700,7 @@ class InteractionTestCase(
         scores_no_slice = self.instance.score_r(h=h, all_relations=r, t=t, slice_size=None)
         self._check_close_scores(scores=scores, scores_no_slice=scores_no_slice)
 
-    def test_score_t(self):
+    def test_score_t(self) -> None:
         """Test score_t."""
         for batch_size in self._score_batch_sizes:
             h, r, t = self._get_hrt(
@@ -714,7 +711,7 @@ class InteractionTestCase(
             scores = self.instance.score_t(h=h, r=r, all_entities=t)
             self._check_scores(scores=scores, exp_shape=(batch_size, self.num_entities))
 
-    def test_score_t_slicing(self):
+    def test_score_t_slicing(self) -> None:
         """Test score_t with slicing."""
         #: The equivalence for models with batch norm only holds in evaluation mode
         self.instance.eval()
@@ -727,7 +724,7 @@ class InteractionTestCase(
         scores_no_slice = self.instance.score_t(h=h, r=r, all_entities=t, slice_size=None)
         self._check_close_scores(scores=scores, scores_no_slice=scores_no_slice)
 
-    def _check_close_scores(self, scores, scores_no_slice):
+    def _check_close_scores(self, scores, scores_no_slice) -> None:
         assert torch.isfinite(scores).all(), f"Normal scores had nan:\n\t{scores}"
         assert torch.isfinite(scores_no_slice).all(), f"Slice scores had nan\n\t{scores}"
         assert torch.allclose(scores, scores_no_slice), f"Differences: {scores - scores_no_slice}"
@@ -770,7 +767,7 @@ class InteractionTestCase(
             components.append(rs)
         return tuple(max(ds) for ds in zip(*components, strict=False))
 
-    def test_forward(self):
+    def test_forward(self) -> None:
         """Test forward."""
         for hs, rs, ts in self._get_test_shapes():
             if get_batchnorm_modules(self.instance) and any(np.prod(s) == 1 for s in (hs, rs, ts)):
@@ -783,7 +780,7 @@ class InteractionTestCase(
             expected_shape = self._get_output_shape(hs, rs, ts)
             self._check_scores(scores=scores, exp_shape=expected_shape)
 
-    def test_scores(self):
+    def test_scores(self) -> None:
         """Test individual scores."""
         # set in eval mode (otherwise there are non-deterministic factors like Dropout
         self.instance.eval()
@@ -816,14 +813,14 @@ class TranslationalInteractionTests(InteractionTestCase, ABC):
         "p": 2,
     }
 
-    def _additional_score_checks(self, scores):
+    def _additional_score_checks(self, scores) -> None:
         assert (scores <= 0).all()
 
 
 class ResultTrackerTests(GenericTestCase[ResultTracker], unittest.TestCase):
     """Common tests for result trackers."""
 
-    def test_start_run(self):
+    def test_start_run(self) -> None:
         """Test start_run."""
         self.instance.start_run(run_name="my_test.run")
         self._verify_start_run(run_name="my_test.run")
@@ -831,7 +828,7 @@ class ResultTrackerTests(GenericTestCase[ResultTracker], unittest.TestCase):
     def _verify_start_run(self, run_name: str) -> None:
         """Verify the tracked state after start_run; override for trackers whose output can be inspected."""
 
-    def test_end_run(self):
+    def test_end_run(self) -> None:
         """Test end_run."""
         self.instance.end_run()
         self._verify_end_run()
@@ -839,7 +836,7 @@ class ResultTrackerTests(GenericTestCase[ResultTracker], unittest.TestCase):
     def _verify_end_run(self) -> None:
         """Verify the tracked state after end_run; override for trackers whose output can be inspected."""
 
-    def test_log_metrics(self):
+    def test_log_metrics(self) -> None:
         """Test log_metrics."""
         for metrics, step, prefix, flat_metrics in (
             (
@@ -876,7 +873,7 @@ class ResultTrackerTests(GenericTestCase[ResultTracker], unittest.TestCase):
         :param flat_metrics: the metrics flattened, with the prefix applied
         """
 
-    def test_log_params(self):
+    def test_log_params(self) -> None:
         """Test log_params."""
         # nested
         params = {
@@ -1048,7 +1045,7 @@ class RegularizerTestCase(GenericTestCase[Regularizer]):
         """Compute expected penalty for given tensor."""
         return None
 
-    def test_pop_regularization_term(self):
+    def test_pop_regularization_term(self) -> None:
         """Verify popping a regularization term."""
         # update term
         inputs = self._generate_update_input(requires_grad=True)
@@ -1061,7 +1058,7 @@ class RegularizerTestCase(GenericTestCase[Regularizer]):
         # check that the regularizer is now reset
         self._check_reset()
 
-    def test_apply_only_once(self):
+    def test_apply_only_once(self) -> None:
         """Test apply-only-once support."""
         # create another instance with apply_only_once enabled
         instance = self.cls(**ChainMap({"apply_only_once": True}, self.instance_kwargs)).to(self.device)
@@ -1168,7 +1165,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         # move model to correct device
         self.instance = self.instance.to(self.device)
 
-    def test_get_grad_parameters(self):
+    def test_get_grad_parameters(self) -> None:
         """Test the model's ``get_grad_params()`` method."""
         assert len(list(self.instance.get_grad_params())) > 0, "There is not at least one trainable parameter"
 
@@ -1201,7 +1198,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
                     f"{self.cls.__name__} sets {name!r} itself, but does not forbid it via forbid_kwargs"
                 )
 
-    def test_reset_parameters_(self):
+    def test_reset_parameters_(self) -> None:
         """Test :func:`Model.reset_parameters_`."""
         # get model parameters
         params = list(self.instance.parameters())
@@ -1256,7 +1253,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         # clear buffers for message passing models
         self.instance.post_parameter_update()
 
-    def _test_score_multi(self, name: str, max_id: int, **kwargs):
+    def _test_score_multi(self, name: str, max_id: int, **kwargs: Any) -> None:
         """Test score functions with multi scoring."""
         k = max_id // 2
         for ids in (
@@ -1359,7 +1356,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         else:
             return losses
 
-    def test_save_load_model_state(self):
+    def test_save_load_model_state(self) -> None:
         """Test whether a saved model state can be re-loaded."""
         original_model = self.cls(
             random_seed=42,
@@ -1418,7 +1415,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         return extras
 
     @pytest.mark.slow
-    def test_pipeline_nations_early_stopper(self):
+    def test_pipeline_nations_early_stopper(self) -> None:
         """Test running the pipeline with early stopping."""
         model_kwargs = dict(self.instance_kwargs)
         # triples factory is added by the pipeline
@@ -1437,11 +1434,11 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         )
 
     @pytest.mark.slow
-    def test_cli_training_nations_testing(self):
+    def test_cli_training_nations_testing(self) -> None:
         """Test running the pipeline via the CLI with training and testing data."""
         self._help_test_cli(["-t", NATIONS_TRAIN_PATH, "-q", NATIONS_TEST_PATH, *self._cli_extras])
 
-    def _help_test_cli(self, args):
+    def _help_test_cli(self, args) -> None:
         """Test running the pipeline on all models."""
         if (
             issubclass(self.cls, pykeen.models.RGCN | pykeen.models.CooccurrenceFilteredModel)
@@ -1460,7 +1457,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
             f"Output\n======\n{result.output}\n\nException\n=========\n{exc_info[1]}\n\n"
             f"Traceback\n=========\n{"".join(traceback.format_tb(exc_info[2]))}\n            """
 
-    def test_has_hpo_defaults(self):
+    def test_has_hpo_defaults(self) -> None:
         """Test that there are defaults for HPO."""
         try:
             d = self.cls.hpo_default
@@ -1469,7 +1466,7 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         else:
             assert isinstance(d, dict)
 
-    def test_post_parameter_update(self):
+    def test_post_parameter_update(self) -> None:
         """Test whether post_parameter_update correctly enforces model constraints."""
         # do one optimization step
         opt = optim.SGD(params=self.instance.parameters(), lr=1.0)
@@ -1485,10 +1482,10 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         # check model constraints
         self._check_constraints()
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints."""
 
-    def test_reset_parameters_constructor_call(self):
+    def test_reset_parameters_constructor_call(self) -> None:
         """Tests whether reset_parameters is called in the constructor."""
         with patch.object(self.cls, "reset_parameters_", return_value=None) as mock_method:
             try:
@@ -1520,7 +1517,7 @@ class BaseKG2ETest(ModelTestCase):
         kwargs["c_max"] = self.c_max
         return kwargs
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         - Entity and relation embeddings have to have at most unit L2 norm.
@@ -1542,7 +1539,7 @@ class BaseRGCNTest(ModelTestCase):
     cls = pykeen.models.RGCN
     sampler = "schlichtkrull"
 
-    def _check_constraints(self):
+    def _check_constraints(self) -> None:
         """Check model constraints.
 
         Enriched embeddings have to be reset.
@@ -1556,7 +1553,7 @@ class BaseNodePieceTest(ModelTestCase):
     cls = pykeen.models.NodePiece
     use_inverse_triples = True
 
-    def _help_test_cli(self, args):
+    def _help_test_cli(self, args) -> None:
         if self.instance_kwargs.get("tokenizers_kwargs"):
             raise SkipTest("No support for tokenizers_kwargs via CLI.")
         return super()._help_test_cli(args)
@@ -1591,10 +1588,10 @@ class InductiveModelTestCase(ModelTestCase):
         kwargs["use_inverse_triples"] = self.use_inverse_triples
         return kwargs
 
-    def _help_test_cli(self, args):
+    def _help_test_cli(self, args) -> None:
         raise SkipTest("Inductive models are not compatible the CLI.")
 
-    def test_pipeline_nations_early_stopper(self):
+    def test_pipeline_nations_early_stopper(self) -> None:
         raise SkipTest("Inductive models are not compatible the pipeline.")
 
 
@@ -1620,37 +1617,37 @@ class RepresentationTestCase(GenericTestCase[Representation]):
         expected_shape = prefix_shape + self.instance.shape
         assert x.shape == expected_shape
 
-    def _test_forward(self, indices: torch.LongTensor | None):
+    def _test_forward(self, indices: torch.LongTensor | None) -> None:
         """Test forward method."""
         representations = self.instance(indices=indices)
         prefix_shape = (self.instance.max_id,) if indices is None else tuple(indices.shape)
         self._check_result(x=representations, prefix_shape=prefix_shape)
 
-    def _test_indices(self, indices: torch.LongTensor | None):
+    def _test_indices(self, indices: torch.LongTensor | None) -> None:
         """Test forward and canonical shape for indices."""
         self._test_forward(indices=indices)
 
-    def test_max_id(self):
+    def test_max_id(self) -> None:
         """Test maximum id."""
         assert self.max_id == self.instance.max_id
 
-    def test_no_indices(self):
+    def test_no_indices(self) -> None:
         """Test without indices."""
         self._test_indices(indices=None)
 
-    def test_1d_indices(self):
+    def test_1d_indices(self) -> None:
         """Test with 1-dimensional indices."""
         self._test_indices(indices=torch.randint(self.instance.max_id, size=(self.batch_size,)))
 
-    def test_2d_indices(self):
+    def test_2d_indices(self) -> None:
         """Test with 2-dimensional indices."""
         self._test_indices(indices=(torch.randint(self.instance.max_id, size=(self.batch_size, self.num_negatives))))
 
-    def test_all_indices(self):
+    def test_all_indices(self) -> None:
         """Test with all indices."""
         self._test_indices(indices=torch.arange(self.instance.max_id))
 
-    def test_dropout(self):
+    def test_dropout(self) -> None:
         """Test dropout layer."""
         # create a new instance with guaranteed dropout
         kwargs = self.instance_kwargs
@@ -1664,7 +1661,7 @@ class RepresentationTestCase(GenericTestCase[Representation]):
         a = torch.stack([dropout_instance(indices) for _ in range(20)])
         assert not (a[0:1] == a).all()
 
-    def test_str(self):
+    def test_str(self) -> None:
         """Test generating the string representation."""
         # this implicitly tests extra_repr / iter_extra_repr
         assert isinstance(str(self.instance), str)
@@ -1692,7 +1689,7 @@ class TriplesFactoryRepresentationTestCase(RepresentationTestCase):
 class MessagePassingRepresentationTests(TriplesFactoryRepresentationTestCase):
     """Tests for message passing representations."""
 
-    def test_consistency_k_hop(self):
+    def test_consistency_k_hop(self) -> None:
         """Test consistency of results between using only k-hop and using the full graph."""
         # select random indices
         indices = torch.randint(self.num_entities, size=(self.num_entities // 2,), generator=self.generator)
@@ -1719,7 +1716,7 @@ class EdgeWeightingTestCase(GenericTestCase[pykeen.nn.weighting.EdgeWeighting]):
     #: the message dim
     message_dim: int = 3
 
-    def post_instantiation_hook(self):
+    def post_instantiation_hook(self) -> None:
         self.source, self.target = torch.randint(self.num_entities, size=(2, self.num_triples))
         self.message = torch.rand(self.num_triples, self.message_dim, requires_grad=True)
         # TODO: separation message vs. entity dim?
@@ -1739,14 +1736,14 @@ class EdgeWeightingTestCase(GenericTestCase[pykeen.nn.weighting.EdgeWeighting]):
         # check non-negativity
         assert (weights >= 0.0).all()
 
-    def test_message_weighting(self):
+    def test_message_weighting(self) -> None:
         """Test message weighting with message."""
         self._test(
             weights=self.instance(source=self.source, target=self.target, message=self.message, x_e=self.x_e),
             shape=self.message.shape,
         )
 
-    def test_message_weighting_no_message(self):
+    def test_message_weighting_no_message(self) -> None:
         """Test message weighting without message."""
         if self.instance.needs_message:
             raise SkipTest(f"{self.cls} needs messages for weighting them.")
@@ -1771,7 +1768,7 @@ class DecompositionTestCase(GenericTestCase[pykeen.nn.message_passing.Decomposit
         kwargs["num_relations"] = self.factory.num_relations
         return kwargs
 
-    def test_forward(self):
+    def test_forward(self) -> None:
         """Test the :meth:`Decomposition.forward` function."""
         for edge_weights in [None, torch.rand_like(self.source, dtype=torch.get_default_dtype())]:
             y = self.instance(
@@ -1799,19 +1796,19 @@ class DecompositionTestCase(GenericTestCase[pykeen.nn.message_passing.Decomposit
             horizontal=horizontal,
         )
 
-    def check_output(self, x: torch.Tensor):
+    def check_output(self, x: torch.Tensor) -> None:
         """Check the output tensor."""
         assert torch.is_tensor(x)
         assert x.shape == (self.factory.num_entities, self.output_dim)
         assert x.requires_grad
 
-    def test_horizontal(self):
+    def test_horizontal(self) -> None:
         """Test processing of horizontally stacked matrix."""
         adj = self.prepare_adjacency(horizontal=True)
         x = self.instance.forward_horizontally_stacked(x=self.x, adj=adj)
         self.check_output(x=x)
 
-    def test_vertical(self):
+    def test_vertical(self) -> None:
         """Test processing of vertically stacked matrix."""
         adj = self.prepare_adjacency(horizontal=False)
         x = self.instance.forward_vertically_stacked(x=self.x, adj=adj)
@@ -1834,7 +1831,7 @@ class InitializerTestCase(unittest.TestCase):
     interaction: ClassVar[HintOrType[Interaction]] = DistMultInteraction
     dtype: ClassVar[torch.dtype] = torch.get_default_dtype()
 
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         """Test whether the initializer returns a modified tensor."""
         shape = (self.num_entities, *self.shape)
         if self.dtype.is_complex:
@@ -1849,7 +1846,7 @@ class InitializerTestCase(unittest.TestCase):
         """Verify properties of initialization."""
         pass
 
-    def test_model(self):
+    def test_model(self) -> None:
         """Test whether initializer can be used for a model."""
         triples_factory = generation.generate_triples_factory(num_entities=self.num_entities)
         model = pykeen.models.ERModel(
@@ -1900,7 +1897,7 @@ class CleanerTestCase(GenericTestCase[Cleaner]):
         # check for unclean split
         assert get_entities(self.reference) != self.all_entities
 
-    def test_cleanup_pair(self):
+    def test_cleanup_pair(self) -> None:
         """Test cleanup_pair."""
         reference_clean, other_clean = self.instance.cleanup_pair(
             reference=self.reference,
@@ -1923,7 +1920,7 @@ class CleanerTestCase(GenericTestCase[Cleaner]):
         # check that all entities occur in reference
         assert get_entities(reference_clean) == self.all_entities
 
-    def test_call(self):
+    def test_call(self) -> None:
         """Test call."""
         triples_groups = [self.reference, *list(torch.split(self.other, split_size_or_sections=3, dim=0))]
         clean_groups = self.instance(triples_groups=triples_groups, random_state=42)
@@ -2087,10 +2084,10 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
         self,
         result: MetricResults,
         data: dict[str, torch.Tensor],
-    ):
+    ) -> None:
         logger.warning(f"{self.__class__.__name__} did not overwrite _validate_result.")
 
-    def test_pipeline(self):
+    def test_pipeline(self) -> None:
         """Test interaction with pipeline."""
         pipeline(
             training=self.factory,
@@ -2123,7 +2120,7 @@ class AnchorSelectionTestCase(GenericTestCase[pykeen.nn.node_piece.AnchorSelecti
         generator = np.random.default_rng(seed=42)
         self.edge_index = generator.integers(low=0, high=self.num_entities, size=(2, self.num_triples))
 
-    def test_call(self):
+    def test_call(self) -> None:
         """Test __call__."""
         anchors = self.instance(edge_index=self.edge_index)
         # shape
