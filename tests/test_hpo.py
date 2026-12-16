@@ -46,7 +46,7 @@ from pykeen.triples import TriplesFactory
 class TestInvalidConfigurations(unittest.TestCase):
     """Tests of invalid HPO configurations."""
 
-    def test_earl_stopping_with_optimize_epochs(self):
+    def test_earl_stopping_with_optimize_epochs(self) -> None:
         """Assert that the pipeline raises a value error."""
         with pytest.raises(ValueError, match="can not use early stopping while optimizing epochs"):
             hpo_pipeline(

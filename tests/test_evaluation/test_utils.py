@@ -2,6 +2,7 @@
 
 import unittest
 import warnings
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -31,13 +32,13 @@ def get_true(pos: int = 5, neg: int = 5) -> np.ndarray:
 class TestIndicators(unittest.TestCase):
     """Test indicators."""
 
-    def test_indicator(self):
+    def test_indicator(self) -> None:
         """Test constructing an indicator."""
         y_score = np.array([5, 6, 7, 8])
         y_true = np.array([1, 0, 0, 1])
         assert construct_indicator(y_score=y_score, y_true=y_true).tolist() == [0, 0, 1, 1]
 
-    def test_indicator_linear_invariant(self):
+    def test_indicator_linear_invariant(self) -> None:
         """Test that the construction of the indicator is invariant to linear transformations."""
         y_true = get_true()
         for m, b in [
@@ -76,17 +77,17 @@ class TestFowlkesMallowsIndex(unittest.TestCase):
 
 
 @pytest.mark.parametrize(("policy", "expected"), [(0, 0.0), (1, 0.5)])
-def test_prevalence_threshold_zero_division_policy(policy, expected):
+def test_prevalence_threshold_zero_division_policy(policy: Literal["warn", 0, 1], expected: float) -> None:
     """Test that the inner rates of the prevalence threshold honor the zero-division policy."""
-    metric = PrevalenceThreshold()
-    # TODO could make this an instance variable
-    metric.zero_division = policy  # type:ignore[misc]
+    class _Metric(PrevalenceThreshold):
+        zero_division = policy
+
     # no positives and no negatives: FPR and TPR are both undefined => both equal to the policy
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        assert metric.extract_from_confusion_matrix(tn=0, fp=0, fn=0, tp=0) == expected
+        assert _Metric().extract_from_confusion_matrix(tn=0, fp=0, fn=0, tp=0) == expected
 
 
-def test_false_omission_rate_synonym():
+def test_false_omission_rate_synonym() -> None:
     """Test that the abbreviation resolves to the false omission rate."""
     assert classification_metric_resolver.lookup("for") is FalseOmissionRate

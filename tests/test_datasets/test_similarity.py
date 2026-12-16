@@ -11,7 +11,7 @@ from pykeen.triples.triples_factory import splits_similarity, splits_steps
 class TestRemix(unittest.TestCase):
     """Tests for remix functions."""
 
-    def test_splits_similarity(self):
+    def test_splits_similarity(self) -> None:
         """Test the similarity calculation."""
         a_train = torch.as_tensor(
             [

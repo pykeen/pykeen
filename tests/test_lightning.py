@@ -1,16 +1,18 @@
 """Tests for training with PyTorch Lightning."""
 
 import itertools
+from typing import Any
 
 import pytest
 
 from pykeen import models
 from pykeen.datasets import EagerDataset, get_dataset
+from pykeen.models import Model
 from pykeen.typing import TRAINING
 from tests.utils import needs_packages
 
 try:
-    from pykeen.contrib.lightning import lit_module_resolver, lit_pipeline
+    from pykeen.contrib.lightning import LitModule, lit_module_resolver, lit_pipeline
 
     # sorted since lookup_dict's order is not deterministic across processes,
     # which would break pytest-xdist's collection consistency check
@@ -71,7 +73,7 @@ TEST_CONFIGURATIONS = [
 # test combinations of models with training loops
 @needs_packages("pytorch_lightning")
 @pytest.mark.parametrize(("model", "model_kwargs", "training_loop"), TEST_CONFIGURATIONS)
-def test_lit_training(model, model_kwargs, training_loop):
+def test_lit_training(model: type[Model], model_kwargs: dict[str, Any], training_loop: type[LitModule]) -> None:
     """Test training models with PyTorch Lightning."""
     dataset = get_dataset(dataset="nations")
     # some models require inverse relations
@@ -116,7 +118,7 @@ def test_lit_training(model, model_kwargs, training_loop):
 
 
 @needs_packages("pytorch_lightning")
-def test_lit_training_grouped():
+def test_lit_training_grouped() -> None:
     """Test training with the sLCWA lightning module using grouped negative sampling."""
     dataset = get_dataset(dataset="nations")
     lit_pipeline(
@@ -146,7 +148,7 @@ def test_lit_training_grouped():
 
 
 @needs_packages("pytorch_lightning")
-def test_lit_pipeline_with_dataset_without_validation():
+def test_lit_pipeline_with_dataset_without_validation() -> None:
     """Test training on a dataset without validation triples."""
     dataset = get_dataset(dataset="nations")
     dataset = EagerDataset(training=dataset.training, testing=dataset.testing, metadata=dataset.metadata)
