@@ -2,14 +2,16 @@
 
 import itertools
 from collections.abc import Mapping
-from typing import Any, ClassVar, Literal
+from typing import Any, ClassVar, Literal, TypeVar
 
 import torch
-from unittest_templates import GenericTestCase
+import unittest_templates
 
-from pykeen.nn.sim import NegativeKullbackLeiblerDivergence
+from pykeen.nn.sim import ExpectedLikelihood, KG2ESimilarity, NegativeKullbackLeiblerDivergence
 from pykeen.typing import GaussianDistribution
 from pykeen.utils import calculate_broadcasted_elementwise_result_shape
+
+SimilarityT = TypeVar("SimilarityT", bound=KG2ESimilarity)
 
 
 def _torch_kl_similarity(
@@ -64,8 +66,8 @@ def _torch_kl_similarity(
     return -result
 
 
-class KullbackLeiblerDivergenceKG2ESimilarityTests(GenericTestCase[NegativeKullbackLeiblerDivergence]):
-    """Tests for the vectorized computation of KL divergences."""
+class _KG2ESimilarityTestCase(unittest_templates.GenericTestCase[SimilarityT]):
+    """Base tests for KG2E similarities, with h, r, and t broadcasting over separate axes."""
 
     batch_size: int = 2
     num_heads: int = 3
@@ -73,7 +75,6 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(GenericTestCase[NegativeKullb
     num_tails: int = 7
     d: int = 11
 
-    cls = NegativeKullbackLeiblerDivergence
     kwargs: ClassVar[Mapping[str, Any]] = {"exact": True}
 
     def _get(self, name: Literal["h", "r", "t"]):
@@ -94,6 +95,12 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(GenericTestCase[NegativeKullb
         # ensure positivity for variance
         vari = torch.rand(*shape).exp()
         return GaussianDistribution(mean, vari)
+
+
+class KullbackLeiblerDivergenceKG2ESimilarityTests(_KG2ESimilarityTestCase[NegativeKullbackLeiblerDivergence]):
+    """Tests for the vectorized computation of KL divergences."""
+
+    cls = NegativeKullbackLeiblerDivergence
 
     def test_against_torch_builtin(self):
         """Compare value against torch.distributions."""
@@ -122,3 +129,64 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(GenericTestCase[NegativeKullb
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
         sim = self.instance(h=h, r=r, t=t)
         assert (sim <= 0).all()
+
+
+def _torch_el_similarity(
+    h: GaussianDistribution,
+    r: GaussianDistribution,
+    t: GaussianDistribution,
+) -> torch.FloatTensor:
+    r"""Compute the expected likelihood using torch.distributions.
+
+    The integral of the product of the Gaussian densities of :math:`h - t` and :math:`r` equals the
+    density of :math:`\mathcal{N}(\mu_r, \Sigma_h + \Sigma_r + \Sigma_t)` at :math:`\mu_h - \mu_t`.
+
+    :param h: The head entity Gaussian distribution.
+    :param r: The relation Gaussian distribution.
+    :param t: The tail entity Gaussian distribution.
+
+    :returns: The log of the expected likelihood, broadcast over the batch dimensions.
+    """
+    variance = h.diagonal_covariance + r.diagonal_covariance + t.diagonal_covariance
+    dist = torch.distributions.Normal(loc=r.mean, scale=variance.sqrt())
+    return dist.log_prob(h.mean - t.mean).sum(dim=-1)
+
+
+class ExpectedLikelihoodKG2ESimilarityTests(_KG2ESimilarityTestCase[ExpectedLikelihood]):
+    """Tests for the vectorized computation of the expected likelihood."""
+
+    cls = ExpectedLikelihood
+
+    def test_against_torch_builtin(self):
+        """Compare value against torch.distributions."""
+        h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
+        sim = self.instance(h=h, r=r, t=t)
+        assert sim.shape == (self.batch_size, self.num_heads, self.num_relations, self.num_tails)
+        torch.testing.assert_close(sim, _torch_el_similarity(h=h, r=r, t=t))
+
+    def test_unbatched(self):
+        """Check that the normalization constant uses the embedding dimension without batch dimensions."""
+        h, r, t = (
+            GaussianDistribution(mean=torch.rand(self.d), diagonal_covariance=torch.rand(self.d).exp())
+            for _ in range(3)
+        )
+        sim = self.instance(h=h, r=r, t=t)
+        assert sim.ndim == 0
+        torch.testing.assert_close(sim, _torch_el_similarity(h=h, r=r, t=t))
+
+    def test_mean_offset_lowers_similarity(self):
+        """Check that moving away from a perfect match lowers the similarity, for both exact values."""
+        h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
+        perfect = GaussianDistribution(mean=r.mean + t.mean, diagonal_covariance=h.diagonal_covariance)
+        perturbed = GaussianDistribution(mean=perfect.mean + 1.0, diagonal_covariance=h.diagonal_covariance)
+        for exact in (True, False):
+            instance = self.cls(exact=exact)
+            assert (instance(h=perfect, r=r, t=t) > instance(h=perturbed, r=r, t=t)).all()
+
+    def test_approximate(self):
+        """Check that ``exact=False`` returns twice the exact similarity, up to a constant offset."""
+        h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
+        exact = self.instance(h=h, r=r, t=t)
+        approximate = self.cls(exact=False)(h=h, r=r, t=t)
+        offset = approximate - 2 * exact
+        torch.testing.assert_close(offset, torch.full_like(offset, offset.flatten()[0].item()))

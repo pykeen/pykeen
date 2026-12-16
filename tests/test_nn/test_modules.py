@@ -276,6 +276,21 @@ class KG2ETests(cases.InteractionTestCase):
         return -torch.distributions.kl.kl_divergence(p, q)
 
 
+class KG2EExpectedLikelihoodTests(KG2ETests):
+    """Tests for KG2E interaction function with expected likelihood similarity."""
+
+    kwargs: ClassVar[Mapping[str, Any]] = {"similarity": "EL"}
+
+    def _exp_score(self, h: LongTensor, r: LongTensor, t: LongTensor) -> torch.FloatTensor:
+        assert isinstance(self.instance.similarity, pykeen.nn.sim.ExpectedLikelihood)
+        h_mean, h_var = h
+        r_mean, r_var = r
+        t_mean, t_var = t
+        # the integral of the product of the densities of h - t and r
+        dist = torch.distributions.MultivariateNormal(loc=r_mean, covariance_matrix=torch.diag(h_var + r_var + t_var))
+        return dist.log_prob(h_mean - t_mean)
+
+
 class TuckerTests(cases.InteractionTestCase):
     """Tests for Tucker interaction function."""
 
