@@ -348,8 +348,9 @@ class Loss(_Loss):
             The number of entities. Only required if label smoothing is enabled.
         :param pos_weights: shape: (batch_size, 1)
             Positive sample weights.
-        :param neg_weights: shape: (batch_size, num_neg_per_pos)
-            Negative sample weights.
+        :param neg_weights: shape: (batch_size, num_neg_per_pos) or (num_unfiltered_negatives,)
+            Negative sample weights, in the same shape as negative_scores, i.e., already filtered if batch_filter is
+            given.
 
         :return:
             A scalar loss term.
@@ -1298,6 +1299,18 @@ class CrossEntropyLoss(SetwiseLoss):
         )
         # use sparse version of cross entropy
         true_indices = positive_scores.new_zeros(size=positive_scores.shape[:-1], dtype=torch.long)
+        if batch_filter is not None and label_smoothing:
+            # Smooth only over retained candidates. Filtered scores are -inf, so assigning them
+            # any target probability would produce an infinite loss.
+            # This equals torch's smoothed cross entropy over each row's retained candidates, i.e., with a
+            # per-row number of classes C = 1 + #kept negatives, and epsilon / C on every class including the
+            # true one (unlike apply_label_smoothing, which uses epsilon / (C - 1) on the false classes only).
+            log_probabilities = functional.log_softmax(scores, dim=-1)
+            negative_log_probabilities = log_probabilities[:, 1:].masked_fill(~batch_filter, 0.0)
+            smooth_loss = -(log_probabilities[:, 0] + negative_log_probabilities.sum(dim=-1))
+            smooth_loss = smooth_loss / (1 + batch_filter.sum(dim=-1))
+            loss = -(1.0 - label_smoothing) * log_probabilities[:, 0] + label_smoothing * smooth_loss
+            return self._reduction_method(loss)
         # calculate cross entropy loss
         return functional.cross_entropy(
             input=scores,
