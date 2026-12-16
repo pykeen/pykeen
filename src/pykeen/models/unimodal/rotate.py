@@ -33,9 +33,12 @@ class RotatE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
 
     .. math::
 
-        f(h,r,t) = -\|\textbf{e}_h \odot \textbf{r}_r - \textbf{e}_t\|
+        f(h,r,t) = -\|\textbf{e}_h \odot \textbf{r}_r - \textbf{e}_t\|_p
 
     which allows to model symmetry, antisymmetry, inversion, and composition.
+
+    The original paper uses the L1 distance ($p=1$), whereas PyKEEN defaults to the L2 distance ($p=2$). The norm can
+    be configured via ``interaction_kwargs=dict(p=1)``.
 
     .. seealso::
 
