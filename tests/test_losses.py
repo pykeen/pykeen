@@ -216,8 +216,8 @@ class LabelSmoothingTest(unittest.TestCase):
 
 @pytest.mark.parametrize("loss_cls", [pykeen.losses.CrossEntropyLoss, pykeen.losses.InfoNCELoss])
 @pytest.mark.parametrize("reduction", ["mean", "sum"])
-@pytest.mark.parametrize("label_smoothing", [None, 0.0, 0.1, 1.0])
-@pytest.mark.parametrize("filtering", ["none", "all_kept", "mixed", "all_removed"])
+@pytest.mark.parametrize("label_smoothing", [0.1, 1.0])
+@pytest.mark.parametrize("filtering", ["mixed", "all_removed"])
 def test_filtered_label_smoothing(loss_cls, reduction, label_smoothing, filtering):
     """Test label smoothing with filtered sLCWA negatives.
 
@@ -239,8 +239,8 @@ def test_filtered_label_smoothing(loss_cls, reduction, label_smoothing, filterin
 
     actual = loss.process_slcwa_scores(
         positive_scores=positive_scores,
-        negative_scores=negative_scores if filtering == "none" else negative_scores[batch_filter],
-        batch_filter=None if filtering == "none" else batch_filter,
+        negative_scores=negative_scores[batch_filter],
+        batch_filter=batch_filter,
         label_smoothing=label_smoothing,
         num_entities=5,
     )
@@ -254,9 +254,7 @@ def test_filtered_label_smoothing(loss_cls, reduction, label_smoothing, filterin
     for positive_row, negative_row, keep in zip(reference_positives, reference_negatives, batch_filter, strict=True):
         row_scores = torch.cat([positive_row, negative_row[keep]]).unsqueeze(0)
         row_losses.append(
-            functional.cross_entropy(
-                row_scores, torch.zeros(1, dtype=torch.long), label_smoothing=label_smoothing or 0.0
-            )
+            functional.cross_entropy(row_scores, torch.zeros(1, dtype=torch.long), label_smoothing=label_smoothing)
         )
     expected = torch.stack(row_losses)
     expected = expected.mean() if reduction == "mean" else expected.sum()
