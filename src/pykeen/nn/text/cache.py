@@ -72,10 +72,12 @@ class PyOBOTextCache(TextCache):
     def get_texts(self, identifiers: Sequence[str]) -> Sequence[str | None]:
         """Get text for the given CURIEs.
 
-        :param identifiers: The compact URIs for each entity (e.g., ``['doid:1234', ...]``)
+        :param identifiers: The compact URIs for each entity (e.g., ``['doid:1234',
+            ...]``)
 
-        :returns: the label for each entity, looked up via :func:`pyobo.get_name`. Might be none if no label is
-            available.
+
+        :returns: the label for each entity, looked up via :func:`pyobo.get_name`. Might
+            be none if no label is available.
         """
         # This import doesn't need a wrapper since it's a transitive
         # requirement of PyOBO
@@ -158,8 +160,8 @@ class WikidataTextCache(TextCache):
         :param batch_size: the batch size, i.e., maximum number of IDs per query
         :param timeout: the timeout for the GET request to the SPARQL endpoint
 
-        :returns: an iterable over JSON results, where the keys correspond to query variables, and the values to the
-            corresponding binding
+        :returns: an iterable over JSON results, where the keys correspond to query
+            variables, and the values to the corresponding binding
         """
         if not wikidata_ids:
             return {}
@@ -196,9 +198,11 @@ class WikidataTextCache(TextCache):
 
         :param wikidata_ids: the Wikidata IDs
         :param language: the label language
-        :param batch_size: the batch size; if more ids are provided, break the big request into multiple smaller ones
+        :param batch_size: the batch size; if more ids are provided, break the big
+            request into multiple smaller ones
 
-        :returns: a mapping from Wikidata Ids to dictionaries with the label and description of the entities
+        :returns: a mapping from Wikidata Ids to dictionaries with the label and
+            description of the entities
         """
         res_json = cls.query(
             sparql=functools.partial(
@@ -243,7 +247,8 @@ class WikidataTextCache(TextCache):
 
         .. note::
 
-            this method uses file-based caching to avoid excessive requests to the Wikidata API.
+            this method uses file-based caching to avoid excessive requests to the
+            Wikidata API.
 
         :param ids: the Wikidata IDs
         :param component: the selected component
@@ -275,7 +280,8 @@ class WikidataTextCache(TextCache):
     def get_texts(self, identifiers: Sequence[str]) -> Sequence[str]:
         """Get a concatenation of the title and description for each Wikidata identifier.
 
-        :param identifiers: the Wikidata identifiers, each starting with Q (e.g., ``['Q42']``)
+        :param identifiers: the Wikidata identifiers, each starting with Q (e.g.,
+            ``['Q42']``)
 
         :returns: the label and description for each Wikidata entity concatenated
         """
@@ -288,7 +294,8 @@ class WikidataTextCache(TextCache):
     def get_labels(self, wikidata_identifiers: Sequence[str]) -> Sequence[str]:
         """Get entity labels for the given IDs.
 
-        :param wikidata_identifiers: the Wikidata identifiers, each starting with Q (e.g., ``['Q42']``)
+        :param wikidata_identifiers: the Wikidata identifiers, each starting with Q
+            (e.g., ``['Q42']``)
 
         :returns: the label for each Wikidata entity
         """
@@ -301,7 +308,8 @@ class WikidataTextCache(TextCache):
     def get_descriptions(self, wikidata_identifiers: Sequence[str]) -> Sequence[str]:
         """Get entity descriptions for the given IDs.
 
-        :param wikidata_identifiers: the Wikidata identifiers, each starting with Q (e.g., ``['Q42']``)
+        :param wikidata_identifiers: the Wikidata identifiers, each starting with Q
+            (e.g., ``['Q42']``)
 
         :returns: the description for each Wikidata entity
         """

@@ -57,8 +57,8 @@ def create_entity_mapping(triples: LabeledTriples) -> EntityMapping:
     """Create mapping from entity labels to IDs.
 
     :param triples: shape: (n, 3), dtype: str
-    :returns:
-        A mapping of entity labels to indices
+
+    :returns: A mapping of entity labels to indices
     """
     # Split triples
     heads, tails = triples[:, 0], triples[:, 2]
@@ -72,8 +72,8 @@ def create_relation_mapping(relations: Iterable[str]) -> RelationMapping:
     """Create mapping from relation labels to IDs.
 
     :param relations: A set of relation labels
-    :returns:
-        A mapping of relation labels to indices
+
+    :returns: A mapping of relation labels to indices
     """
     # Sorting ensures consistent results when the triples are permuted
     relation_labels = sorted(
@@ -173,19 +173,18 @@ def _format_truncated(items: Sequence[Any], max_items: int = 5, formatter: Calla
 def _validate_and_invert_label_to_id(label_to_id: Mapping[str, int], name: str) -> dict[int, str]:
     """Validate a label-to-ID mapping and return its inverse.
 
-    The IDs have to be non-negative integers (:class:`bool` is not accepted), and the mapping has to be injective,
-    i.e., no two labels may share the same ID. The IDs are *not* required to be contiguous.
+    The IDs have to be non-negative integers (:class:`bool` is not accepted), and the
+    mapping has to be injective, i.e., no two labels may share the same ID. The IDs are
+    *not* required to be contiguous.
 
-    :param label_to_id:
-        The mapping from labels to IDs.
-    :param name:
-        The name of the kind of labels, e.g., ``"entity"`` or ``"relation"``; used in error messages.
+    :param label_to_id: The mapping from labels to IDs.
+    :param name: The name of the kind of labels, e.g., ``"entity"`` or ``"relation"``;
+        used in error messages.
 
-    :return:
-        The inverse mapping, from IDs to labels.
+    :returns: The inverse mapping, from IDs to labels.
 
-    :raises ValueError:
-        if any ID is not a non-negative integer, or if multiple labels are mapped to the same ID.
+    :raises ValueError: if any ID is not a non-negative integer, or if multiple labels
+        are mapped to the same ID.
     """
     description = f"{name}-to-ID mapping"
     offending = [
@@ -236,11 +235,11 @@ class Labeling:
     def __post_init__(self, name: str):
         """Validate the mapping and precompute inverse mappings.
 
-        :param name:
-            The name of the kind of labels, e.g., ``"entity"``; only used for error messages.
+        :param name: The name of the kind of labels, e.g., ``"entity"``; only used for
+            error messages.
 
-        :raises ValueError:
-            if the IDs are not non-negative integers, or the mapping is not injective
+        :raises ValueError: if the IDs are not non-negative integers, or the mapping is
+            not injective
         """
         self.id_to_label = _validate_and_invert_label_to_id(self.label_to_id, name=name)
         self._vectorized_labeler = np.vectorize(self.id_to_label.get, otypes=[str])
@@ -279,18 +278,15 @@ def restrict_triples(
 ) -> MappedTriples:
     """Select a subset of triples based on the given entity and relation ID selection.
 
-    :param mapped_triples:
-        The ID-based triples.
-    :param entities:
-        The entity IDs of interest. If None, defaults to all entities.
-    :param relations:
-        The relation IDs of interest. If None, defaults to all relations.
-    :param invert_entity_selection:
-        Whether to invert the entity selection, i.e. select those triples without the provided entities.
-    :param invert_relation_selection:
-        Whether to invert the relation selection, i.e. select those triples without the provided relations.
-    :return:
-        A tensor of triples containing the entities and relations of interest.
+    :param mapped_triples: The ID-based triples.
+    :param entities: The entity IDs of interest. If None, defaults to all entities.
+    :param relations: The relation IDs of interest. If None, defaults to all relations.
+    :param invert_entity_selection: Whether to invert the entity selection, i.e. select
+        those triples without the provided entities.
+    :param invert_relation_selection: Whether to invert the relation selection, i.e.
+        select those triples without the provided relations.
+
+    :returns: A tensor of triples containing the entities and relations of interest.
     """
     keep_mask = None
 
@@ -334,13 +330,11 @@ class KGInfo(ExtraReprMixin):
         num_entities: int,
         num_relations: int,
     ) -> None:
-        """
-        Initialize the information object.
+        """Initialize the information object.
 
-        :param num_entities:
-            the number of entities.
-        :param num_relations:
-            the number of relations, excluding artificial inverse relations.
+        :param num_entities: the number of entities.
+        :param num_relations: the number of relations, excluding artificial inverse
+            relations.
         """
         self.num_entities = num_entities
         self.real_num_relations = num_relations
@@ -373,8 +367,7 @@ class Condenser:
     # TODO: deduplicate with compact_mapping?
 
     condensation: LongTensor | None
-    """The condensation mapping, a dense tensor of shape (max_old_id,) with entries between 0 (incl.)
-    and max_new_id (excl.) as well as -1 for dropped indices."""
+    """The condensation mapping, a dense tensor of shape (max_old_id,) with entries between 0 (incl.) and max_new_id (excl.) as well as -1 for dropped indices."""  # noqa:E501
 
     def __post_init__(self) -> None:
         if self.condensation is None:
@@ -467,15 +460,12 @@ class TripleCondenser:
 def valid_triple_id_range(mapped_triples: MappedTriples, num_entities: int, num_relations: int) -> bool:
     """Check if the ID range is valid.
 
-    :param mapped_triples:
-        The ID-based triples.
-    :param num_entities:
-        The number of entities.
-    :param num_relations:
-        The number of relations.
+    :param mapped_triples: The ID-based triples.
+    :param num_entities: The number of entities.
+    :param num_relations: The number of relations.
 
-    :return:
-        Whether all entity/relation IDs are between 0 (incl) and num_entities/num_relations (excl.).
+    :returns: Whether all entity/relation IDs are between 0 (incl) and
+        num_entities/num_relations (excl.).
     """
     return (
         (mapped_triples >= 0).all()
@@ -488,11 +478,9 @@ class InvalidMappedTriplesShapeError(ValueError):
     """An invalid shape of mapped triples.."""
 
     def __init__(self, shape: Sequence[int]) -> None:
-        """
-        Instantiate the error.
+        """Instantiate the error.
 
-        :param shape:
-            The actual shape of the triples.
+        :param shape: The actual shape of the triples.
         """
         super().__init__(f"Invalid shape for mapped_triples: {shape}; must be (n, 3)")
 
@@ -510,22 +498,16 @@ class CoreTriplesFactory(KGInfo):
         num_relations: int,
         metadata: Mapping[str, Any] | None = None,
     ):
-        """
-        Create the triples factory.
+        """Create the triples factory.
 
-        :param mapped_triples: shape: (n, 3)
-            A three-column matrix where each row are the head identifier, relation identifier, then tail identifier.
-        :param num_entities:
-            The number of entities.
-        :param num_relations:
-            The number of relations.
-        :param metadata:
-            Arbitrary metadata to go with the graph
+        :param mapped_triples: shape: (n, 3) A three-column matrix where each row are
+            the head identifier, relation identifier, then tail identifier.
+        :param num_entities: The number of entities.
+        :param num_relations: The number of relations.
+        :param metadata: Arbitrary metadata to go with the graph
 
-        :raises TypeError:
-            if the mapped_triples are of non-integer dtype
-        :raises ValueError:
-            if the mapped_triples are of invalid shape
+        :raises TypeError: if the mapped_triples are of non-integer dtype
+        :raises ValueError: if the mapped_triples are of invalid shape
         """
         super().__init__(
             num_entities=num_entities,
@@ -561,20 +543,16 @@ class CoreTriplesFactory(KGInfo):
         num_relations: int | None = None,
         metadata: Mapping[str, Any] | None = None,
     ) -> Self:
-        """
-        Create a triples factory without any label information.
+        """Create a triples factory without any label information.
 
-        :param mapped_triples: shape: (n, 3)
-            The ID-based triples.
-        :param num_entities:
-            The number of entities. If not given, inferred from mapped_triples.
-        :param num_relations:
-            The number of relations. If not given, inferred from mapped_triples.
-        :param metadata:
-            Additional metadata to store in the factory.
+        :param mapped_triples: shape: (n, 3) The ID-based triples.
+        :param num_entities: The number of entities. If not given, inferred from
+            mapped_triples.
+        :param num_relations: The number of relations. If not given, inferred from
+            mapped_triples.
+        :param metadata: Additional metadata to store in the factory.
 
-        :return:
-            A new triples factory.
+        :returns: A new triples factory.
         """
         if num_entities is None:
             num_entities = get_num_ids(mapped_triples[:, [0, 2]])
@@ -640,16 +618,16 @@ class CoreTriplesFactory(KGInfo):
     def get_inverse_relation_id(self, relation: int) -> int:
         """Get the inverse relation identifier for the given relation.
 
-        :param relation:
-            The relation ID as used by this factory's triples, i.e., in ``0 ... real_num_relations - 1``.
+        :param relation: The relation ID as used by this factory's triples, i.e., in ``0
+            ... real_num_relations - 1``.
 
-        :raises ValueError:
-            If the relation ID is out of range.
 
-        :return:
-            The *internal* ID of the corresponding inverse relation, i.e., in
-            ``0 ... 2 * real_num_relations - 1``, as used by models trained on this factory with
-            ``use_inverse_triples=True``.
+        :returns: The *internal* ID of the corresponding inverse relation, i.e., in ``0
+            ... 2 * real_num_relations - 1``, as used by models trained on this factory
+
+            with ``use_inverse_triples=True``.
+
+        :raises ValueError: If the relation ID is out of range.
         """
         if not (0 <= relation < self.real_num_relations):
             raise ValueError(f"Invalid {relation=}; must be in [0, {self.real_num_relations})")
@@ -660,14 +638,12 @@ class CoreTriplesFactory(KGInfo):
     ) -> MappedTriples:
         """Add inverse triples if they shall be created.
 
-        :param mapped_triples: shape: (n, 3)
-            the ID-based triples, using real relation IDs.
-        :param create_inverse_triples:
-            whether to add inverse triples
+        :param mapped_triples: shape: (n, 3) the ID-based triples, using real relation
+            IDs.
+        :param create_inverse_triples: whether to add inverse triples
 
-        :returns: shape: (n, 3) or (2n, 3)
-            the triples, with internal relation IDs and inverse triples, if they are to be created;
-            otherwise the input triples.
+        :returns: shape: (n, 3) or (2n, 3) the triples, with internal relation IDs and
+            inverse triples, if they are to be created; otherwise the input triples.
         """
         if not create_inverse_triples:
             return mapped_triples
@@ -683,12 +659,12 @@ class CoreTriplesFactory(KGInfo):
     def get_most_frequent_relations(self, n: int | float) -> set[int]:
         """Get the IDs of the n most frequent relations.
 
-        :param n:
-            Either the (integer) number of top relations to keep or the (float) percentage of top relationships to keep.
-        :returns:
-            A set of IDs for the n most frequent relations
-        :raises TypeError:
-            If the n is the wrong type
+        :param n: Either the (integer) number of top relations to keep or the (float)
+            percentage of top relationships to keep.
+
+        :returns: A set of IDs for the n most frequent relations
+
+        :raises TypeError: If the n is the wrong type
         """
         logger.info(f"applying cutoff of {n} to {self}")
         if isinstance(n, float):
@@ -708,22 +684,20 @@ class CoreTriplesFactory(KGInfo):
         extra_metadata: dict[str, Any] | None = None,
         keep_metadata: bool = True,
     ) -> Self:
-        """
-        Create a new triples factory sharing everything except the triples.
+        """Create a new triples factory sharing everything except the triples.
 
-        .. note ::
+        .. note::
+
             We use shallow copies.
 
-        :param mapped_triples:
-            The new mapped triples.
-        :param extra_metadata:
-            Extra metadata to include in the new triples factory. If ``keep_metadata`` is true,
-            the dictionaries will be unioned with precedence taken on keys from ``extra_metadata``.
-        :param keep_metadata:
-            Pass the current factory's metadata to the new triples factory
+        :param mapped_triples: The new mapped triples.
+        :param extra_metadata: Extra metadata to include in the new triples factory. If
+            ``keep_metadata`` is true, the dictionaries will be unioned with precedence
+            taken on keys from ``extra_metadata``.
+        :param keep_metadata: Pass the current factory's metadata to the new triples
+            factory
 
-        :return:
-            The new factory.
+        :returns: The new factory.
         """
         return CoreTriplesFactory(  # type: ignore[return-value]
             mapped_triples=mapped_triples,
@@ -738,27 +712,25 @@ class CoreTriplesFactory(KGInfo):
     def make_condenser(self, entities: bool = True, relations: bool = False) -> TripleCondenser:
         """Create a triple condenser from the factory's triples without applying it.
 
-        :param entities:
-            Whether to condense entity IDs.
-        :param relations:
-            Whether to condense relations IDs.
+        :param entities: Whether to condense entity IDs.
+        :param relations: Whether to condense relations IDs.
 
-        :return:
-            The triple condenser.
+        :returns: The triple condenser.
         """
         return TripleCondenser.make(mapped_triples=self.mapped_triples, entities=entities, relations=relations)
 
     def apply_condenser(self, condenser: TripleCondenser) -> Self:
         """Apply the triple condenser.
 
-        :param condenser:
-            The condenser.
+        :param condenser: The condenser.
 
         .. warning::
-            This creates a triples factory that may have a new entity- or relation to id mapping.
 
-        :return:
-            A condensed version with potentially smaller num_entities or num_relations.
+            This creates a triples factory that may have a new entity- or relation to id
+            mapping.
+
+        :returns: A condensed version with potentially smaller num_entities or
+            num_relations.
         """
         # short-circuit if nothing needs to change
         if not condenser:
@@ -772,19 +744,18 @@ class CoreTriplesFactory(KGInfo):
         )
 
     def condense(self, entities: bool = True, relations: bool = False) -> Self:
-        """
-        Drop all IDs which are not present in the triples.
+        """Drop all IDs which are not present in the triples.
 
-        :param entities:
-            Whether to condense entity IDs.
-        :param relations:
-            Whether to condense relation IDs.
+        :param entities: Whether to condense entity IDs.
+        :param relations: Whether to condense relation IDs.
 
         .. warning::
-            This creates a triples factory that may have a new entity- or relation to id mapping.
 
-        :return:
-            A condensed version with potentially smaller num_entities or num_relations.
+            This creates a triples factory that may have a new entity- or relation to id
+            mapping.
+
+        :returns: A condensed version with potentially smaller num_entities or
+            num_relations.
         """
         return self.apply_condenser(self.make_condenser(entities=entities, relations=relations))
 
@@ -802,28 +773,27 @@ class CoreTriplesFactory(KGInfo):
 
             This method is not suitable to create *inductive* splits.
 
-        :param ratios:
-            There are three options for this argument:
+        :param ratios: There are three options for this argument:
 
-            1. A float can be given between 0 and 1.0, non-inclusive. The first set of triples will
-               get this ratio and the second will get the rest.
-            2. A list of ratios can be given for which set in which order should get what ratios as in
-               ``[0.8, 0.1]``. The final ratio can be omitted because that can be calculated.
+            1. A float can be given between 0 and 1.0, non-inclusive. The first set of
+               triples will get this ratio and the second will get the rest.
+            2. A list of ratios can be given for which set in which order should get
+               what ratios as in ``[0.8, 0.1]``. The final ratio can be omitted because
+               that can be calculated.
             3. All ratios can be explicitly set in order such as in ``[0.8, 0.1, 0.1]``
                where the sum of all ratios is 1.0.
-        :param random_state:
-            The random state used to shuffle and split the triples.
-        :param randomize_cleanup:
-            This parameter is forwarded to the underlying :func:`~pykeen.triples.splitting.split`.
-        :param method:
-            This parameter is forwarded to the underlying :func:`~pykeen.triples.splitting.split`.
+        :param random_state: The random state used to shuffle and split the triples.
+        :param randomize_cleanup: This parameter is forwarded to the underlying
+            :func:`~pykeen.triples.splitting.split`.
+        :param method: This parameter is forwarded to the underlying
+            :func:`~pykeen.triples.splitting.split`.
 
-
-        :return:
-            A partition of triples, which are split (approximately) according to the ratios, stored TriplesFactory's
-            which share everything else with this root triples factory.
+        :returns: A partition of triples, which are split (approximately) according to
+            the ratios, stored TriplesFactory's which share everything else with this
+            root triples factory.
 
         .. seealso::
+
             :func:`~pykeen.triples.splitting.split`
 
         .. code-block:: python
@@ -857,21 +827,20 @@ class CoreTriplesFactory(KGInfo):
     ) -> list[Self]:
         """Create a semi-inductive split.
 
-        In a semi-inductive split, we first split the entities into training and evaluation entities.
-        The training graph is then composed of all triples involving only training entities.
-        The evaluation graphs are built by looking at the triples that involve exactly one training
-        and one evaluation entity.
+        In a semi-inductive split, we first split the entities into training and
+        evaluation entities. The training graph is then composed of all triples
+        involving only training entities. The evaluation graphs are built by looking at
+        the triples that involve exactly one training and one evaluation entity.
 
-        :param ratios:
-            The *entity* split ratio(s).
-        :param random_state:
-            The random state used to shuffle and split the triples.
+        :param ratios: The *entity* split ratio(s).
+        :param random_state: The random state used to shuffle and split the triples.
 
-        :return:
-            A partition of triples, which are split (approximately) according to the ratios, stored TriplesFactory's
-            which share everything else with this root triples factory.
+        :returns: A partition of triples, which are split (approximately) according to
+            the ratios, stored TriplesFactory's which share everything else with this
+            root triples factory.
 
         .. seealso::
+
             - [ali2021]_
         """
         # Make new triples factories for each group
@@ -891,20 +860,17 @@ class CoreTriplesFactory(KGInfo):
         """Create a fully inductive split.
 
         In a fully inductive split, we first split the entities into two disjoint sets:
-        training entities and inference entities. We use the induced subgraph of the training entities for training.
-        The triples of the inference graph are then further split into inference triples and evaluation triples.
+        training entities and inference entities. We use the induced subgraph of the
+        training entities for training. The triples of the inference graph are then
+        further split into inference triples and evaluation triples.
 
-        :param entity_split_train_ratio:
-            The ratio of entities to use for the training part. The remainder will be used for the
-            inference/evaluation graph.
-        :param evaluation_triples_ratios:
-            The split ratio for the inference graph split.
-        :param random_state:
-            The random state used to shuffle and split the triples.
+        :param entity_split_train_ratio: The ratio of entities to use for the training
+            part. The remainder will be used for the inference/evaluation graph.
+        :param evaluation_triples_ratios: The split ratio for the inference graph split.
+        :param random_state: The random state used to shuffle and split the triples.
 
-        :return:
-            A (transductive) training triples factory, the inductive inference triples factory,
-            as well as the evaluation triples factories.
+        :returns: A (transductive) training triples factory, the inductive inference
+            triples factory, as well as the evaluation triples factories.
         """
         # split triples
         training, inference, *evaluation = split_fully_inductive(
@@ -929,14 +895,11 @@ class CoreTriplesFactory(KGInfo):
 
         The other triples factories have to be compatible.
 
-        :param others:
-            The other factories.
+        :param others: The other factories.
 
-        :return:
-            A new factory with the combined triples.
+        :returns: A new factory with the combined triples.
 
-        :raises ValueError:
-            If any of the other factories has incompatible settings
+        :raises ValueError: If any of the other factories has incompatible settings
             (number of entities or relations, or creation of inverse triples.)
         """
         if not others:
@@ -963,11 +926,13 @@ class CoreTriplesFactory(KGInfo):
     def entities_to_ids(self, entities: Iterable[int] | Iterable[str]) -> Sequence[int]:
         """Normalize entities to IDs.
 
-        It raises a :class:`TypeError` if the factory does not support the given data type,
-        e.g. you cannot use `str` with :class:`~pykeen.triples.CoreTriplesFactory`.
+        It raises a :class:`TypeError` if the factory does not support the given data
+        type, e.g. you cannot use `str` with
+        :class:`~pykeen.triples.CoreTriplesFactory`.
 
-        :param entities: A sequence of either integer identifiers for entities or
-            string labels for entities (that will get auto-converted)
+        :param entities: A sequence of either integer identifiers for entities or string
+            labels for entities (that will get auto-converted)
+
         :returns: Integer identifiers for entities, in the same order.
         """
         return [self._raise_on_string(e, label="entity") for e in entities]
@@ -975,11 +940,13 @@ class CoreTriplesFactory(KGInfo):
     def relations_to_ids(self, relations: Iterable[int] | Iterable[str]) -> Sequence[int]:
         """Normalize relations to IDs.
 
-        It raises a :class:`TypeError` if the factory does not support the given data type,
-        e.g. you cannot use `str` with :class:`~pykeen.triples.CoreTriplesFactory`.
+        It raises a :class:`TypeError` if the factory does not support the given data
+        type, e.g. you cannot use `str` with
+        :class:`~pykeen.triples.CoreTriplesFactory`.
 
         :param relations: A sequence of either integer identifiers for relations or
             string labels for relations (that will get auto-converted)
+
         :returns: Integer identifiers for relations, in the same order.
         """
         return [self._raise_on_string(r, label="relation") for r in relations]
@@ -1004,13 +971,13 @@ class CoreTriplesFactory(KGInfo):
     ) -> pd.DataFrame:
         """Take a tensor of triples and make a pandas dataframe with labels.
 
-        :param tensor: shape: (n, 3)
-            The triples, ID-based and in format (head_id, relation_id, tail_id).
-        :param kwargs:
-            Any additional number of columns. Each column needs to be of shape (n,). Reserved column names:
-            {"head_id", "head_label", "relation_id", "relation_label", "tail_id", "tail_label"}.
-        :return:
-            A dataframe with n rows, and 6 + len(kwargs) columns.
+        :param tensor: shape: (n, 3) The triples, ID-based and in format (head_id,
+            relation_id, tail_id).
+        :param kwargs: Any additional number of columns. Each column needs to be of
+            shape (n,). Reserved column names: {"head_id", "head_label", "relation_id",
+            "relation_label", "tail_id", "tail_label"}.
+
+        :returns: A dataframe with n rows, and 6 + len(kwargs) columns.
         """
         return tensor_to_df(tensor=tensor, **kwargs)
 
@@ -1023,18 +990,16 @@ class CoreTriplesFactory(KGInfo):
     ) -> Self:
         """Make a new triples factory only keeping the given entities and relations, but keeping the ID mapping.
 
-        :param entities:
-            The entities of interest. If None, defaults to all entities.
-        :param relations:
-            The relations of interest. If None, defaults to all relations.
-        :param invert_entity_selection:
-            Whether to invert the entity selection, i.e. select those triples without the provided entities.
-        :param invert_relation_selection:
-            Whether to invert the relation selection, i.e. select those triples without the provided relations.
+        :param entities: The entities of interest. If None, defaults to all entities.
+        :param relations: The relations of interest. If None, defaults to all relations.
+        :param invert_entity_selection: Whether to invert the entity selection, i.e.
+            select those triples without the provided entities.
+        :param invert_relation_selection: Whether to invert the relation selection, i.e.
+            select those triples without the provided relations.
 
-        :return:
-            A new triples factory, which has only a subset of the triples containing the entities and relations of
-            interest. The label-to-ID mapping is *not* modified.
+        :returns: A new triples factory, which has only a subset of the triples
+            containing the entities and relations of interest. The label-to-ID mapping
+            is *not* modified.
         """
         # prepare metadata
         extra_metadata = {}
@@ -1079,14 +1044,11 @@ class CoreTriplesFactory(KGInfo):
         cls,
         path: str | pathlib.Path | IO[str],
     ) -> Self:
-        """
-        Load triples factory from a binary file.
+        """Load triples factory from a binary file.
 
-        :param path:
-            The path, pointing to an existing PyTorch .pt file.
+        :param path: The path, pointing to an existing PyTorch .pt file.
 
-        :return:
-            The loaded triples factory.
+        :returns: The loaded triples factory.
         """
         path = normalize_path(path)
         logger.info(f"Loading from {path.as_uri()}")
@@ -1113,13 +1075,11 @@ class CoreTriplesFactory(KGInfo):
         self,
         path: str | pathlib.Path | IO[str],
     ) -> pathlib.Path:
-        """
-        Save triples factory to path in (PyTorch's .pt) binary format.
+        """Save triples factory to path in (PyTorch's .pt) binary format.
 
-        :param path:
-            The path to store the triples factory to.
-        :returns:
-            The path to the file that got dumped
+        :param path: The path to store the triples factory to.
+
+        :returns: The path to the file that got dumped
         """
         path = normalize_path(path, mkdir=True)
 
@@ -1158,25 +1118,21 @@ class TriplesFactory(CoreTriplesFactory):
         num_entities: int | None = None,
         num_relations: int | None = None,
     ):
-        """
-        Create the triples factory.
+        """Create the triples factory.
 
-        :param mapped_triples: shape: (n, 3)
-            A three-column matrix where each row are the head identifier, relation identifier, then tail identifier.
-        :param entity_to_id:
-            The mapping from entities' labels to their indices.
-        :param relation_to_id:
-            The mapping from relations' labels to their indices.
-        :param metadata:
-            Arbitrary metadata to go with the graph
-        :param num_entities:
-            the number of entities. May be None, in which case this number is inferred by the label mapping
-        :param num_relations:
-            the number of relations. May be None, in which case this number is inferred by the label mapping
+        :param mapped_triples: shape: (n, 3) A three-column matrix where each row are
+            the head identifier, relation identifier, then tail identifier.
+        :param entity_to_id: The mapping from entities' labels to their indices.
+        :param relation_to_id: The mapping from relations' labels to their indices.
+        :param metadata: Arbitrary metadata to go with the graph
+        :param num_entities: the number of entities. May be None, in which case this
+            number is inferred by the label mapping
+        :param num_relations: the number of relations. May be None, in which case this
+            number is inferred by the label mapping
 
-        :raises ValueError:
-            if the label mappings are invalid, i.e., contain IDs which are not non-negative integers, or map multiple
-            labels to the same ID; or if the explicitly provided number of entities or relations does not match with
+        :raises ValueError: if the label mappings are invalid, i.e., contain IDs which
+            are not non-negative integers, or map multiple labels to the same ID; or if
+            the explicitly provided number of entities or relations does not match with
             the one given by the label mapping
         """
         self.entity_labeling = Labeling(label_to_id=entity_to_id, name="entity")
@@ -1213,29 +1169,24 @@ class TriplesFactory(CoreTriplesFactory):
         filter_out_candidate_inverse_relations: bool = True,
         metadata: dict[str, Any] | None = None,
     ) -> Self:
-        """
-        Create a new triples factory from label-based triples.
+        """Create a new triples factory from label-based triples.
 
-        :param triples: shape: (n, 3), dtype: str
-            The label-based triples.
-        :param entity_to_id:
-            The mapping from entity labels to ID. If None, create a new one from the triples.
-        :param relation_to_id:
-            The mapping from relations labels to ID. If None, create a new one from the triples.
-        :param compact_id:
-            Whether to compact IDs such that the IDs are consecutive.
-        :param filter_out_candidate_inverse_relations:
-            Whether to remove triples with relations with the inverse suffix.
-        :param metadata:
-            Arbitrary key/value pairs to store as metadata
+        :param triples: shape: (n, 3), dtype: str The label-based triples.
+        :param entity_to_id: The mapping from entity labels to ID. If None, create a new
+            one from the triples.
+        :param relation_to_id: The mapping from relations labels to ID. If None, create
+            a new one from the triples.
+        :param compact_id: Whether to compact IDs such that the IDs are consecutive.
+        :param filter_out_candidate_inverse_relations: Whether to remove triples with
+            relations with the inverse suffix.
+        :param metadata: Arbitrary key/value pairs to store as metadata
 
-        :return:
-            A new triples factory.
+        :returns: A new triples factory.
 
-        :raises ValueError:
-            if an explicitly provided ``entity_to_id`` or ``relation_to_id`` mapping is invalid, i.e., contains IDs
-            which are not non-negative integers, or maps multiple labels to the same ID. This check is performed on
-            the provided mapping, i.e., *before* any compaction.
+        :raises ValueError: if an explicitly provided ``entity_to_id`` or
+            ``relation_to_id`` mapping is invalid, i.e., contains IDs which are not
+            non-negative integers, or maps multiple labels to the same ID. This check is
+            performed on the provided mapping, i.e., *before* any compaction.
         """
         # Validate explicitly provided mappings *before* compaction and mapping, such that errors refer to the
         # user-provided IDs, and invalid IDs are not silently re-mapped
@@ -1300,28 +1251,23 @@ class TriplesFactory(CoreTriplesFactory):
         load_triples_kwargs: Mapping[str, Any] | None = None,
         **kwargs,
     ) -> Self:
-        """
-        Create a new triples factory from triples stored in a file.
+        """Create a new triples factory from triples stored in a file.
 
-        :param path:
-            The path where the label-based triples are stored.
-        :param entity_to_id:
-            The mapping from entity labels to ID. If None, create a new one from the triples.
-        :param relation_to_id:
-            The mapping from relations labels to ID. If None, create a new one from the triples.
-        :param compact_id:
-            Whether to compact IDs such that the IDs are consecutive.
-        :param metadata:
-            Arbitrary key/value pairs to store as metadata with the triples factory. Do not
-            include ``path`` as a key because it is automatically taken from the ``path``
-            kwarg to this function.
-        :param load_triples_kwargs: Optional keyword arguments to pass to :func:`~pykeen.triples.utils.load_triples`.
-            Could include the ``delimiter`` or a ``column_remapping``.
-        :param kwargs:
-            additional keyword-based parameters, which are ignored.
+        :param path: The path where the label-based triples are stored.
+        :param entity_to_id: The mapping from entity labels to ID. If None, create a new
+            one from the triples.
+        :param relation_to_id: The mapping from relations labels to ID. If None, create
+            a new one from the triples.
+        :param compact_id: Whether to compact IDs such that the IDs are consecutive.
+        :param metadata: Arbitrary key/value pairs to store as metadata with the triples
+            factory. Do not include ``path`` as a key because it is automatically taken
+            from the ``path`` kwarg to this function.
+        :param load_triples_kwargs: Optional keyword arguments to pass to
+            :func:`~pykeen.triples.utils.load_triples`. Could include the ``delimiter``
+            or a ``column_remapping``.
+        :param kwargs: additional keyword-based parameters, which are ignored.
 
-        :return:
-            A new triples factory.
+        :returns: A new triples factory.
         """
         path_name = pathlib.Path(path.name if isinstance(path, IO | TextIOWrapper) else path)
 
@@ -1474,18 +1420,13 @@ class TriplesFactory(CoreTriplesFactory):
         unknown_entity_label: str = "[UNKNOWN]",
         unknown_relation_label: str | None = None,
     ) -> LabeledTriples:
-        """
-        Convert ID-based triples to label-based ones.
+        """Convert ID-based triples to label-based ones.
 
-        :param triples:
-            The ID-based triples.
-        :param unknown_entity_label:
-            The label to use for unknown entity IDs.
-        :param unknown_relation_label:
-            The label to use for unknown relation IDs.
+        :param triples: The ID-based triples.
+        :param unknown_entity_label: The label to use for unknown entity IDs.
+        :param unknown_relation_label: The label to use for unknown relation IDs.
 
-        :return:
-            The same triples, but labeled.
+        :returns: The same triples, but labeled.
         """
         if len(triples) == 0:
             return np.empty(shape=(0, 3), dtype=str)
@@ -1525,11 +1466,13 @@ class TriplesFactory(CoreTriplesFactory):
         """Make a word cloud based on the frequency of occurrence of each entity in a Jupyter notebook.
 
         :param top: The number of top entities to show. Defaults to 100.
+
         :returns: A word cloud object for a Jupyter notebook
 
         .. warning::
 
-            This function requires the ``wordcloud`` package. Use ``pip install pykeen[wordcloud]`` to install it.
+            This function requires the ``wordcloud`` package. Use ``pip install
+            pykeen[wordcloud]`` to install it.
         """
         return self._word_cloud(
             ids=get_edge_index(mapped_triples=self.mapped_triples).t(),
@@ -1541,11 +1484,13 @@ class TriplesFactory(CoreTriplesFactory):
         """Make a word cloud based on the frequency of occurrence of each relation in a Jupyter notebook.
 
         :param top: The number of top relations to show. Defaults to 100.
+
         :returns: A world cloud object for a Jupyter notebook
 
         .. warning::
 
-            This function requires the ``wordcloud`` package. Use ``pip install pykeen[wordcloud]`` to install it.
+            This function requires the ``wordcloud`` package. Use ``pip install
+            pykeen[wordcloud]`` to install it.
         """
         return self._word_cloud(
             ids=self.mapped_triples[:, 1],
@@ -1647,7 +1592,9 @@ def splits_steps(a: Sequence[CoreTriplesFactory], b: Sequence[CoreTriplesFactory
 
     :param a: A sequence of triples factories
     :param b: A sequence of triples factories
-    :return: The number of triples present in the training sets in both
+
+    :returns: The number of triples present in the training sets in both
+
     :raises ValueError: If the sequences of triples factories are a different length
     """
     if len(a) != len(b):
@@ -1667,7 +1614,8 @@ def splits_similarity(a: Sequence[CoreTriplesFactory], b: Sequence[CoreTriplesFa
 
     :param a: A sequence of triples factories
     :param b: A sequence of triples factories
-    :return: The number of triples present in the training sets in both
+
+    :returns: The number of triples present in the training sets in both
     """
     steps = splits_steps(a, b)
     n = sum(tf.num_triples for tf in a)
@@ -1684,29 +1632,19 @@ def get_mapped_triples(
     triples: LabeledTriples | tuple[str, str, str] | Sequence[tuple[str, str, str]] | None = None,
     factory: CoreTriplesFactory | None = None,
 ) -> MappedTriples:
-    """
-    Get ID-based triples either directly, or from a factory.
+    """Get ID-based triples either directly, or from a factory.
 
-    Preference order:
-    1. `mapped_triples`
-    2. `triples` (converted using factory)
-    3. `x`
+    Preference order: 1. `mapped_triples` 2. `triples` (converted using factory) 3. `x`
     4. `factory.mapped_triples`
 
-    :param x:
-        either of label-based triples, ID-based triples, a factory, or None.
-    :param mapped_triples: shape: (n, 3)
-        the ID-based triples
-    :param triples:
-        the label-based triples
-    :param factory:
-        the triples factory
+    :param x: either of label-based triples, ID-based triples, a factory, or None.
+    :param mapped_triples: shape: (n, 3) the ID-based triples
+    :param triples: the label-based triples
+    :param factory: the triples factory
 
-    :raises ValueError:
-        if all inputs are None, or provided inputs are invalid.
+    :returns: the ID-based triples
 
-    :return:
-        the ID-based triples
+    :raises ValueError: if all inputs are None, or provided inputs are invalid.
     """
     # ID-based triples
     if mapped_triples is not None:

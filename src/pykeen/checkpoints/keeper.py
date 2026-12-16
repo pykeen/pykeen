@@ -1,7 +1,8 @@
 """Checkpoint cleanup methods.
 
-The cleanup methods determine, for any given set of existing checkpoints, which of them can be pruned. We provide a set
-of basic rules that can be easily combined into more complex logic.
+The cleanup methods determine, for any given set of existing checkpoints, which of them
+can be pruned. We provide a set of basic rules that can be easily combined into more
+complex logic.
 """
 
 import abc

@@ -27,7 +27,19 @@ from ..metrics.utils import Metric
 from ..models import Model
 from ..triples.triples_factory import restrict_triples
 from ..triples.utils import get_entities, get_relations
-from ..typing import LABEL_HEAD, LABEL_RELATION, LABEL_TAIL, BoolTensor, InductiveMode, MappedTriples, Target
+from ..typing import (
+    COLUMN_HEAD,
+    COLUMN_RELATION,
+    COLUMN_TAIL,
+    LABEL_HEAD,
+    LABEL_RELATION,
+    LABEL_TAIL,
+    BoolTensor,
+    EntityColumn,
+    InductiveMode,
+    MappedTriples,
+    Target,
+)
 from ..utils import (
     FloatTensor,
     LongTensor,
@@ -42,6 +54,8 @@ from ..utils import (
 __all__ = [
     "Evaluator",
     "MetricResults",
+    "create_sparse_positive_filter_",
+    "create_sparse_positive_relation_filter_",
     "filter_scores_",
     "normalize_flattened_metric_results",
     "prepare_filter_triples",
@@ -124,9 +138,10 @@ class MetricResults(Generic[MetricKeyType]):
 class Evaluator(ABC, Generic[MetricKeyType]):
     """An abstract evaluator for KGE models.
 
-    The evaluator encapsulates the computation of evaluation metrics based on head and tail scores. To this end, it
-    offers two methods to process a batch of triples together with the scores produced by some model. It maintains
-    intermediate results in its state, and offers a method to obtain the final results once finished.
+    The evaluator encapsulates the computation of evaluation metrics based on head and
+    tail scores. To this end, it offers two methods to process a batch of triples
+    together with the scores produced by some model. It maintains intermediate results
+    in its state, and offers a method to obtain the final results once finished.
     """
 
     metric_result_cls: type[MetricResults[MetricKeyType]]
@@ -173,8 +188,8 @@ class Evaluator(ABC, Generic[MetricKeyType]):
         :param target: the prediction target
         :param scores: shape: (batch_size, num_entities)
         :param true_scores: shape: (batch_size, 1)
-        :param dense_positive_mask: shape: (batch_size, num_entities) An optional binary (0/1) tensor indicating other
-            true entities.
+        :param dense_positive_mask: shape: (batch_size, num_entities) An optional binary
+            (0/1) tensor indicating other true entities.
         """
         raise NotImplementedError
 
@@ -207,43 +222,52 @@ class Evaluator(ABC, Generic[MetricKeyType]):
         """Evaluate metrics for model on mapped triples.
 
         :param model: The model to evaluate.
-        :param mapped_triples: The triples on which to evaluate. The mapped triples should *never* contain inverse
-            triples - these are created by the model class on the fly.
-        :param batch_size: >0 A positive integer used as batch size. Generally chosen as large as possible. Defaults to
-            1 if None.
+        :param mapped_triples: The triples on which to evaluate. The mapped triples
+            should *never* contain inverse triples - these are created by the model
+            class on the fly.
+        :param batch_size: >0 A positive integer used as batch size. Generally chosen as
+            large as possible. Defaults to 1 if None.
         :param slice_size: >0 The divisor for the scoring function when using slicing.
-        :param device: The device on which the evaluation shall be run. If None is given, use the model's device. The
-            model is moved back to its original device after the evaluation.
+        :param device: The device on which the evaluation shall be run. If None is
+            given, use the model's device. The model is moved back to its original
+            device after the evaluation.
         :param use_tqdm: Should a progress bar be displayed?
-        :param tqdm_kwargs: Additional keyword based arguments passed to the progress bar.
-        :param restrict_entities_to: Optionally restrict the evaluation to the given entity IDs. This may be useful if
-            one is only interested in a part of the entities, e.g. due to type constraints, but wants to train on all
-            available data. For ranking the entities, we still compute all scores for all possible replacement entities
-            to avoid irregular access patterns which might decrease performance, but the scores will afterward be
-            filtered to only keep those of interest. If provided, we assume by default that the triples are already
-            filtered, such that it only contains the entities of interest. To explicitly filter within this method, pass
-            `pre_filtered_triples=False`.
-        :param restrict_relations_to: Optionally restrict the evaluation to the given relation IDs. This may be useful
-            if one is only interested in a part of the relations, e.g. due to relation types, but wants to train on all
-            available data. If provided, we assume by default that the triples are already filtered, such that it only
-            contains the relations of interest. To explicitly filter within this method, pass
-            `pre_filtered_triples=False`.
-        :param do_time_consuming_checks: Whether to perform some time-consuming checks on the provided arguments.
-            Currently, this encompasses only: If `restrict_entities_to` or `restrict_relations_to` is not `None`, check
-            whether the triples have been filtered. Disabling this option can accelerate the method. Only effective if
-            `pre_filtered_triples` is set to `True`.
-        :param pre_filtered_triples: Whether the triples have been pre-filtered to adhere to `restrict_entities_to` /
-            `restrict_relations_to`. When set to `True`, and the triples have *not* been filtered, the results may be
-            invalid. Pre-filtering the triples accelerates this method, and is recommended when evaluating multiple
-            times on the same set of triples.
-        :param additional_filter_triples: additional true triples to filter out during filtered evaluation.
+        :param tqdm_kwargs: Additional keyword based arguments passed to the progress
+            bar.
+        :param restrict_entities_to: Optionally restrict the evaluation to the given
+            entity IDs. This may be useful if one is only interested in a part of the
+            entities, e.g. due to type constraints, but wants to train on all available
+            data. For ranking the entities, we still compute all scores for all possible
+            replacement entities to avoid irregular access patterns which might decrease
+            performance, but the scores will afterward be filtered to only keep those of
+            interest. If provided, we assume by default that the triples are already
+            filtered, such that it only contains the entities of interest. To explicitly
+            filter within this method, pass `pre_filtered_triples=False`.
+        :param restrict_relations_to: Optionally restrict the evaluation to the given
+            relation IDs. This may be useful if one is only interested in a part of the
+            relations, e.g. due to relation types, but wants to train on all available
+            data. If provided, we assume by default that the triples are already
+            filtered, such that it only contains the relations of interest. To
+            explicitly filter within this method, pass `pre_filtered_triples=False`.
+        :param do_time_consuming_checks: Whether to perform some time-consuming checks
+            on the provided arguments. Currently, this encompasses only: If
+            `restrict_entities_to` or `restrict_relations_to` is not `None`, check
+            whether the triples have been filtered. Disabling this option can accelerate
+            the method. Only effective if `pre_filtered_triples` is set to `True`.
+        :param pre_filtered_triples: Whether the triples have been pre-filtered to
+            adhere to `restrict_entities_to` / `restrict_relations_to`. When set to
+            `True`, and the triples have *not* been filtered, the results may be
+            invalid. Pre-filtering the triples accelerates this method, and is
+            recommended when evaluating multiple times on the same set of triples.
+        :param additional_filter_triples: additional true triples to filter out during
+            filtered evaluation.
         :param targets: the prediction targets
 
         :returns: the evaluation results
 
         :raises NotImplementedError: if relation prediction evaluation is requested
-        :raises ValueError: if the pre_filtered_triples contain unwanted entities (can only be detected with the
-            time-consuming checks).
+        :raises ValueError: if the pre_filtered_triples contain unwanted entities (can
+            only be detected with the time-consuming checks).
         :raises MemoryError: if the evaluation fails on cpu
         """
         if LABEL_RELATION in targets:
@@ -397,25 +421,27 @@ class Evaluator(ABC, Generic[MetricKeyType]):
 def _optimal_batch_size_group_id(kwargs: Mapping[str, Any]) -> int:
     """Share optimal batch size whenever this hash matches.
 
-    The key consists of the number of evaluation triples, the identity of the evaluator and all
-    remaining keyword arguments. Identity is the right notion for the evaluator (each instance is
-    optimized separately) and for the model (its architecture, and thus memory footprint, is fixed
-    for the lifetime of the instance). Tensors, in contrast, are often re-created for each call,
-    e.g., `all_pos_triples` is rebuilt in every :meth:`Evaluator.evaluate` call, so their identity
-    would prevent reusing the cache across calls (e.g., for periodic evaluation during training)
-    and could even produce arbitrary hits after an `id` is reused. Since memory consumption depends
+    The key consists of the number of evaluation triples, the identity of the evaluator
+    and all remaining keyword arguments. Identity is the right notion for the evaluator
+    (each instance is optimized separately) and for the model (its architecture, and
+    thus memory footprint, is fixed for the lifetime of the instance). Tensors, in
+    contrast, are often re-created for each call, e.g., `all_pos_triples` is rebuilt in
+    every :meth:`Evaluator.evaluate` call, so their identity would prevent reusing the
+    cache across calls (e.g., for periodic evaluation during training) and could even
+    produce arbitrary hits after an `id` is reused. Since memory consumption depends
     mainly on their size, they enter the key via `(shape, dtype, device)`.
 
-    This is safe although memory consumption is partially value-dependent: with filtering, the
-    output of :func:`create_sparse_positive_filter_` (and the subsequent indexing in
-    :func:`filter_scores_`) scales with the number of (batch row, positive entity) pairs, i.e., with
-    tensor *values*, whereas the dense temporaries depend on shapes only. This already varies
-    between batches within a single evaluation, so no key can capture it; an out-of-memory error on
-    a later, denser batch is handled by the retry of the memory optimization (the evaluator is
-    cleared). Moreover, a cached value only acts as a ceiling (the minimum of the requested and the
-    cached value) and is still reduced upon out-of-memory errors. Thus, two calls which share a key
-    but differ in content can at worst cost throughput (e.g., through a ceiling learned on denser
-    data), but never correctness.
+    This is safe although memory consumption is partially value-dependent: with
+    filtering, the output of :func:`create_sparse_positive_filter_` (and the subsequent
+    indexing in :func:`filter_scores_`) scales with the number of (batch row, positive
+    entity) pairs, i.e., with tensor *values*, whereas the dense temporaries depend on
+    shapes only. This already varies between batches within a single evaluation, so no
+    key can capture it; an out-of-memory error on a later, denser batch is handled by
+    the retry of the memory optimization (the evaluator is cleared). Moreover, a cached
+    value only acts as a ceiling (the minimum of the requested and the cached value) and
+    is still reduced upon out-of-memory errors. Thus, two calls which share a key but
+    differ in content can at worst cost throughput (e.g., through a ceiling learned on
+    denser data), but never correctness.
 
     :param kwargs: the keyword-based parameters of :func:`evaluate`
 
@@ -461,17 +487,21 @@ def evaluate(
 
     .. note::
 
-        This method is decorated by maximize_memory_utilization, which reduce the parameters `batch_size` and
-        `slice_size`, if necessary due to memory constraints.
+        This method is decorated by maximize_memory_utilization, which reduce the
+        parameters `batch_size` and `slice_size`, if necessary due to memory
+        constraints.
 
     :param evaluator: the evaluator instance that is used for evaluation
     :param mapped_triples: the evaluation triples
-    :param batch_size: the (maximum) batch size. It will be reduced when (GPU) out-of-memory problems occur.
-    :param slice_size: the (maximum) slice size. It will be reduced when (GPU) out-of-memory problems occur, and batch
-        size reduction could not resolve the issue.
+    :param batch_size: the (maximum) batch size. It will be reduced when (GPU)
+        out-of-memory problems occur.
+    :param slice_size: the (maximum) slice size. It will be reduced when (GPU)
+        out-of-memory problems occur, and batch size reduction could not resolve the
+        issue.
     :param progress_bar: whether to display a progress bar
     :param targets: the evaluation targets
-    :param kwargs: additional keyword-based parameters are passed to :meth:`_evaluate_batch`.
+    :param kwargs: additional keyword-based parameters are passed to
+        :meth:`_evaluate_batch`.
 
     :returns: the evaluation result
     """
@@ -485,7 +515,7 @@ def evaluate(
     for batch in mapped_triples.split(split_size=batch_size):
         # the relation_filter can be reused (per batch) when we evaluate head *and* tail predictions
         # (which is the standard setting), cf. create_sparse_positive_filter_
-        relation_filter = None
+        relation_filter: BoolTensor | None = None
         for target in targets:
             relation_filter = _evaluate_batch(
                 batch=batch,
@@ -503,33 +533,43 @@ def evaluate(
 def create_sparse_positive_filter_(
     hrt_batch: MappedTriples,
     all_pos_triples: LongTensor,
+    *,
     relation_filter: BoolTensor | None = None,
-    filter_col: int = 0,
+    filter_col: EntityColumn,
 ) -> tuple[LongTensor, BoolTensor]:
-    """Compute indices of all positives.
+    """Compute indices of all positives for head- or tail-based filtering.
 
-    For simplicity, only the head-side is described, i.e. filter_col=0. The tail-side is processed alike.
+    For simplicity, only the head-side is described, i.e. filter_col=0. The tail-side is
+    processed alike.
 
-    For each (h, r, t) triple in the batch, the entity identifiers are computed such that (h', r, t) exists in all
-    positive triples.
+    For each (h, r, t) triple in the batch, the entity identifiers are computed such
+    that (h', r, t) exists in all positive triples.
+
+    .. seealso::
+
+        :func:`create_sparse_positive_relation_filter_` for relation-based filtering.
 
     :param hrt_batch: shape: (batch_size, 3) A batch of triples.
-    :param all_pos_triples: shape: (num_positive_triples, 3) All positive triples to base the filtering on.
-    :param relation_filter: shape: (batch_size, num_positive_triples) A boolean mask R[i, j] which is True iff the j-th
-        positive triple contains the same relation as the i-th triple in the batch.
-    :param filter_col: The column along which to filter. Allowed are {0, 2}, where 0 corresponds to filtering head-based
-        and 2 corresponds to filtering tail-based.
+    :param all_pos_triples: shape: (num_positive_triples, 3) All positive triples to
+        base the filtering on.
+    :param relation_filter: shape: (batch_size, num_positive_triples) A boolean mask
+        R[i, j] which is True iff the j-th positive triple contains the same relation as
+        the i-th triple in the batch.
+    :param filter_col: The column along which to filter. Allowed are
+        :data:`~pykeen.typing.COLUMN_HEAD`, which corresponds to filtering head-based
+        and :data:`~pykeen.typing.COLUMN_TAIL`, which corresponds to filtering
+        tail-based.
 
-    :returns: - positives, shape: (2, m)
+    :returns: - positives, shape: (m, 2)
               The indices of positives in format [(batch_index, entity_id)].
         - the relation filter for re-usage.
 
-    :raises NotImplementedError: if the `filter_col` is not in `{0, 2}`
+    :raises ValueError: if the `filter_col` is not one of
+        :data:`~pykeen.typing.COLUMN_HEAD` or :data:`~pykeen.typing.COLUMN_TAIL`
     """
-    if filter_col not in {0, 2}:
-        raise NotImplementedError(
-            "This code has only been written for updating head (filter_col=0) or "
-            f"tail (filter_col=2) mask, but filter_col={filter_col} was given.",
+    if filter_col not in {COLUMN_HEAD, COLUMN_TAIL}:
+        raise ValueError(
+            f"filter_col must be {COLUMN_HEAD} (head) or {COLUMN_TAIL} (tail), but filter_col={filter_col} was given."
         )
 
     if relation_filter is None:
@@ -547,14 +587,44 @@ def create_sparse_positive_filter_(
     return filter_batch, relation_filter
 
 
+def create_sparse_positive_relation_filter_(
+    hrt_batch: MappedTriples,
+    all_pos_triples: LongTensor,
+) -> LongTensor:
+    """Compute indices of all positives for relation-based filtering.
+
+    For each (h, r, t) triple in the batch, the relation identifiers are computed such
+    that (h, r', t) exists in all positive triples.
+
+    .. seealso::
+
+        :func:`create_sparse_positive_filter_` for head- and tail-based filtering.
+
+    :param hrt_batch: shape: (batch_size, 3) A batch of triples.
+    :param all_pos_triples: shape: (num_positive_triples, 3) All positive triples to
+        base the filtering on.
+
+    :returns: shape: (m, 2) The indices of positives in format [(batch_index,
+        relation_id)].
+    """
+    # mask[i, j] is True iff the j-th positive triple has the same head and tail as the i-th triple in the batch
+    mask = all_pos_triples[:, COLUMN_HEAD].view(1, -1) == hrt_batch[:, COLUMN_HEAD].view(-1, 1)
+    mask &= all_pos_triples[:, COLUMN_TAIL].view(1, -1) == hrt_batch[:, COLUMN_TAIL].view(-1, 1)
+    filter_batch = mask.nonzero(as_tuple=False)
+    filter_batch[:, 1] = all_pos_triples[filter_batch[:, 1], COLUMN_RELATION]
+    return filter_batch
+
+
 def create_dense_positive_mask_(
     zero_tensor: FloatTensor,
     filter_batch: LongTensor,
 ) -> FloatTensor:
     """Construct dense positive mask.
 
-    :param zero_tensor: shape: (batch_size, num_entities) A tensor of zeros of suitable shape.
-    :param filter_batch: shape: (m, 2) The indices of all positives in format (batch_index, entity_id)
+    :param zero_tensor: shape: (batch_size, num_entities) A tensor of zeros of suitable
+        shape.
+    :param filter_batch: shape: (m, 2) The indices of all positives in format
+        (batch_index, entity_id)
 
     :returns: The dense positive mask with x[b, i] = 1 iff (b, i) in filter_batch.
     """
@@ -569,8 +639,9 @@ def filter_scores_(
 ) -> FloatTensor:
     """Filter scores by setting true scores to NaN.
 
-    :param scores: shape: (batch_size, num_entities) The scores for all corrupted triples (including the currently
-        considered true triple). Are modified *in-place*.
+    :param scores: shape: (batch_size, num_entities) The scores for all corrupted
+        triples (including the currently considered true triple). Are modified
+        *in-place*.
     :param filter_batch: (m, 2) The indices of all positives.
 
     :returns: A reference to the scores, which have been updated in-place.
@@ -602,7 +673,7 @@ def _evaluate_batch(
     restrict_entities_to: LongTensor | None,
     *,
     mode: InductiveMode | None,
-) -> BoolTensor:
+) -> BoolTensor | None:
     """Evaluate ranking for batch.
 
     :param batch: shape: (batch_size, 3) The batch of currently evaluated triples.
@@ -611,15 +682,23 @@ def _evaluate_batch(
     :param evaluator: The evaluator
     :param slice_size: An optional slice size for computing the scores.
     :param all_pos_triples: All positive triples (required if filtering is necessary).
-    :param relation_filter: The relation filter. Can be reused.
+    :param relation_filter: The relation filter. Can be reused. It is not used for
+        relation prediction, and passed through unchanged, such that it remains
+        available for subsequent head or tail predictions on the same batch.
     :param restrict_entities_to: Restriction to evaluate only for these entities.
+        Ignored for relation prediction.
     :param mode: the inductive mode, or None for transductive evaluation
 
-    :returns: The relation filter, which can be reused for the same batch.
+    :returns: The relation filter, which can be reused for the same batch, or None if it
+        has not been computed.
 
-    :raises ValueError: if all positive triples are required (either due to filtered evaluation, or requiring dense
-        masks).
+    :raises ValueError: if all positive triples are required (either due to filtered
+        evaluation, or requiring dense masks).
     """
+    if target == LABEL_RELATION:
+        # the entity restriction does not apply to relation prediction scores
+        restrict_entities_to = None
+
     scores = model.predict(hrt_batch=batch, target=target, slice_size=slice_size, mode=mode)
     column = TARGET_TO_INDEX[target]
 
@@ -636,36 +715,39 @@ def _evaluate_batch(
             )
 
         # Create filter
-        positive_filter, relation_filter = create_sparse_positive_filter_(
-            hrt_batch=batch,
-            all_pos_triples=all_pos_triples,
-            relation_filter=relation_filter,
-            filter_col=column,
-        )
-    else:
-        positive_filter = relation_filter = None
+        if column == COLUMN_RELATION:
+            # the relation filter is not applicable to relation-based filtering
+            positive_filter = create_sparse_positive_relation_filter_(hrt_batch=batch, all_pos_triples=all_pos_triples)
+        else:
+            positive_filter, relation_filter = create_sparse_positive_filter_(
+                hrt_batch=batch,
+                all_pos_triples=all_pos_triples,
+                relation_filter=relation_filter,
+                filter_col=column,
+            )
 
-    if evaluator.filtered:
-        if positive_filter is None:
-            raise ValueError("positive_filter must not be None.")
-        # overwrite filtered scores
-        scores = filter_scores_(scores=scores, filter_batch=positive_filter)
-        # The scores for the true triples have to be rewritten to the scores tensor
-        scores[torch.arange(0, batch.shape[0]), batch[:, column]] = true_scores[:, 0]
+        if evaluator.filtered:
+            # overwrite filtered scores
+            scores = filter_scores_(scores=scores, filter_batch=positive_filter)
+            # The scores for the true triples have to be rewritten to the scores tensor
+            scores[torch.arange(0, batch.shape[0]), batch[:, column]] = true_scores[:, 0]
 
-    # Create a positive mask with the size of the scores from the positive filter
-    if evaluator.requires_positive_mask:
-        if positive_filter is None:
-            raise ValueError("positive_filter must not be None.")
-        positive_mask = create_dense_positive_mask_(zero_tensor=torch.zeros_like(scores), filter_batch=positive_filter)
+        # Create a positive mask with the size of the scores from the positive filter
+        if evaluator.requires_positive_mask:
+            positive_mask = create_dense_positive_mask_(
+                zero_tensor=torch.zeros_like(scores), filter_batch=positive_filter
+            )
+            if restrict_entities_to is not None:
+                positive_mask = positive_mask[:, restrict_entities_to]
+        else:
+            positive_mask = None
+
     else:
         positive_mask = None
 
     # Restrict to entities of interest
     if restrict_entities_to is not None:
         scores = scores[:, restrict_entities_to]
-        if positive_mask is not None:
-            positive_mask = positive_mask[:, restrict_entities_to]
 
     # process scores
     evaluator.process_scores_(
@@ -689,22 +771,26 @@ def get_candidate_set_size(
     """Calculate the candidate set sizes for head/tail prediction for the given triples.
 
     :param mapped_triples: shape: (n, 3) the evaluation triples
-    :param restrict_entities_to: The entity IDs of interest. If None, defaults to all entities. cf.
-        :func:`restrict_triples`.
-    :param restrict_relations_to: The relations IDs of interest. If None, defaults to all relations. cf.
-        :func:`restrict_triples`.
-    :param additional_filter_triples: shape: (n, 3) additional filter triples besides the evaluation triples themselves.
-        cf. `_prepare_filter_triples`.
-    :param num_entities: the number of entities. If not given, this number is inferred as the maximum entity ID
-        plus one over all filter triples, since entity IDs are dense indices. Ignored if `restrict_entities_to` is
-        given, in which case the number of entities is the size of the restriction.
+    :param restrict_entities_to: The entity IDs of interest. If None, defaults to all
+        entities. cf. :func:`restrict_triples`.
+    :param restrict_relations_to: The relations IDs of interest. If None, defaults to
+        all relations. cf. :func:`restrict_triples`.
+    :param additional_filter_triples: shape: (n, 3) additional filter triples besides
+        the evaluation triples themselves. cf. `_prepare_filter_triples`.
+    :param num_entities: the number of entities. If not given, this number is inferred
+        as the maximum entity ID plus one over all filter triples, since entity IDs are
+        dense indices. Ignored if `restrict_entities_to` is given, in which case the
+        number of entities is the size of the restriction.
 
-    The candidate set size includes the true entity, i.e., it is the number of entities minus the number of *other*
-    known positives for the given (relation, other entity) key. This is the same convention as
-    `number_of_options` of :class:`~pykeen.evaluation.ranks.Ranks` and the `num_candidates` of the rank-based metrics.
+    The candidate set size includes the true entity, i.e., it is the number of entities
+    minus the number of *other* known positives for the given (relation, other entity)
+    key. This is the same convention as `number_of_options` of
+    :class:`~pykeen.evaluation.ranks.Ranks` and the `num_candidates` of the rank-based
+    metrics.
 
-    :returns: columns: "index" | "head" | "relation" | "tail" | "head_candidates" | "tail_candidates" a dataframe of all
-        evaluation triples, with the number of head and tail candidates
+    :returns: columns: "index" | "head" | "relation" | "tail" | "head_candidates" |
+        "tail_candidates" a dataframe of all evaluation triples, with the number of head
+        and tail candidates
     """
     # optionally restrict triples (nop if no restriction)
     mapped_triples = restrict_triples(
@@ -764,7 +850,8 @@ def normalize_flattened_metric_results(
     """Flatten metric result dictionary and normalize metric keys.
 
     :param result: the result dictionary.
-    :param metric_result_cls: the metric result class providing metric name normalization
+    :param metric_result_cls: the metric result class providing metric name
+        normalization
 
     :returns: the flattened metric results with normalized metric names.
     """

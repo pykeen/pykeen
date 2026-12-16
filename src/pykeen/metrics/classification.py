@@ -1,6 +1,7 @@
 """Classification metrics.
 
-The metrics in this module assume the link prediction setting to be a (binary) classification of individual triples.
+The metrics in this module assume the link prediction setting to be a (binary)
+classification of individual triples.
 
 .. note::
 
@@ -65,7 +66,8 @@ def safe_divide(numerator: float, denominator: float, zero_division: ZeroDivisio
 
     :param numerator: the numerator
     :param denominator: the denominator
-    :param zero_division: the zero-division policy; If "warn", act like 0, but warn about the case.
+    :param zero_division: the zero-division policy; If "warn", act like 0, but warn
+        about the case.
 
     :returns: the division result
     """
@@ -85,13 +87,14 @@ def safe_divide(numerator: float, denominator: float, zero_division: ZeroDivisio
 def construct_indicator(*, y_score: np.ndarray, y_true: np.ndarray) -> np.ndarray:
     """Construct binary indicators from a list of scores.
 
-    If there are $n$ positively labeled entries in ``y_true``, this function assigns the top $n$ highest scores in
-    ``y_score`` as positive and remainder as negative.
+    If there are $n$ positively labeled entries in ``y_true``, this function assigns the
+    top $n$ highest scores in ``y_score`` as positive and remainder as negative.
 
     .. note::
 
-        Since the method uses the number of true labels to determine a threshold, the results will typically be overly
-        optimistic estimates of the generalization performance.
+        Since the method uses the number of true labels to determine a threshold, the
+        results will typically be overly optimistic estimates of the generalization
+        performance.
 
     .. todo::
 
@@ -123,17 +126,20 @@ class ClassificationMetric(Metric, abc.ABC):
         """Evaluate the metric.
 
         :param y_true: shape: (num_samples,) the true labels, either 0 or 1.
-        :param y_score: shape: (num_samples,) the predictions, either continuous or binarized.
+        :param y_score: shape: (num_samples,) the predictions, either continuous or
+            binarized.
         :param weights: shape: (num_samples,) weights for individual predictions
 
             .. warning::
 
-                not all metrics support sample weights - check :attr:`supports_weights` first
+                not all metrics support sample weights - check :attr:`supports_weights`
+                first
 
 
         :returns: the scalar metric value
 
-        :raises ValueError: when weights are provided but the function does not support them.
+        :raises ValueError: when weights are provided but the function does not support
+            them.
         """
         if weights is None:
             return self.forward(y_true=y_true, y_score=y_score)
@@ -146,8 +152,9 @@ class ClassificationMetric(Metric, abc.ABC):
         """Calculate the metric.
 
         :param y_true: shape: (num_samples,) the true label, either 0 or 1.
-        :param y_score: shape: (num_samples,) the predictions, either as continuous scores, or as binarized prediction
-            (depending on the concrete metric at hand).
+        :param y_score: shape: (num_samples,) the predictions, either as continuous
+            scores, or as binarized prediction (depending on the concrete metric at
+            hand).
         :param sample_weight: shape: (num_samples,) sample weights
 
         :returns: a scalar metric value
@@ -211,8 +218,8 @@ class AveragePrecisionScore(ClassificationMetric):
 
     .. note::
 
-        this metric is different from the area under the precision-recall curve, which uses interpolation and can be too
-        optimistic.
+        this metric is different from the area under the precision-recall curve, which
+        uses interpolation and can be too optimistic.
 
     ---
     link: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html
@@ -260,8 +267,7 @@ class ConfusionMatrixClassificationMetric(ClassificationMetric, abc.ABC):
 
     @abc.abstractmethod
     def extract_from_confusion_matrix(self, tn: float, fp: float, fn: float, tp: float) -> float:
-        """
-        Calculate the metric from the confusion matrix entries.
+        """Calculate the metric from the confusion matrix entries.
 
         The unpacking follows the sklearn convention:
 
@@ -275,8 +281,7 @@ class ConfusionMatrixClassificationMetric(ClassificationMetric, abc.ABC):
         :param fn: false negatives
         :param tp: true positives
 
-        :return:
-            the scalar metric
+        :returns: the scalar metric
 
         # noqa: DAR202
         """
@@ -322,8 +327,9 @@ class TrueNegativeRate(ConfusionMatrixClassificationMetric):
 
     .. warning::
 
-        most knowledge graph datasets do not have true negatives, i.e., verified false facts, but rather are collection
-        of (mostly) true facts, where the missing ones are generally unknown rather than false.
+        most knowledge graph datasets do not have true negatives, i.e., verified false
+        facts, but rather are collection of (mostly) true facts, where the missing ones
+        are generally unknown rather than false.
 
     ---
     link: https://en.wikipedia.org/wiki/Specificity_(tests)
@@ -595,8 +601,8 @@ class F1Score(ConfusionMatrixClassificationMetric):
 class PrevalenceThreshold(ConfusionMatrixClassificationMetric):
     r"""The prevalence threshold.
 
-    It is the prevalence level below which the positive predictive value drops steeply, i.e., where
-    predicted positives start to be dominated by false positives.
+    It is the prevalence level below which the positive predictive value drops steeply,
+    i.e., where predicted positives start to be dominated by false positives.
 
     .. math::
 

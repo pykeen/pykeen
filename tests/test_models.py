@@ -375,7 +375,8 @@ class TestRotatE(cases.ModelTestCase):
     def _check_constraints(self):
         """Check model constraints.
 
-        Relation embeddings' entries have to have absolute value 1 (i.e. represent a rotation in complex plane)
+        Relation embeddings' entries have to have absolute value 1 (i.e. represent a
+        rotation in complex plane)
         """
         relation_abs = self.instance.relation_representations[0](indices=None).abs()
         assert torch.allclose(relation_abs, torch.ones_like(relation_abs))

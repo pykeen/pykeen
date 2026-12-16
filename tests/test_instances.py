@@ -221,11 +221,13 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
     def test_grouped_with_loss_weighter(self):
         """Test that grouped instances with a loss weighter emit correctly-shaped neg_weights.
 
-        Regression test: the per-target loss weighter call relies on broadcasting semantics (cf.
-        :meth:`pykeen.triples.weights.LossWeighter.__call__`), e.g. :class:`~pykeen.triples.weights.
-        RelationLossWeighter` ignores h/t and returns a `(batch, 1)`-shaped tensor regardless of how many
-        corruptions were requested per target -- this must be broadcast to match the corruptions' shape before
-        being consumed downstream (cf. :meth:`pykeen.training.slcwa.SLCWATrainingLoop._process_grouped_batch_static`).
+        Regression test: the per-target loss weighter call relies on broadcasting
+        semantics (cf. :meth:`pykeen.triples.weights.LossWeighter.__call__`), e.g.
+        :class:`~pykeen.triples.weights. RelationLossWeighter` ignores h/t and returns a
+        `(batch, 1)`-shaped tensor regardless of how many corruptions were requested per
+        target -- this must be broadcast to match the corruptions' shape before being
+        consumed downstream (cf.
+        :meth:`pykeen.training.slcwa.SLCWATrainingLoop._process_grouped_batch_static`).
         """
         num_negs_per_pos = 3
         weighter = RelationLossWeighter.inverse_relation_frequency(self.factory.mapped_triples)

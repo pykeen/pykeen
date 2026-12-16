@@ -59,9 +59,10 @@ class Regularizer(nn.Module, ABC):
         """Instantiate the regularizer.
 
         :param weight: The relative weight of the regularization
-        :param apply_only_once: Should the regularization be applied more than once after reset?
-        :param parameters: Specific parameters to track. if none given, it's expected that your
-            model automatically delegates to the :func:`update` function.
+        :param apply_only_once: Should the regularization be applied more than once
+            after reset?
+        :param parameters: Specific parameters to track. if none given, it's expected
+            that your model automatically delegates to the :func:`update` function.
         """
         super().__init__()
         self.tracked_parameters = list(parameters) if parameters else []
@@ -113,12 +114,13 @@ class Regularizer(nn.Module, ABC):
         return result
 
     def post_parameter_update(self):
-        """
-        Reset the regularizer's term.
+        """Reset the regularizer's term.
 
-        .. warning ::
-            Typically, you want to use the regularization term exactly once to calculate gradients via
-            :meth:`pop_regularization_term`. In this case, there should be no need to manually call this method.
+        .. warning::
+
+            Typically, you want to use the regularization term exactly once to calculate
+            gradients via :meth:`pop_regularization_term`. In this case, there should be
+            no need to manually call this method.
         """
         if self.updated:
             warnings.warn("Resetting regularization term without using it; this may be an error.", stacklevel=2)
@@ -165,21 +167,18 @@ class LpRegularizer(Regularizer):
         p: float = 2.0,
         **kwargs,
     ):
-        """
-        Initialize the regularizer.
+        """Initialize the regularizer.
 
-        :param weight:
-            The relative weight of the regularization
-        :param apply_only_once:
-            Should the regularization be applied more than once after reset?
-        :param dim:
-            the dimension along which to calculate the Lp norm, cf. :func:`~pykeen.utils.lp_norm`
-        :param normalize:
-            whether to normalize the norm by the dimension, cf. :func:`~pykeen.utils.lp_norm`
-        :param p:
-            the parameter $p$ of the Lp norm, cf. :func:`~pykeen.utils.lp_norm`
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`Regularizer.__init__`
+        :param weight: The relative weight of the regularization
+        :param apply_only_once: Should the regularization be applied more than once
+            after reset?
+        :param dim: the dimension along which to calculate the Lp norm, cf.
+            :func:`~pykeen.utils.lp_norm`
+        :param normalize: whether to normalize the norm by the dimension, cf.
+            :func:`~pykeen.utils.lp_norm`
+        :param p: the parameter $p$ of the Lp norm, cf. :func:`~pykeen.utils.lp_norm`
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`Regularizer.__init__`
         """
         super().__init__(weight=weight, apply_only_once=apply_only_once, **kwargs)
         self.dim = dim
@@ -208,21 +207,19 @@ class PowerSumRegularizer(Regularizer):
         p: float = 2.0,
         **kwargs,
     ):
-        """
-        Initialize the regularizer.
+        """Initialize the regularizer.
 
-        :param weight:
-            The relative weight of the regularization
-        :param apply_only_once:
-            Should the regularization be applied more than once after reset?
-        :param dim:
-            the dimension along which to calculate the Lp norm, cf. :func:`~pykeen.utils.powersum_norm`
-        :param normalize:
-            whether to normalize the norm by the dimension, cf. :func:`~pykeen.utils.powersum_norm`
-        :param p:
-            the parameter $p$ of the Lp norm, cf. :func:`~pykeen.utils.powersum_norm`
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`Regularizer.__init__`
+        :param weight: The relative weight of the regularization
+        :param apply_only_once: Should the regularization be applied more than once
+            after reset?
+        :param dim: the dimension along which to calculate the Lp norm, cf.
+            :func:`~pykeen.utils.powersum_norm`
+        :param normalize: whether to normalize the norm by the dimension, cf.
+            :func:`~pykeen.utils.powersum_norm`
+        :param p: the parameter $p$ of the Lp norm, cf.
+            :func:`~pykeen.utils.powersum_norm`
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`Regularizer.__init__`
         """
         super().__init__(weight=weight, apply_only_once=apply_only_once, **kwargs)
         self.dim = dim
@@ -250,23 +247,19 @@ class NormLimitRegularizer(Regularizer):
         max_norm: float = 1.0,
         **kwargs,
     ):
-        """
-        Initialize the regularizer.
+        """Initialize the regularizer.
 
-        :param weight:
-            The relative weight of the regularization
-        :param apply_only_once:
-            Should the regularization be applied more than once after reset?
-        :param dim:
-            the dimension along which to calculate the Lp norm, cf. :func:`~pykeen.utils.powersum_norm`
-        :param p:
-            the parameter $p$ of the Lp norm, cf. :func:`~pykeen.utils.powersum_norm`
-        :param power_norm:
-            whether to use the $p$ power of the norm instead
-        :param max_norm:
-            the maximum norm until which no penalty is added
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`Regularizer.__init__`
+        :param weight: The relative weight of the regularization
+        :param apply_only_once: Should the regularization be applied more than once
+            after reset?
+        :param dim: the dimension along which to calculate the Lp norm, cf.
+            :func:`~pykeen.utils.powersum_norm`
+        :param p: the parameter $p$ of the Lp norm, cf.
+            :func:`~pykeen.utils.powersum_norm`
+        :param power_norm: whether to use the $p$ power of the norm instead
+        :param max_norm: the maximum norm until which no penalty is added
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`Regularizer.__init__`
         """
         super().__init__(weight=weight, apply_only_once=apply_only_once, **kwargs)
         self.dim = dim
@@ -295,17 +288,14 @@ class OrthogonalityRegularizer(Regularizer):
         epsilon: float = 1e-5,
         **kwargs,
     ):
-        """
-        Initialize the regularizer.
+        """Initialize the regularizer.
 
-        :param weight:
-            The relative weight of the regularization
-        :param apply_only_once:
-            Should the regularization be applied more than once after reset?
-        :param epsilon:
-            a small value used to check for approximate orthogonality
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`Regularizer.__init__`
+        :param weight: The relative weight of the regularization
+        :param apply_only_once: Should the regularization be applied more than once
+            after reset?
+        :param epsilon: a small value used to check for approximate orthogonality
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`Regularizer.__init__`
         """
         super().__init__(weight=weight, **kwargs, apply_only_once=apply_only_once)
         self.epsilon = epsilon
@@ -341,17 +331,15 @@ class CombinedRegularizer(Regularizer):
         total_weight: float = 1.0,
         **kwargs,
     ):
-        """
-        Initialize the regularizer.
+        """Initialize the regularizer.
 
-        :param regularizers:
-            the base regularizers
-        :param total_weight:
-            the total regularization weight distributed to the base regularizers according to their individual weights
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`Regularizer.__init__`
-        :raises TypeError:
-            if any of the regularizers are a no-op regularizer
+        :param regularizers: the base regularizers
+        :param total_weight: the total regularization weight distributed to the base
+            regularizers according to their individual weights
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`Regularizer.__init__`
+
+        :raises TypeError: if any of the regularizers are a no-op regularizer
         """
         super().__init__(weight=total_weight, **kwargs)
         self.regularizers = nn.ModuleList(regularizers)

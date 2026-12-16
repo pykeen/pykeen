@@ -290,23 +290,23 @@ def _iter_binary_patterns(stats: _PairStatistics, skip_zero: bool = False) -> It
 def iter_unary_patterns(
     mapped_triples: Collection[tuple[int, int, int]],
 ) -> Iterable[PatternMatch]:
-    r"""
-    Yield unary patterns from ID-based triples.
+    r"""Yield unary patterns from ID-based triples.
 
-    =============  ===============================
-    Pattern        Equation
-    =============  ===============================
-    Symmetry       $r(x, y) \implies r(y, x)$
-    Anti-Symmetry  $r(x, y) \implies \neg r(y, x)$
-    =============  ===============================
+    ============= ===============================
+    Pattern       Equation
+    ============= ===============================
+    Symmetry      $r(x, y) \implies r(y, x)$
+    Anti-Symmetry $r(x, y) \implies \neg r(y, x)$
+    ============= ===============================
 
-    .. note ::
+    .. note::
+
         By definition, we have confidence(anti-symmetry) = 1 - confidence(symmetry).
 
-    :param mapped_triples:
-        A collection of ID-based triples.
+    :param mapped_triples: A collection of ID-based triples.
 
-    :yields: A pattern match tuple of relation_id, pattern_type, support, and confidence.
+    :yields: A pattern match tuple of relation_id, pattern_type, support, and
+        confidence.
     """
     index = HeadTailPairIndex.from_mapped_triples(mapped_triples)
     statistics = index.get_statistics()
@@ -325,17 +325,18 @@ def iter_binary_patterns(
     Implication $r'(x, y) \implies r(x, y)$
     =========== ===========================
 
-    All ordered pairs of distinct relations $(r', r)$ are considered. The pattern match is
-    attributed to $r$, and its support is the number of distinct pairs of $r'$.
+    All ordered pairs of distinct relations $(r', r)$ are considered. The pattern match
+    is attributed to $r$, and its support is the number of distinct pairs of $r'$.
 
     .. note::
 
-        implication is one way, corresponding to a "sub-property" relationship. If implication goes
-        both ways, then it can be considered as an equivalence.
+        implication is one way, corresponding to a "sub-property" relationship. If
+        implication goes both ways, then it can be considered as an equivalence.
 
     :param mapped_triples: A collection of ID-based triples.
 
-    :yields: A pattern match tuple of relation_id, pattern_type, support, and confidence.
+    :yields: A pattern match tuple of relation_id, pattern_type, support, and
+        confidence.
     """
     index = HeadTailPairIndex.from_mapped_triples(mapped_triples)
     statistics = index.get_statistics()
@@ -359,15 +360,13 @@ class _CompositionStatistics(NamedTuple):
 def _composition_statistics(index: HeadTailPairIndex, chunk_size: int = 2**24) -> _CompositionStatistics:
     """Compute composition statistics via a chunked sparse self-join.
 
-    :param index:
-        The pair index.
-    :param chunk_size:
-        The (approximate) maximum number of joined rows to materialize at once. The join is chunked over groups of
-        $(r_1, x)$, such that a joined $(r_1, x, r_2, z)$ never spans multiple chunks. A single group exceeding this
-        size is processed as a chunk of its own.
+    :param index: The pair index.
+    :param chunk_size: The (approximate) maximum number of joined rows to materialize at
+        once. The join is chunked over groups of $(r_1, x)$, such that a joined $(r_1,
+        x, r_2, z)$ never spans multiple chunks. A single group exceeding this size is
+        processed as a chunk of its own.
 
-    :return:
-        The composition statistics.
+    :returns: The composition statistics.
     """
     num_e, num_r = index.num_entities, index.num_relations
     # right-hand side atoms r_2(y, z) as a binary matrix of shape (num_entities, num_relations * num_entities)
@@ -459,19 +458,18 @@ def _iter_ternary_patterns(
 def iter_ternary_patterns(
     mapped_triples: Collection[tuple[int, int, int]],
 ) -> Iterable[PatternMatch]:
-    r"""
-    Yield ternary patterns from ID-based triples.
+    r"""Yield ternary patterns from ID-based triples.
 
-    ===========  ===========================================
-    Pattern      Equation
-    ===========  ===========================================
-    Composition  $r'(x, y) \land r''(y, z) \implies r(x, z)$
-    ===========  ===========================================
+    =========== ===========================================
+    Pattern     Equation
+    =========== ===========================================
+    Composition $r'(x, y) \land r''(y, z) \implies r(x, z)$
+    =========== ===========================================
 
-    :param mapped_triples:
-        A collection of ID-based triples.
+    :param mapped_triples: A collection of ID-based triples.
 
-    :yields: A pattern match tuple of relation_id, pattern_type, support, and confidence.
+    :yields: A pattern match tuple of relation_id, pattern_type, support, and
+        confidence.
     """
     index = HeadTailPairIndex.from_mapped_triples(mapped_triples)
     yield from _iter_ternary_patterns(_composition_statistics(index), relations=index.relation_order)
@@ -484,12 +482,11 @@ def iter_patterns(
 ) -> Iterable[PatternMatch]:
     """Iterate over unary, binary, and ternary patterns.
 
-    :param mapped_triples:
-        A collection of ID-based triples.
-    :param skip_zero:
-        Whether to skip pattern matches with zero confidence.
+    :param mapped_triples: A collection of ID-based triples.
+    :param skip_zero: Whether to skip pattern matches with zero confidence.
 
-    :yields: Patterns from :func:`iter_unary_patterns`, func:`iter_binary_patterns`, and :func:`iter_ternary_patterns`.
+    :yields: Patterns from :func:`iter_unary_patterns`, func:`iter_binary_patterns`, and
+        :func:`iter_ternary_patterns`.
     """
     index = HeadTailPairIndex.from_mapped_triples(mapped_triples)
     pair_stats = index.get_statistics()
@@ -503,14 +500,11 @@ def iter_patterns(
 def triple_set_hash(
     mapped_triples: Collection[tuple[int, int, int]],
 ) -> str:
-    """
-    Compute an order-invariant hash value for a set of triples given as list of triples.
+    """Compute an order-invariant hash value for a set of triples given as list of triples.
 
-    :param mapped_triples:
-        The ID-based triples.
+    :param mapped_triples: The ID-based triples.
 
-    :return:
-        The hash digest as hex-value string.
+    :returns: The hash digest as hex-value string.
     """
     # sort first, for triple order invariance
     return hashlib.sha512("".join(map(str, sorted(mapped_triples))).encode("utf8")).hexdigest()
@@ -521,18 +515,14 @@ def _is_injective_mapping(
     source: str,
     target: str,
 ) -> tuple[int, float]:
-    """
-    (Soft-)Determine whether there is an injective mapping from source to target.
+    """(Soft-)Determine whether there is an injective mapping from source to target.
 
-    :param df:
-        The dataframe.
-    :param source:
-        The source column.
-    :param target:
-        The target column.
+    :param df: The dataframe.
+    :param source: The source column.
+    :param target: The target column.
 
-    :return:
-        The number of unique source values, and the relative frequency of unique target per source.
+    :returns: The number of unique source values, and the relative frequency of unique
+        target per source.
     """
     grouped = df.groupby(by=source)
     support = len(grouped)
@@ -546,10 +536,10 @@ def iter_relation_cardinality_types(
 ) -> Iterable[PatternMatch]:
     """Iterate over relation-cardinality types.
 
-    :param mapped_triples:
-        A collection of ID-based triples.
+    :param mapped_triples: A collection of ID-based triples.
 
-    :yields: A pattern match tuple of relation_id, pattern_type, support, and confidence.
+    :yields: A pattern match tuple of relation_id, pattern_type, support, and
+        confidence.
     """
     it = _help_iter_relation_cardinality_types(mapped_triples)
     for relation, support, head_injective_conf, tail_injective_conf in it:
@@ -606,14 +596,13 @@ def _get_skyline(
 
 
 def skyline(data_stream: Iterable[PatternMatch]) -> Iterable[PatternMatch]:
-    """
-    Keep only those entries which are in the support-confidence skyline.
+    """Keep only those entries which are in the support-confidence skyline.
 
-    A pair $(s, c)$ dominates $(s', c')$ if $s > s'$ and $c > c'$. The skyline contains those entries which are not
-    dominated by any other entry.
+    A pair $(s, c)$ dominates $(s', c')$ if $s > s'$ and $c > c'$. The skyline contains
+    those entries which are not dominated by any other entry.
 
-    :param data_stream:
-        The stream of data, comprising tuples (relation_id, pattern-type, support, confidence).
+    :param data_stream: The stream of data, comprising tuples (relation_id,
+        pattern-type, support, confidence).
 
     :yields: An entry from the support-confidence skyline.
     """
@@ -638,14 +627,11 @@ def _get_counts(
 def get_entity_counts(
     mapped_triples: MappedTriples,
 ) -> pd.DataFrame:
-    """
-    Create a dataframe of entity frequencies.
+    """Create a dataframe of entity frequencies.
 
-    :param mapped_triples: shape: (num_triples, 3)
-        The mapped triples.
+    :param mapped_triples: shape: (num_triples, 3) The mapped triples.
 
-    :return:
-        A dataframe with columns ( entity_id | type | count )
+    :returns: A dataframe with columns ( entity_id | type | count )
     """
     data = []
     for label in (LABEL_HEAD, LABEL_TAIL):
@@ -665,14 +651,11 @@ def get_entity_counts(
 def get_relation_counts(
     mapped_triples: MappedTriples,
 ) -> pd.DataFrame:
-    """
-    Create a dataframe of relation frequencies.
+    """Create a dataframe of relation frequencies.
 
-    :param mapped_triples: shape: (num_triples, 3)
-        The mapped triples.
+    :param mapped_triples: shape: (num_triples, 3) The mapped triples.
 
-    :return:
-        A dataframe with columns ( relation_id | count )
+    :returns: A dataframe with columns ( relation_id | count )
     """
     return pd.DataFrame(
         data=dict(
@@ -688,11 +671,11 @@ def get_relation_counts(
 def relation_pattern_types(
     mapped_triples: Collection[tuple[int, int, int]],
 ) -> pd.DataFrame:
-    r"""
-    Categorize relations based on patterns from RotatE [sun2019]_.
+    r"""Categorize relations based on patterns from RotatE [sun2019]_.
 
-    The relation classifications are based upon checking whether the corresponding rules hold with sufficient support
-    and confidence. By default, we do not require a minimum support, however, a relatively high confidence.
+    The relation classifications are based upon checking whether the corresponding rules
+    hold with sufficient support and confidence. By default, we do not require a minimum
+    support, however, a relatively high confidence.
 
     The following four non-exclusive classes for relations are considered:
 
@@ -701,29 +684,32 @@ def relation_pattern_types(
     - inversion
     - composition
 
-    This method generally follows the terminology of association rule mining. The patterns are expressed as
+    This method generally follows the terminology of association rule mining. The
+    patterns are expressed as
 
     .. math::
 
         X_1 \land \cdot \land X_k \implies Y
 
-    where $X_i$ is of the form $r_i(h_i, t_i)$, and some of the $h_i / t_i$ might re-occur in other atoms.
-    The *support* of a pattern is the number of distinct instantiations of the variables shared by the left- and
-    right-hand side, i.e., the distinct $(x, y)$ pairs for symmetry, anti-symmetry, and inversion, and the distinct
+    where $X_i$ is of the form $r_i(h_i, t_i)$, and some of the $h_i / t_i$ might
+    re-occur in other atoms. The *support* of a pattern is the number of distinct
+    instantiations of the variables shared by the left- and right-hand side, i.e., the
+    distinct $(x, y)$ pairs for symmetry, anti-symmetry, and inversion, and the distinct
     $(x, z)$ pairs for composition (where the intermediate entity $y$ is projected out).
-    The *confidence* is the proportion of these instantiations where the right-hand side is also true.
+    The *confidence* is the proportion of these instantiations where the right-hand side
+    is also true.
 
-    .. note ::
+    .. note::
 
-        The returned support-confidence skyline also contains patterns supported by very few pairs, e.g., a single
-        triple, which can reach a confidence of 1.0. Consider filtering by a minimum support (in addition to a minimum
-        confidence), in particular for small or dense datasets, cf.
+        The returned support-confidence skyline also contains patterns supported by very
+        few pairs, e.g., a single triple, which can reach a confidence of 1.0. Consider
+        filtering by a minimum support (in addition to a minimum confidence), in
+        particular for small or dense datasets, cf.
         :func:`~pykeen.datasets.analysis.get_relation_pattern_types_df`.
 
-    :param mapped_triples:
-        A collection of ID-based triples.
-    :returns:
-        A dataframe of relation categorization
+    :param mapped_triples: A collection of ID-based triples.
+
+    :returns: A dataframe of relation categorization
     """
     # determine patterns from triples
     # drop zero-confidence
@@ -744,18 +730,14 @@ def relation_injectivity(
     add_labels: bool = True,
     label_to_id: Mapping[str, int] | None = None,
 ) -> pd.DataFrame:
-    """
-    Calculate "soft" injectivity scores for each relation.
+    """Calculate "soft" injectivity scores for each relation.
 
-    :param mapped_triples:
-        The ID-based triples.
-    :param add_labels:
-        Whether to add labels.
-    :param label_to_id:
-        The label to index mapping.
+    :param mapped_triples: The ID-based triples.
+    :param add_labels: Whether to add labels.
+    :param label_to_id: The label to index mapping.
 
-    :return:
-        A dataframe with one row per relation, its number of occurrences and head / tail injectivity scores.
+    :returns: A dataframe with one row per relation, its number of occurrences and head
+        / tail injectivity scores.
     """
     it = _help_iter_relation_cardinality_types(mapped_triples)
     df = pd.DataFrame(
@@ -770,8 +752,7 @@ def relation_cardinality_types(
     add_labels: bool = True,
     label_to_id: Mapping[str, int] | None = None,
 ) -> pd.DataFrame:
-    r"""
-    Determine the relation cardinality types.
+    r"""Determine the relation cardinality types.
 
     The possible types are given in relation_cardinality_types.
 
@@ -785,19 +766,15 @@ def relation_cardinality_types(
 
     .. note::
 
-        These relation types are also mentioned in [wang2014]_. However, the paper does not provide
-        any details on their definition, nor is any code provided. Thus, their exact procedure is
-        unknown and may not coincide with this implementation.
+        These relation types are also mentioned in [wang2014]_. However, the paper does
+        not provide any details on their definition, nor is any code provided. Thus,
+        their exact procedure is unknown and may not coincide with this implementation.
 
-    :param mapped_triples:
-        The ID-based triples.
-    :param add_labels:
-        Whether to add relation labels (if available).
-    :param label_to_id:
-        The label to index mapping.
+    :param mapped_triples: The ID-based triples.
+    :param add_labels: Whether to add relation labels (if available).
+    :param label_to_id: The label to index mapping.
 
-    :return:
-        A dataframe with columns ( relation_id | relation_type )
+    :returns: A dataframe with columns ( relation_id | relation_type )
     """
     # iterate relation types
     base = iter_relation_cardinality_types(mapped_triples=mapped_triples)
@@ -825,14 +802,11 @@ def relation_cardinality_types(
 def entity_relation_co_occurrence(
     mapped_triples: MappedTriples,
 ) -> pd.DataFrame:
-    """
-    Calculate entity-relation co-occurrence.
+    """Calculate entity-relation co-occurrence.
 
-    :param mapped_triples:
-        The ID-based triples.
+    :param mapped_triples: The ID-based triples.
 
-    :return:
-        A dataframe with columns ( entity_id | relation_id | type | count )
+    :returns: A dataframe with columns ( entity_id | relation_id | type | count )
     """
     data = []
 
@@ -862,15 +836,11 @@ def get_relation_functionality(
 ) -> pd.DataFrame:
     """Calculate relation functionalities.
 
-    :param mapped_triples:
-        The ID-based triples.
-    :param add_labels:
-        Should the labels be added to the dataframe?
-    :param label_to_id:
-        The label to index mapping.
+    :param mapped_triples: The ID-based triples.
+    :param add_labels: Should the labels be added to the dataframe?
+    :param label_to_id: The label to index mapping.
 
-    :return:
-        A dataframe with columns ( functionality | inverse_functionality )
+    :returns: A dataframe with columns ( functionality | inverse_functionality )
     """
     df = pd.DataFrame(data=mapped_triples, columns=COLUMN_LABELS)
     df = df.groupby(by=LABEL_RELATION).agg({LABEL_HEAD: ["nunique", COUNT_COLUMN_NAME], LABEL_TAIL: "nunique"})

@@ -1,7 +1,7 @@
 """PyTorch Lightning integration.
 
-PyTorch Lightning poses an alternative way to implement a training loop and evaluation loop for knowledge graph
-embedding models that has some nice features:
+PyTorch Lightning poses an alternative way to implement a training loop and evaluation
+loop for knowledge graph embedding models that has some nice features:
 
 - mixed precision training
 - multi-gpu training
@@ -11,7 +11,9 @@ embedding models that has some nice features:
     model = LitLCWAModule(
         dataset="fb15k237",
         model="mure",
-        model_kwargs=dict(embedding_dim=128, loss="bcewithlogits", use_inverse_triples=True),
+        model_kwargs=dict(
+            embedding_dim=128, loss="bcewithlogits", use_inverse_triples=True
+        ),
         batch_size=128,
     )
     trainer = pytorch_lightning.Trainer(
@@ -86,8 +88,8 @@ class LitModule(pytorch_lightning.LightningModule, ABC):
         :param learning_rate: the learning rate
         :param label_smoothing: the label smoothing
         :param optimizer: the optimizer, or a hint thereof
-        :param optimizer_kwargs: additional keyword-based parameters passed to the optimizer. should not contain `lr`,
-            or `params`.
+        :param optimizer_kwargs: additional keyword-based parameters passed to the
+            optimizer. should not contain `lr`, or `params`.
         """
         super().__init__()
         self.dataset = get_dataset(dataset=dataset, dataset_kwargs=dataset_kwargs)
@@ -103,9 +105,11 @@ class LitModule(pytorch_lightning.LightningModule, ABC):
     def forward(self, hr_batch: LongTensor) -> FloatTensor:
         """Perform the prediction or inference step by wrapping :meth:`~pykeen.models.Model.predict_t`.
 
-        :param hr_batch: shape: (batch_size, 2), dtype: long The indices of (head, relation) pairs.
+        :param hr_batch: shape: (batch_size, 2), dtype: long The indices of (head,
+            relation) pairs.
 
-        :returns: shape: (batch_size, num_entities), dtype: float For each h-r pair, the scores for all possible tails.
+        :returns: shape: (batch_size, num_entities), dtype: float For each h-r pair, the
+            scores for all possible tails.
 
         .. note::
 
@@ -166,12 +170,14 @@ class SLCWALitModule(LitModule):
     ):
         """Initialize the lightning module.
 
-        :param negative_sampler: the negative sampler, cf. :class:`~pykeen.training.SLCWATrainingLoop`
-        :param negative_sampler_kwargs: keyword-based parameters passed to the negative sampler, cf.
+        :param negative_sampler: the negative sampler, cf.
             :class:`~pykeen.training.SLCWATrainingLoop`
+        :param negative_sampler_kwargs: keyword-based parameters passed to the negative
+            sampler, cf. :class:`~pykeen.training.SLCWATrainingLoop`
         :param grouped: whether to keep negatives grouped by corrupted position, cf.
             :attr:`~pykeen.training.SLCWATrainingLoop.grouped`
-        :param kwargs: additional keyword-based parameters passed to :meth:`LitModule.__init__`
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`LitModule.__init__`
         """
         super().__init__(**kwargs)
         self.negative_sampler = negative_sampler
@@ -272,9 +278,10 @@ def lit_pipeline(
         this method modifies the model's parameters in-place.
 
     :param training_loop: the training loop or a hint thereof
-    :param training_loop_kwargs: keyword-based parameters passed to the respective :class:`LitModule` subclass upon
-        instantiation.
-    :param trainer_kwargs: keyword-based parameters passed to :class:`pytorch_lightning.Trainer`
+    :param training_loop_kwargs: keyword-based parameters passed to the respective
+        :class:`LitModule` subclass upon instantiation.
+    :param trainer_kwargs: keyword-based parameters passed to
+        :class:`pytorch_lightning.Trainer`
     """
     pytorch_lightning.Trainer(**(trainer_kwargs or {})).fit(
         model=lit_module_resolver.make(training_loop, pos_kwargs=training_loop_kwargs)

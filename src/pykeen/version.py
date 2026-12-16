@@ -23,8 +23,8 @@ def get_git_hash(terse: bool = True) -> str:
 
     :param terse: Should the hash be clipped to 8 characters?
 
-    :returns: The git hash, equals 'UNHASHED' if encountered CalledProcessError, signifying that the code is not
-        installed in development mode.
+    :returns: The git hash, equals 'UNHASHED' if encountered CalledProcessError,
+        signifying that the code is not installed in development mode.
     """
     rv = _run("git", "rev-parse", "HEAD")
     if rv is None:
@@ -38,7 +38,8 @@ def get_git_hash(terse: bool = True) -> str:
 def get_git_branch() -> str | None:
     """Get the PyKEEN branch, if installed from git in editable mode.
 
-    :returns: Returns the name of the current branch, or None if not installed in development mode.
+    :returns: Returns the name of the current branch, or None if not installed in
+        development mode.
     """
     return _run("git", "branch", "--show-current")
 
@@ -62,7 +63,8 @@ def get_version(with_git_hash: bool = False) -> str:
 
     :param with_git_hash: If set to True, the git hash will be appended to the version.
 
-    :returns: The PyKEEN version as well as the git hash, if the parameter with_git_hash was set to true.
+    :returns: The PyKEEN version as well as the git hash, if the parameter with_git_hash
+        was set to true.
     """
     return f"{VERSION}-{get_git_hash(terse=True)}" if with_git_hash else VERSION
 
@@ -104,9 +106,11 @@ def env_html():
 def env(file=None):
     """Print the env or output as HTML if in Jupyter.
 
-    :param file: The file to print to if not in a Jupyter setting. Defaults to sys.stdout
+    :param file: The file to print to if not in a Jupyter setting. Defaults to
+        ``sys.stdout``
 
-    :returns: A :class:`IPython.display.HTML` if in a Jupyter notebook setting, otherwise none.
+    :returns: A :class:`IPython.display.HTML` if in a Jupyter notebook setting,
+        otherwise none.
     """
     if _in_jupyter():
         return env_html()

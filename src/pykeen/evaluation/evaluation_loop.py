@@ -62,14 +62,16 @@ def _evaluate(
 
     .. note::
 
-        This method is wrapped into a `MemoryUtilizationMaximizer` instance to automatically tune the `batch_size`.
+        This method is wrapped into a `MemoryUtilizationMaximizer` instance to
+        automatically tune the `batch_size`.
 
     :param loop: the evaluation loop instance.
     :param batch_size: the batch size
     :param slice_size: The optional slice size.
     :param use_tqdm: whether to use tqdm progress bar
     :param tqdm_kwargs: additional keyword-based parameters for the progress bar
-    :param kwargs: additional keyword-based parameters passed to :meth:`EvaluationLoop.get_loader`
+    :param kwargs: additional keyword-based parameters passed to
+        :meth:`EvaluationLoop.get_loader`
 
     :returns: the evaluation results
     """
@@ -135,7 +137,8 @@ class EvaluationLoop(Generic[BatchType]):
 
         :param batch_size: the batch size
         :param pin_memory: whether to pin memory, cf. :meth:`DataLoader.__init__`
-        :param kwargs: additional keyword-based parameters passed to :meth:`DataLoader.__init__`
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`DataLoader.__init__`
 
         :returns: a dataloader for the evaluation dataset of the given batch size
         """
@@ -166,7 +169,8 @@ class EvaluationLoop(Generic[BatchType]):
 
             the contained model will be set to evaluation mode.
 
-        :param batch_size: the batch size. If None, enable automatic memory optimization to maximize memory utilization.
+        :param batch_size: the batch size. If None, enable automatic memory optimization
+            to maximize memory utilization.
         :param slice_size: the slice size. If None, enable automatic slicing.
         :param use_tqdm: whether to use tqdm progress bar
         :param tqdm_kwargs: additional keyword-based parameters passed to tqdm
@@ -212,7 +216,8 @@ class FilterIndex:
     def from_df(cls, df: pd.DataFrame, target: Target) -> "FilterIndex":
         """Create index from dataframe.
 
-        :param df: the dataframe, comprising columns [LABEL_HEAD, LABEL_RELATION, LABEL_TAIL]
+        :param df: the dataframe, comprising columns [LABEL_HEAD, LABEL_RELATION,
+            LABEL_TAIL]
         :param target: the prediction target
 
         :returns: a filter index object
@@ -267,8 +272,10 @@ class LCWAEvaluationDataset(Dataset[Mapping[Target, tuple[MappedTriples, torch.T
         :param mapped_triples: shape: (n, 3) the ID-based triples
         :param factory: the triples factory. Only used of `mapped_triples` is None
         :param targets: the prediction targets. Defaults to head and tail prediction
-        :param filtered: whether to use filtered evaluation, i.e., prepare filter indices
-        :param additional_filter_triples: additional filter triples to use for creating the filter
+        :param filtered: whether to use filtered evaluation, i.e., prepare filter
+            indices
+        :param additional_filter_triples: additional filter triples to use for creating
+            the filter
         """
         super().__init__()
 
@@ -351,9 +358,10 @@ class LCWAEvaluationDataset(Dataset[Mapping[Target, tuple[MappedTriples, torch.T
 class LCWAEvaluationLoop(EvaluationLoop[Mapping[Target, MappedTriples]]):
     r"""Evaluation loop using 1:n scoring.
 
-    For brevity, we only describe evaluation for tail prediction. Let $(h, r, t) \in \mathcal{T}_{eval}$ denote an
-    evaluation triple. Then, we calculate scores for all triples $(h, r, t')$ with $t' \in \mathcal{E}$, i.e., for
-    replacing the true tail $t$ by all entities.
+    For brevity, we only describe evaluation for tail prediction. Let $(h, r, t) \in
+    \mathcal{T}_{eval}$ denote an evaluation triple. Then, we calculate scores for all
+    triples $(h, r, t')$ with $t' \in \mathcal{E}$, i.e., for replacing the true tail
+    $t$ by all entities.
     """
 
     def __init__(
@@ -369,11 +377,14 @@ class LCWAEvaluationLoop(EvaluationLoop[Mapping[Target, MappedTriples]]):
 
         :param triples_factory: the evaluation triples factory
         :param evaluator: the evaluator, or a hint thereof
-        :param evaluator_kwargs: additional keyword-based parameters for instantiating the evaluator
+        :param evaluator_kwargs: additional keyword-based parameters for instantiating
+            the evaluator
         :param targets: the prediction targets.
-        :param additional_filter_triples: additional filter triples to use for creating the filter
-        :param kwargs: additional keyword-based parameters passed to :meth:`EvaluationLoop.__init__`. Should not contain
-            the keys `dataset` or `evaluator`.
+        :param additional_filter_triples: additional filter triples to use for creating
+            the filter
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`EvaluationLoop.__init__`. Should not contain the keys `dataset` or
+            `evaluator`.
         """
         # avoid cyclic imports
         from . import evaluator_resolver

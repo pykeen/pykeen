@@ -1,59 +1,67 @@
-"""
-Prediction workflows.
+"""Prediction workflows.
 
 .. _predictions:
 
-After training, the interaction model (e.g., TransE, ConvE, RotatE) can assign a score to an arbitrary triple,
-whether it appeared during training, testing, or not. In PyKEEN, each is implemented such that the higher the score
-(or less negative the score), the more likely a triple is to be true.
+After training, the interaction model (e.g., TransE, ConvE, RotatE) can assign a score
+to an arbitrary triple, whether it appeared during training, testing, or not. In PyKEEN,
+each is implemented such that the higher the score (or less negative the score), the
+more likely a triple is to be true.
 
-However, for most models, these scores do not have obvious statistical interpretations. This has two main consequences:
+However, for most models, these scores do not have obvious statistical interpretations.
+This has two main consequences:
 
-1. The score for a triple from one model can not be compared to the score for that triple from another model
-2. There is no *a priori* minimum score for a triple to be labeled as true, so predictions must be given as
-   a prioritization by sorting a set of triples by their respective scores.
+1. The score for a triple from one model can not be compared to the score for that
+   triple from another model
+2. There is no *a priori* minimum score for a triple to be labeled as true, so
+   predictions must be given as a prioritization by sorting a set of triples by their
+   respective scores.
 
-For the remainder of this part of the documentation, we assume that we have trained a model, e.g. via
+For the remainder of this part of the documentation, we assume that we have trained a
+model, e.g. via
 
 >>> from pykeen.pipeline import pipeline
 >>> result = pipeline(dataset="nations", model="pairre", training_kwargs=dict(num_epochs=0))
 
-
 High-Level
 ==========
+
 The prediction workflow offers three high-level methods to perform predictions
 
-- :func:`~pykeen.predict.predict_triples` can be used to calculate scores for a given set of triples.
-- :func:`~pykeen.predict.predict_target` can be used to score choices for a given prediction target, i.e.
-  calculate scores for head entities, relations, or tail entities given the other two.
-- :func:`~pykeen.predict.predict_all` can be used to calculate scores for all possible triples.
-  Scientifically, :func:`~pykeen.predict.predict_all` is the most interesting in a scenario where
-  predictions could be tested and validated experimentally.
+- :func:`~pykeen.predict.predict_triples` can be used to calculate scores for a given
+  set of triples.
+- :func:`~pykeen.predict.predict_target` can be used to score choices for a given
+  prediction target, i.e. calculate scores for head entities, relations, or tail
+  entities given the other two.
+- :func:`~pykeen.predict.predict_all` can be used to calculate scores for all possible
+  triples. Scientifically, :func:`~pykeen.predict.predict_all` is the most interesting
+  in a scenario where predictions could be tested and validated experimentally.
 
-.. warning ::
-    Please note that not all models automatically have interpretable scores, and their calibration may be poor. Thus,
-    exercise caution when interpreting the results.
+.. warning::
 
+    Please note that not all models automatically have interpretable scores, and their
+    calibration may be poor. Thus, exercise caution when interpreting the results.
 
 Triple Scoring
 --------------
 
-When scoring triples with :func:`~pykeen.predict.predict_triples`, we obtain a score for each of the given
-triples. As an example, we will calculate scores for all validation triples from the dataset we trained the model upon.
+When scoring triples with :func:`~pykeen.predict.predict_triples`, we obtain a score for
+each of the given triples. As an example, we will calculate scores for all validation
+triples from the dataset we trained the model upon.
 
 >>> from pykeen.datasets import get_dataset
 >>> from pykeen.predict import predict_triples
 >>> dataset = get_dataset(dataset="nations")
 >>> pack = predict_triples(model=result.model, triples=dataset.validation)
 
-The variable ``pack`` now contains a :class:`~pykeen.predict.ScorePack`, which essentially is a pair of
-ID-based triples with their predicted scores. For interpretation, it can be helpful to add their corresponding labels,
-which the `"nations"` dataset offers, and convert them to a pandas dataframe:
+The variable ``pack`` now contains a :class:`~pykeen.predict.ScorePack`, which
+essentially is a pair of ID-based triples with their predicted scores. For
+interpretation, it can be helpful to add their corresponding labels, which the
+`"nations"` dataset offers, and convert them to a pandas dataframe:
 
 >>> df = pack.process(factory=result.training).df
 
-Since we now have a dataframe, we can utilize the full power of pandas for our subsequent analysis, e.g., showing the
-triples which received the highest score
+Since we now have a dataframe, we can utilize the full power of pandas for our
+subsequent analysis, e.g., showing the triples which received the highest score
 
 >>> df.nlargest(n=5, columns="score")
 
@@ -61,12 +69,12 @@ or investigate whether certain entities generally receive larger scores
 
 >>> df.groupby(by=["head_id", "head_label"]).agg({"score": ["mean", "std", "count"]})
 
-
 Target Scoring
 --------------
 
-:func:`~pykeen.predict.predict_target`'s primary usecase is link prediction or relation prediction.
-For instance, we could use our models to score all possible tail entities for the query `("uk", "conferences", ?)` via
+:func:`~pykeen.predict.predict_target`'s primary usecase is link prediction or relation
+prediction. For instance, we could use our models to score all possible tail entities
+for the query `("uk", "conferences", ?)` via
 
 >>> from pykeen.datasets import get_dataset
 >>> from pykeen.predict import predict_target
@@ -78,111 +86,124 @@ For instance, we could use our models to score all possible tail entities for th
 ...     triples_factory=result.training,
 ... )
 
-Notice that the result stored into `pred` is a :class:`~pykeen.predict.Predictions` object, which offers some
-post-processing options. For instance, we can remove all targets which are already know from the training set
+Notice that the result stored into `pred` is a :class:`~pykeen.predict.Predictions`
+object, which offers some post-processing options. For instance, we can remove all
+targets which are already know from the training set
 
 >>> pred_filtered = pred.filter_triples(dataset.training)
 
-or add additional columns to the dataframe proving the information whether the target is contained in another set,
-e.g., the validation or testing set.
+or add additional columns to the dataframe proving the information whether the target is
+contained in another set, e.g., the validation or testing set.
 
->>> pred_annotated = pred_filtered.add_membership_columns(validation=dataset.validation, testing=dataset.testing)
+>>> pred_annotated = pred_filtered.add_membership_columns(
+...     validation=dataset.validation, testing=dataset.testing
+... )
 
-The predictions object also exposes filtered / annotated dataframe through its `df` attribute
+The predictions object also exposes filtered / annotated dataframe through its `df`
+attribute
 
 >>> pred_annotated.df
 
 Full Scoring
 ------------
-Finally, we can use :func:`~pykeen.predict.predict_all` to calculate scores for *all* possible triples. Notice that
-this operation can be prohibitively expensive for reasonably sized knowledge graphs, and the model may produce
-additional ill-calibrated scores for entity/relation combinations it has never seen paired before during training.
+
+Finally, we can use :func:`~pykeen.predict.predict_all` to calculate scores for *all*
+possible triples. Notice that this operation can be prohibitively expensive for
+reasonably sized knowledge graphs, and the model may produce additional ill-calibrated
+scores for entity/relation combinations it has never seen paired before during training.
 The next line calculates *and* stores all triples and scores
 
 >>> from pykeen.predict import predict_all
 >>> pack = predict_all(model=result.model)
 
-In addition to the expensive calculations, this additionally requires us to have sufficient memory available to store
-all scores. A computationally equally expensive option with reduced, fixed memory requirement is to store only
-the triples with the top $k$ scores. This can be done through the optional parameter `k`
+In addition to the expensive calculations, this additionally requires us to have
+sufficient memory available to store all scores. A computationally equally expensive
+option with reduced, fixed memory requirement is to store only the triples with the top
+$k$ scores. This can be done through the optional parameter `k`
 
 >>> pack = predict_all(model=result.model, k=10)
 
-We can again convert the score pack to a predictions object for further filtering, e.g., adding a column indicating
-whether the triple has been seen during training
+We can again convert the score pack to a predictions object for further filtering, e.g.,
+adding a column indicating whether the triple has been seen during training
 
 >>> pred = pack.process(factory=result.training)
 >>> pred_annotated = pred.add_membership_columns(training=result.training)
 >>> pred_annotated.df
 
-
 Low-Level
 =========
-The following section outlines some details about the implementation of operations
-which require calculating scores for all triples. The algorithm works are follows:
+
+The following section outlines some details about the implementation of operations which
+require calculating scores for all triples. The algorithm works are follows:
 
 .. code-block:: python
 
-  for batch in DataLoader(dataset, batch_size=batch_size):
-    scores = model.predict(batch)
-    for consumer in consumers:
-      consumer(batch, scores)
+    for batch in DataLoader(dataset, batch_size=batch_size):
+        scores = model.predict(batch)
+        for consumer in consumers:
+            consumer(batch, scores)
 
-Here, `dataset` is a :class:`~pykeen.predict.PredictionDataset`, which breaks
-the score calculation down into individual target predictions (e.g., tail predictions).
+Here, `dataset` is a :class:`~pykeen.predict.PredictionDataset`, which breaks the score
+calculation down into individual target predictions (e.g., tail predictions).
 Implementations include :class:`~pykeen.predict.AllPredictionDataset` and
 :class:`~pykeen.predict.PartiallyRestrictedPredictionDataset`. Notice that the
 prediction tasks are built lazily, i.e., only instantiating the prediction tasks when
 accessed. Moreover, the :mod:`torch_max_mem` package is used to automatically tune the
 batch size to maximize the memory utilization of the hardware at hand.
 
-For each batch, the scores of the prediction task are calculated once. Afterwards, multiple
-*consumers* can process these scores. A consumer extends :class:`~pykeen.predict.ScoreConsumer`
-and receives the batch, i.e., input to the predict method, as well as the tensor of predicted scores.
-Examples include
+For each batch, the scores of the prediction task are calculated once. Afterwards,
+multiple *consumers* can process these scores. A consumer extends
+:class:`~pykeen.predict.ScoreConsumer` and receives the batch, i.e., input to the
+predict method, as well as the tensor of predicted scores. Examples include
 
-- :class:`~pykeen.predict.CountScoreConsumer`: a simple consumer which only counts how many scores
-  it has seen. Mostly used for debugging or testing purposes
-- :class:`~pykeen.predict.AllScoreConsumer`: accumulates all scores into a single huge tensor.
-  This incurs massive memory requirements for reasonably sized datasets, and often can be avoided by
-  interleaving the processing of the scores with calculation of individual batches.
-- :class:`~pykeen.predict.TopKScoreConsumer`: keeps only the top $k$ scores as well as the inputs
-  leading to them. This is a memory-efficient variant of first accumulating all scores, then sorting by
-  score and keeping only the top entries.
+- :class:`~pykeen.predict.CountScoreConsumer`: a simple consumer which only counts how
+  many scores it has seen. Mostly used for debugging or testing purposes
+- :class:`~pykeen.predict.AllScoreConsumer`: accumulates all scores into a single huge
+  tensor. This incurs massive memory requirements for reasonably sized datasets, and
+  often can be avoided by interleaving the processing of the scores with calculation of
+  individual batches.
+- :class:`~pykeen.predict.TopKScoreConsumer`: keeps only the top $k$ scores as well as
+  the inputs leading to them. This is a memory-efficient variant of first accumulating
+  all scores, then sorting by score and keeping only the top entries.
 
 Potential Caveats
 =================
-The model is trained on a particular link prediction task, e.g. to predict the appropriate tail for a
-given head/relation pair. This means that while the model can technically also predict other links, e.g.,
-relations between a given head/tail pair, it must be done with the caveat that it was not
-trained for this task, and thus its scores may behave unexpectedly.
+
+The model is trained on a particular link prediction task, e.g. to predict the
+appropriate tail for a given head/relation pair. This means that while the model can
+technically also predict other links, e.g., relations between a given head/tail pair, it
+must be done with the caveat that it was not trained for this task, and thus its scores
+may behave unexpectedly.
 
 Migration Guide
 ===============
-Until version 1.9, the model itself provided wrappers which would delegate to the corresponding method
-in `pykeen.models.predict`
 
-* `model.get_all_prediction_df`
-* `model.get_prediction_df`
-* `model.get_head_prediction_df`
-* `model.get_relation_prediction_df`
-* `model.get_tail_prediction_df`
+Until version 1.9, the model itself provided wrappers which would delegate to the
+corresponding method in `pykeen.models.predict`
 
-These methods were already deprecated and could be replaced by providing the model as explicit parameter
-to the stand-alone functions from the prediction module. Thus, we will focus on the migrating the
-stand-alone functions.
+- `model.get_all_prediction_df`
+- `model.get_prediction_df`
+- `model.get_head_prediction_df`
+- `model.get_relation_prediction_df`
+- `model.get_tail_prediction_df`
 
-In the `pykeen.models.predict` module, the prediction methods were organized differently. There were
+These methods were already deprecated and could be replaced by providing the model as
+explicit parameter to the stand-alone functions from the prediction module. Thus, we
+will focus on the migrating the stand-alone functions.
 
-* `get_prediction_df`
-* `get_head_prediction_df`
-* `get_relation_prediction_df`
-* `get_tail_prediction_df`
-* `get_all_prediction_df`
-* `predict_triples_df`
+In the `pykeen.models.predict` module, the prediction methods were organized
+differently. There were
 
-where `get_head_prediction_df`, `get_relation_prediction_df` and `get_tail_prediction_df` were deprecated in favour
-of directly using `get_prediction_df` with all but the prediction target being provided, i.e., e.g.,
+- `get_prediction_df`
+- `get_head_prediction_df`
+- `get_relation_prediction_df`
+- `get_tail_prediction_df`
+- `get_all_prediction_df`
+- `predict_triples_df`
+
+where `get_head_prediction_df`, `get_relation_prediction_df` and
+`get_tail_prediction_df` were deprecated in favour of directly using `get_prediction_df`
+with all but the prediction target being provided, i.e., e.g.,
 
 >>> from pykeen.models import predict
 >>> prediction.get_tail_prediction_df(
@@ -201,7 +222,6 @@ was deprecated in favour of
 ...     relation_label="intergovorgs",
 ...     triples_factory=result.training,
 ... )
-
 
 `get_prediction_df`
 -------------------
@@ -340,18 +360,14 @@ class Predictions(ABC):
 
     @abstractmethod
     def _contains(self, df: pd.DataFrame, mapped_triples: MappedTriples, invert: bool = False) -> np.ndarray:
-        """
-        Return which of the rows of the given data frame are contained in the ID-based triples.
+        """Return which of the rows of the given data frame are contained in the ID-based triples.
 
-        :param df: nrows: n
-            the predictions
-        :param mapped_triples: shape: (m, 3)
-            the ID-based triples
-        :param invert:
-            whether to invert the result
+        :param df: nrows: n the predictions
+        :param mapped_triples: shape: (m, 3) the ID-based triples
+        :param invert: whether to invert the result
 
-        :return: shape: (n,), dtype: bool
-            a boolean mask indicating which row is contained in the given ID-based triples
+        :returns: shape: (n,), dtype: bool a boolean mask indicating which row is
+            contained in the given ID-based triples
         """
         raise NotImplementedError
 
@@ -458,23 +474,19 @@ def _get_targets(
     device: torch.device,
     entity: bool = True,
 ) -> tuple[Iterable[str] | None, Iterable[int] | None, torch.Tensor | None]:
-    """
-    Prepare prediction targets for restricted target prediction.
+    """Prepare prediction targets for restricted target prediction.
 
-    :param ids:
-        the target IDs in any of the supported formats
-    :param triples_factory:
-        the triples factory used to obtain labels. Must be provided, if any of the `ids` is given as a string
-    :param device:
-        the device to move the tensor to
-    :param entity:
-        whether the prediction target is an entity or relation
+    :param ids: the target IDs in any of the supported formats
+    :param triples_factory: the triples factory used to obtain labels. Must be provided,
+        if any of the `ids` is given as a string
+    :param device: the device to move the tensor to
+    :param entity: whether the prediction target is an entity or relation
 
-    :raises ValueError:
-        if any of the ids is given as string, but no triples factory is available for conversion to IDs.
+    :returns: a 3-tuple of an optional list of labels, a list of ids, and the tensor to
+        pass to the prediction method.
 
-    :return:
-        a 3-tuple of an optional list of labels, a list of ids, and the tensor to pass to the prediction method.
+    :raises ValueError: if any of the ids is given as string, but no triples factory is
+        available for conversion to IDs.
     """
     # 3-tuple for return
     labels: Iterable[str] | None = None
@@ -526,20 +538,15 @@ def _get_input_batch(
 ) -> tuple[Target, LongTensor, tuple[int, int]]:
     """Prepare input batch for prediction.
 
-    :param factory:
-        the triples factory used to translate labels to ids.
-    :param head:
-        the head entity
-    :param relation:
-        the relation
-    :param tail:
-        the tail entity
+    :param factory: the triples factory used to translate labels to ids.
+    :param head: the head entity
+    :param relation: the relation
+    :param tail: the tail entity
 
-    :raises ValueError:
-        if not exactly one of {head, relation, tail} is None
+    :returns: a 3-tuple (target, batch, batch_tuple) of the prediction target, the input
+        batch, and the input batch as tuple.
 
-    :return:
-        a 3-tuple (target, batch, batch_tuple) of the prediction target, the input batch, and the input batch as tuple.
+    :raises ValueError: if not exactly one of {head, relation, tail} is None
     """
     # create input batch
     batch_ids: list[int] = []
@@ -630,13 +637,10 @@ class TopKScoreConsumer(ScoreConsumer):
     flatten = False
 
     def __init__(self, k: int = 3, device: DeviceHint = None) -> None:
-        """
-        Initialize the consumer.
+        """Initialize the consumer.
 
-        :param k:
-            the number of top-scored triples to collect
-        :param device:
-            the model's device
+        :param k: the number of top-scored triples to collect
+        :param device: the model's device
         """
         self.k = k
         device = resolve_device(device=device)
@@ -701,13 +705,10 @@ class AllScoreConsumer(ScoreConsumer):
     flatten = True
 
     def __init__(self, num_entities: int, num_relations: int) -> None:
-        """
-        Initialize the consumer.
+        """Initialize the consumer.
 
-        :param num_entities:
-            the number of entities
-        :param num_relations:
-            the number of relations
+        :param num_entities: the number of entities
+        :param num_relations: the number of relations
         """
         if num_entities**2 * num_relations >= 2**63 - 1:
             raise ValueError("Expected num_entities ** 2 * num_relations < 2 ** 63 - 1.")
@@ -749,9 +750,8 @@ class PredictionDataset(torch.utils.data.Dataset):
     def __init__(self, target: Target = LABEL_TAIL) -> None:
         """Initialize the dataset.
 
-        :param target:
-            the prediction target to use. Prefer targets which are efficient to predict with the given model,
-            e.g., tails for ConvE.
+        :param target: the prediction target to use. Prefer targets which are efficient
+            to predict with the given model, e.g., tails for ConvE.
         """
         super().__init__()
         # TODO: variable targets across batches/samples?
@@ -772,12 +772,10 @@ class AllPredictionDataset(PredictionDataset):
     def __init__(self, num_entities: int, num_relations: int, **kwargs) -> None:
         """Initialize the dataset.
 
-        :param num_entities:
-            the number of entities
-        :param num_relations:
-            the number of relations
-        :param kwargs:
-            additional keyword-based parameters passed to :meth:`PredictionDataset.__init__`
+        :param num_entities: the number of entities
+        :param num_relations: the number of relations
+        :param kwargs: additional keyword-based parameters passed to
+            :meth:`PredictionDataset.__init__`
         """
         super().__init__(**kwargs)
         self.num_entities = num_entities
@@ -801,34 +799,36 @@ Restriction = LongTensor | Collection[int] | int
 
 
 class PartiallyRestrictedPredictionDataset(PredictionDataset):
-    r"""
-    A dataset for scoring some links.
+    r"""A dataset for scoring some links.
 
     "Some links" is defined as
 
-    .. math ::
+    .. math::
+
         \mathcal{T}_{interest} = \mathcal{E}_{h} \times \mathcal{R}_{r} \times \mathcal{E}_{t}
 
-    .. note ::
-        For now, the target, i.e., position whose prediction method in the model is utilized,
-        must be the full set of entities/relations.
-
     Example
+
     .. code-block:: python
 
         # train model; note: needs larger number of epochs to do something useful ;-)
         from pykeen.pipeline import pipeline
+
         result = pipeline(dataset="nations", model="mure", training_kwargs=dict(num_epochs=0))
 
         # create prediction dataset, where the head entities is from a set of European countries,
         # and the relations are connected to tourism
         from pykeen.predict import PartiallyRestrictedPredictionDataset
+
         heads = result.training.entities_to_ids(entities=["netherlands", "poland", "uk"])
-        relations = result.training.relations_to_ids(relations=["reltourism", "tourism", "tourism3"])
+        relations = result.training.relations_to_ids(
+            relations=["reltourism", "tourism", "tourism3"]
+        )
         dataset = PartiallyRestrictedPredictionDataset(heads=heads, relations=relations)
 
         # calculate all scores for this restricted set, and keep k=3 largest
         from pykeen.predict import consume_scores, TopKScoreConsumer
+
         consumer = TopKScoreConsumer(k=3)
         consume_scores(result.model, ds, consumer)
         score_pack = consumer.finalize()
@@ -848,20 +848,15 @@ class PartiallyRestrictedPredictionDataset(PredictionDataset):
         tails: Restriction | None = None,
         target: Target = LABEL_TAIL,
     ) -> None:
-        """
-        Initialize restricted prediction dataset.
+        """Initialize restricted prediction dataset.
 
-        :param heads:
-            the restricted head entities
-        :param relations:
-            the restricted relations
-        :param tails:
-            the restricted tails
-        :param target:
-            the prediction target
+        :param heads: the restricted head entities
+        :param relations: the restricted relations
+        :param tails: the restricted tails
+        :param target: the prediction target
 
-        :raises NotImplementedError:
-            if the target position is restricted, or any non-target position is not restricted
+        :raises NotImplementedError: if the target position is restricted, or any
+            non-target position is not restricted
         """
         super().__init__(target=target)
         parts: list[LongTensor] = []
@@ -897,8 +892,7 @@ def consume_scores(
     batch_size: int = 1,
     mode: InductiveMode | None = None,
 ) -> None:
-    """
-    Batch-wise calculation of all triple scores and consumption.
+    """Batch-wise calculation of all triple scores and consumption.
 
     From a high-level perspective, this method does the following:
 
@@ -909,22 +903,19 @@ def consume_scores(
             for consumer in consumers:
                 consumer(batch, scores)
 
-    By bringing custom prediction datasets and/or score consumers, this method is highly configurable.
+    By bringing custom prediction datasets and/or score consumers, this method is highly
+    configurable.
 
-    :param model:
-        the model used to calculate scores
-    :param dataset:
-        the dataset defining the prediction tasks, i.e., inputs to `model.predict` to loop over.
-    :param consumers:
-        the consumers of score batches
-    :param batch_size:
-        The batch size to use. Will automatically be lowered, if the hardware cannot handle this large batch sizes.
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param model: the model used to calculate scores
+    :param dataset: the dataset defining the prediction tasks, i.e., inputs to
+        `model.predict` to loop over.
+    :param consumers: the consumers of score batches
+    :param batch_size: The batch size to use. Will automatically be lowered, if the
+        hardware cannot handle this large batch sizes.
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :raises ValueError:
-        if no score consumers are given
+    :raises ValueError: if no score consumers are given
     """
     if not consumers:
         raise ValueError("Did not receive any consumer")
@@ -976,24 +967,19 @@ def predict_all(
 ) -> ScorePack:
     """Calculate scores for all triples, and either keep all of them or only the top k triples.
 
-    :param model:
-        A PyKEEN model
-    :param k:
-        The number of triples to return. Set to ``None`` to keep all.
-    :param batch_size:
-        The batch size to use for calculating scores; set to `None` to determine largest possible batch size.
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
-    :param target:
-        the prediction target to use. Prefer targets which are efficient to predict with the given model,
-        e.g., tails for ConvE.
+    :param model: A PyKEEN model
+    :param k: The number of triples to return. Set to ``None`` to keep all.
+    :param batch_size: The batch size to use for calculating scores; set to `None` to
+        determine largest possible batch size.
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
+    :param target: the prediction target to use. Prefer targets which are efficient to
+        predict with the given model, e.g., tails for ConvE.
 
-    :return:
-        A score pack of parallel triples and scores
+    :returns: A score pack of parallel triples and scores
 
-    :raises ValueError:
-        if an inductive inference mode is selected, but the model does not support it
+    :raises ValueError: if an inductive inference mode is selected, but the model does
+        not support it
     """
     # note: the models' predict method takes care of setting the model to evaluation mode
     logger.warning(
@@ -1036,32 +1022,24 @@ def predict_target(
 ) -> Predictions:
     """Get predictions for the head, relation, and/or tail combination.
 
-    .. note ::
-        Exactly one of `head`, `relation` and `tail` should be None. This is the position
-        which will be predicted.
+    .. note::
 
-    :param model:
-        A PyKEEN model
+        Exactly one of `head`, `relation` and `tail` should be None. This is the
+        position which will be predicted.
 
-    :param head:
-        the head entity, either as ID or as label. If None, predict heads
-    :param relation:
-        the relation, either as ID or as label. If None, predict relations
-    :param tail:
-        the tail entity, either as ID or as label. If None, predict tails
+    :param model: A PyKEEN model
+    :param head: the head entity, either as ID or as label. If None, predict heads
+    :param relation: the relation, either as ID or as label. If None, predict relations
+    :param tail: the tail entity, either as ID or as label. If None, predict tails
+    :param targets: restrict prediction to these targets. `None` means no restriction,
+        i.e., scoring all entities/relations.
+    :param triples_factory: the training triples factory; required if head/relation/tail
+        are given as string, and used to translate the label to an ID.
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :param targets:
-        restrict prediction to these targets. `None` means no restriction, i.e., scoring all entities/relations.
-    :param triples_factory:
-        the training triples factory; required if head/relation/tail are given as string, and used to translate the
-        label to an ID.
-
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
-
-    :return:
-        The predictions, containing either the $k$ highest scoring targets, or all targets if $k$ is `None`.
+    :returns: The predictions, containing either the $k$ highest scoring targets, or all
+        targets if $k$ is `None`.
     """
     # TODO: add support for (automatic) slicing
     # note: the models' predict method takes care of setting the model to evaluation mode
@@ -1096,31 +1074,24 @@ def predict_triples(
     batch_size: int | None = None,
     mode: InductiveMode | None = None,
 ) -> ScorePack:
-    """
-    Predict on labeled or mapped triples.
+    """Predict on labeled or mapped triples.
 
-    :param model:
-        The model.
-    :param triples: shape: (num_triples, 3)
-        The triples in one of the following formats:
+    :param model: The model.
+    :param triples: shape: (num_triples, 3) The triples in one of the following formats:
 
         - A single label-based triple.
         - A list of label-based triples.
         - An array of label-based triples
         - An array of ID-based triples.
-        - None. In this case, a triples factory has to be provided, and its triples will be used.
+        - None. In this case, a triples factory has to be provided, and its triples will
+          be used.
+    :param triples_factory: The triples factory. Must be given if triples are
+        label-based. If provided and triples are ID-based, add labels to result.
+    :param batch_size: The batch size to use. Use `None` to use the largest possible.
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :param triples_factory:
-        The triples factory. Must be given if triples are label-based. If provided and triples are ID-based, add labels
-        to result.
-    :param batch_size:
-        The batch size to use. Use `None` to use the largest possible.
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
-
-    :return:
-        a score pack of the triples with the predicted scores.
+    :returns: a score pack of the triples with the predicted scores.
     """
     # note: the models' predict method takes care of setting the model to evaluation mode
     # normalize input

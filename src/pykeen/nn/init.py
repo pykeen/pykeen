@@ -44,11 +44,12 @@ logger = logging.getLogger(__name__)
 def xavier_uniform_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
     r"""Initialize weights of the tensor similarly to Glorot/Xavier initialization.
 
-    Proceed as if it was a linear layer with `fan_in` of zero, `fan_out` of `prod(tensor.shape[1:])` and Xavier uniform
-    initialization is used, i.e. fill the weight of input `tensor` with values
-    sampled from :math:`\mathcal{U}(-a, a)` where
+    Proceed as if it was a linear layer with `fan_in` of zero, `fan_out` of
+    `prod(tensor.shape[1:])` and Xavier uniform initialization is used, i.e. fill the
+    weight of input `tensor` with values sampled from :math:`\mathcal{U}(-a, a)` where
 
     .. math::
+
         a = \text{gain} \times \sqrt{\frac{6}{\text{fan\_out}}}
 
     Example usage:
@@ -58,15 +59,13 @@ def xavier_uniform_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
     >>> pykeen.nn.init.xavier_uniform_(w, gain=torch.nn.init.calculate_gain("relu"))
 
     .. seealso::
+
         :func:`torch.nn.init.xavier_uniform_`
 
-    :param tensor:
-        a tensor to initialize
-    :param gain:
-        an optional scaling factor, defaults to 1.0.
+    :param tensor: a tensor to initialize
+    :param gain: an optional scaling factor, defaults to 1.0.
 
-    :return:
-        tensor with weights by this initializer.
+    :returns: tensor with weights by this initializer.
     """
     fan_out = np.prod(tensor.shape[1:])
     std = gain * math.sqrt(2.0 / float(fan_out))
@@ -78,11 +77,13 @@ def xavier_uniform_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
 def xavier_normal_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
     r"""Initialize weights of the tensor similarly to Glorot/Xavier initialization.
 
-    Proceed as if it was a linear layer with `fan_in` of zero, `fan_out` of `prod(tensor.shape[1:])` and Xavier Normal
-    initialization is used, i.e. fill the weight of input `tensor` with values
-    sampled from :math:`\mathcal{N}(0, \text{std}^2)` where
+    Proceed as if it was a linear layer with `fan_in` of zero, `fan_out` of
+    `prod(tensor.shape[1:])` and Xavier Normal initialization is used, i.e. fill the
+    weight of input `tensor` with values sampled from :math:`\mathcal{N}(0,
+    \text{std}^2)` where
 
     .. math::
+
         \text{std} = \text{gain} \times \sqrt{\frac{2}{\text{fan\_out}}}
 
     Example usage:
@@ -92,15 +93,13 @@ def xavier_normal_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
     >>> pykeen.nn.init.xavier_normal_(w, gain=torch.nn.init.calculate_gain("relu"))
 
     .. seealso::
+
         :func:`torch.nn.init.xavier_normal_`
 
-    :param tensor:
-        a tensor to initialize
-    :param gain:
-        an optional scaling factor, defaults to 1.0.
+    :param tensor: a tensor to initialize
+    :param gain: an optional scaling factor, defaults to 1.0.
 
-    :return:
-        tensor with weights by this initializer.
+    :returns: tensor with weights by this initializer.
     """
     fan_out = np.prod(tensor.shape[1:])
     std = gain * math.sqrt(2.0 / float(fan_out))
@@ -108,20 +107,19 @@ def xavier_normal_(tensor: torch.Tensor, gain: float = 1.0) -> torch.Tensor:
 
 
 def init_phases(x: torch.Tensor) -> torch.Tensor:
-    r"""
-    Generate random phases between 0 and :math:`2\pi`.
+    r"""Generate random phases between 0 and :math:`2\pi`.
 
     .. note::
-        This method works on the canonical torch real representation of complex tensors, cf.
-        https://pytorch.org/docs/stable/complex_numbers.html
 
-    :param x:
-        a tensor to initialize
+        This method works on the canonical torch real representation of complex tensors,
+        cf. https://pytorch.org/docs/stable/complex_numbers.html
 
-    :return:
-        tensor with weights set by this initializer
+    :param x: a tensor to initialize
 
-    .. seealso ::
+    :returns: tensor with weights set by this initializer
+
+    .. seealso::
+
         :func:`torch.view_as_real`
     """
     # backwards compatibility
@@ -167,17 +165,13 @@ uniform_norm_p1_: Initializer = cast(
 
 
 def init_quaternions(x: FloatTensor) -> FloatTensor:
-    """
-    Initialize quaternion.
+    """Initialize quaternion.
 
-    :param x: shape: (..., d, 4)
-        the quaternions
+    :param x: shape: (..., d, 4) the quaternions
 
-    :raises ValueError:
-        if the shape's last dimension is not 4.
+    :returns: shape: (..., d, 4) uniform quaternions
 
-    :return: shape: (..., d, 4)
-        uniform quaternions
+    :raises ValueError: if the shape's last dimension is not 4.
     """
     if x.ndim < 2 or x.shape[-1] != 4:
         raise ValueError(f"shape must be (..., 4) but is {x.shape}.")
@@ -200,8 +194,7 @@ def init_quaternions(x: FloatTensor) -> FloatTensor:
 
 
 class PretrainedInitializer:
-    """
-    Initialize tensor with pretrained weights.
+    """Initialize tensor with pretrained weights.
 
     Example usage:
 
@@ -226,11 +219,9 @@ class PretrainedInitializer:
     """
 
     def __init__(self, tensor: FloatTensor) -> None:
-        """
-        Initialize the initializer.
+        """Initialize the initializer.
 
-        :param tensor:
-            the tensor of pretrained embeddings.
+        :param tensor: the tensor of pretrained embeddings.
         """
         self.tensor = tensor
 
@@ -243,7 +234,9 @@ class PretrainedInitializer:
     def as_embedding(self, **kwargs: Any):
         """Get a static embedding from this pre-trained initializer.
 
-        :param kwargs: Keyword arguments to pass to :class:`~pykeen.nn.representation.Embedding`
+        :param kwargs: Keyword arguments to pass to
+            :class:`~pykeen.nn.representation.Embedding`
+
         :returns: An embedding
         :rtype: pykeen.nn.representation.Embedding
         """
@@ -254,16 +247,15 @@ class PretrainedInitializer:
 
 
 class LabelBasedInitializer(PretrainedInitializer):
-    """
-    An initializer using pretrained models from the `transformers` library to encode labels.
+    """An initializer using pretrained models from the `transformers` library to encode labels.
 
     Example Usage:
 
-    Initialize entity representations as Transformer encodings of their labels. Afterwards,
-    the parameters are detached from the labels, and trained on the KGE task without any
-    further connection to the Transformer model.
+    Initialize entity representations as Transformer encodings of their labels.
+    Afterwards, the parameters are detached from the labels, and trained on the KGE task
+    without any further connection to the Transformer model.
 
-    .. code-block :: python
+    .. code-block:: python
 
         from pykeen.datasets import get_dataset
         from pykeen.nn.init import LabelBasedInitializer
@@ -291,17 +283,13 @@ class LabelBasedInitializer(PretrainedInitializer):
         encoder_kwargs: OptionalKwargs = None,
         batch_size: int | None = None,
     ):
-        """
-        Initialize the initializer.
+        """Initialize the initializer.
 
-        :param labels:
-            the labels
-        :param encoder:
-            the text encoder to use, cf. `text_encoder_resolver`
-        :param encoder_kwargs:
-            additional keyword-based parameters passed to the encoder
-        :param batch_size: >0
-            the (maximum) batch size to use while encoding. If None, use `len(labels)`, i.e., only a single batch.
+        :param labels: the labels
+        :param encoder: the text encoder to use, cf. `text_encoder_resolver`
+        :param encoder_kwargs: additional keyword-based parameters passed to the encoder
+        :param batch_size: >0 the (maximum) batch size to use while encoding. If None,
+            use `len(labels)`, i.e., only a single batch.
         """
         super().__init__(
             tensor=text_encoder_resolver.make(encoder, encoder_kwargs)
@@ -320,20 +308,17 @@ class LabelBasedInitializer(PretrainedInitializer):
         for_entities: bool = True,
         **kwargs,
     ) -> "LabelBasedInitializer":
-        """
-        Prepare a label-based initializer with labels from a triples factory.
+        """Prepare a label-based initializer with labels from a triples factory.
 
-        :param triples_factory:
-            the triples factory
-        :param for_entities:
-            whether to create the initializer for entities (or relations)
-        :param kwargs:
-            additional keyword-based arguments passed to :func:`LabelBasedInitializer.__init__`
-        :returns:
-            A label-based initializer
+        :param triples_factory: the triples factory
+        :param for_entities: whether to create the initializer for entities (or
+            relations)
+        :param kwargs: additional keyword-based arguments passed to
+            :func:`LabelBasedInitializer.__init__`
 
-        :raise ImportError:
-            if the transformers library could not be imported
+        :returns: A label-based initializer
+
+        :raises ImportError: if the transformers library could not be imported
         """
         id_to_label = triples_factory.entity_id_to_label if for_entities else triples_factory.relation_id_to_label
         labels = [id_to_label[i] for i in sorted(id_to_label.keys())]
@@ -361,27 +346,19 @@ class WeisfeilerLehmanInitializer(PretrainedInitializer):
         # additional parameters for iter_weisfeiler_lehman
         **kwargs,
     ) -> None:
-        """
-        Initialize the initializer.
+        """Initialize the initializer.
 
-        :param color_initializer:
-            the initializer for initialization color representations, or a hint thereof
-        :param color_initializer_kwargs:
-            additional keyword-based parameters for the color initializer
-        :param shape:
-            the shape to use for the color representations
-
-        :param edge_index: shape: (2, m)
-            the edge index
-        :param num_entities:
-            the number of entities. can be inferred
-        :param mapped_triples: shape: (m, 3)
-            the Id-based triples
-        :param triples_factory:
-            the triples factory
-
-        :param kwargs:
-            additional keyword-based parameters passed to ``iter_weisfeiler_lehman``
+        :param color_initializer: the initializer for initialization color
+            representations, or a hint thereof
+        :param color_initializer_kwargs: additional keyword-based parameters for the
+            color initializer
+        :param shape: the shape to use for the color representations
+        :param edge_index: shape: (2, m) the edge index
+        :param num_entities: the number of entities. can be inferred
+        :param mapped_triples: shape: (m, 3) the Id-based triples
+        :param triples_factory: the triples factory
+        :param kwargs: additional keyword-based parameters passed to
+            ``iter_weisfeiler_lehman``
         """
         # normalize shape
         shape = upgrade_to_sequence(shape)
@@ -406,18 +383,19 @@ class WeisfeilerLehmanInitializer(PretrainedInitializer):
 
 
 class RandomWalkPositionalEncodingInitializer(PretrainedInitializer):
-    r"""
-    Initialize nodes via random-walk positional encoding.
+    r"""Initialize nodes via random-walk positional encoding.
 
     The random walk positional encoding is given as
 
     .. math::
+
         \mathbf{x}_i = [\mathbf{R}_{i, i}, \mathbf{R}^{2}_{i, i}, \ldots, \mathbf{R}^{d}_{i, i}] \in \mathbb{R}^{d}
 
     where $\mathbf{R} := \mathbf{A}\mathbf{D}^{-1}$ is the random walk matrix, with
     $\mathbf{D} := \sum_i \mathbf{A}_{i, i}$.
 
     .. seealso::
+
         https://arxiv.org/abs/2110.07875
     """
 
@@ -432,35 +410,29 @@ class RandomWalkPositionalEncodingInitializer(PretrainedInitializer):
         space_dim: int = 0,
         skip_first_power: bool = True,
     ) -> None:
-        """
-        Initialize the positional encoding.
+        """Initialize the positional encoding.
 
-        One of `triples_factory`, `mapped_triples` or `edge_index` will be used.
-        The preference order is:
+        One of `triples_factory`, `mapped_triples` or `edge_index` will be used. The
+        preference order is:
 
         1. `triples_factory`
         2. `mapped_triples`
         3. `edge_index`
 
-        :param triples_factory:
-            the triples factory
-        :param mapped_triples: shape: `(m, 3)`
-            the mapped triples
-        :param edge_index: shape: `(2, m)`
-            the edge index
-        :param dim:
-            the dimensionality
-        :param num_entities:
-            the number of entities. If `None`, it will be inferred from `edge_index`
-        :param space_dim:
-            estimated dimensionality of the space. Used to
-            correct the random-walk diagonal by a factor `k^(space_dim/2)`.
-            In euclidean space, this correction means that the height of
-            the gaussian distribution stays almost constant across the number of
-            steps, if `space_dim` is the dimension of the euclidean space.
-        :param skip_first_power:
-            in most cases the adjacencies diagonal values will be zeros (since reflexive edges are not that common).
-            This flag enables skipping the first matrix power.
+        :param triples_factory: the triples factory
+        :param mapped_triples: shape: `(m, 3)` the mapped triples
+        :param edge_index: shape: `(2, m)` the edge index
+        :param dim: the dimensionality
+        :param num_entities: the number of entities. If `None`, it will be inferred from
+            `edge_index`
+        :param space_dim: estimated dimensionality of the space. Used to correct the
+            random-walk diagonal by a factor `k^(space_dim/2)`. In euclidean space, this
+            correction means that the height of the gaussian distribution stays almost
+            constant across the number of steps, if `space_dim` is the dimension of the
+            euclidean space.
+        :param skip_first_power: in most cases the adjacencies diagonal values will be
+            zeros (since reflexive edges are not that common). This flag enables
+            skipping the first matrix power.
         """
         edge_index = get_edge_index(
             triples_factory=triples_factory, mapped_triples=mapped_triples, edge_index=edge_index

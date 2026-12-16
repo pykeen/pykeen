@@ -57,11 +57,9 @@ class ExtraKeysError(ValueError):
     """Raised on extra keys being used."""
 
     def __init__(self, keys: Iterable[str]):
-        """
-        Initialize the error.
+        """Initialize the error.
 
-        :param keys:
-            the extra keys
+        :param keys: the extra keys
         """
         super().__init__(sorted(keys))
 
@@ -467,12 +465,13 @@ class HpoPipelineResult(Result):
 
         :param directory: Output directory
         :param replicates: The number of times to retrain the model
-        :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if training on GPU.
+        :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if
+            training on GPU.
         :param save_replicates: Should the artifacts of the replicates be saved?
         :param save_training: Should the training triples be saved?
 
-        :raises ValueError:
-            if ``"use_testing_data"`` is provided in the best pipeline's `config`.
+        :raises ValueError: if ``"use_testing_data"`` is provided in the best pipeline's
+            `config`.
         """
         config = self._get_best_study_config()
 
@@ -577,157 +576,117 @@ def hpo_pipeline(
 ) -> HpoPipelineResult:
     """Train a model on the given dataset.
 
-    :param dataset:
-        The name of the dataset (a key for the :data:`~pykeen.datasets.dataset_resolver`) or the
-        :class:`~pykeen.datasets.Dataset` instance. Alternatively, the training triples factory (``training``), testing
-        triples factory (``testing``), and validation triples factory (``validation``; optional) can be specified.
-    :param dataset_kwargs:
-        The keyword arguments passed to the dataset upon instantiation
-    :param training:
-        A triples factory with training instances or path to the training file if a a dataset was not specified
-    :param testing:
-        A triples factory with test instances or path to the test file if a dataset was not specified
-    :param validation:
-        A triples factory with validation instances or path to the validation file if a dataset was not specified
-    :param evaluation_entity_whitelist:
-        Optional restriction of evaluation to triples containing *only* these entities. Useful if the downstream task
-        is only interested in certain entities, but the relational patterns with other entities improve the entity
-        embedding quality. Passed to :func:`~pykeen.pipeline.pipeline`.
-    :param evaluation_relation_whitelist:
-        Optional restriction of evaluation to triples containing *only* these relations. Useful if the downstream task
-        is only interested in certain relation, but the relational patterns with other relations improve the entity
-        embedding quality. Passed to :func:`~pykeen.pipeline.pipeline`.
+    :param dataset: The name of the dataset (a key for the
+        :data:`~pykeen.datasets.dataset_resolver`) or the
+        :class:`~pykeen.datasets.Dataset` instance. Alternatively, the training triples
+        factory (``training``), testing triples factory (``testing``), and validation
+        triples factory (``validation``; optional) can be specified.
+    :param dataset_kwargs: The keyword arguments passed to the dataset upon
+        instantiation
+    :param training: A triples factory with training instances or path to the training
+        file if a a dataset was not specified
+    :param testing: A triples factory with test instances or path to the test file if a
+        dataset was not specified
+    :param validation: A triples factory with validation instances or path to the
+        validation file if a dataset was not specified
+    :param evaluation_entity_whitelist: Optional restriction of evaluation to triples
+        containing *only* these entities. Useful if the downstream task is only
+        interested in certain entities, but the relational patterns with other entities
+        improve the entity embedding quality. Passed to
+        :func:`~pykeen.pipeline.pipeline`.
+    :param evaluation_relation_whitelist: Optional restriction of evaluation to triples
+        containing *only* these relations. Useful if the downstream task is only
+        interested in certain relation, but the relational patterns with other relations
+        improve the entity embedding quality. Passed to
+        :func:`~pykeen.pipeline.pipeline`.
+    :param model: The name of the model or the model class to pass to
+        :func:`~pykeen.pipeline.pipeline`
+    :param model_kwargs: Keyword arguments to pass to the model class on instantiation
+    :param model_kwargs_ranges: Strategies for optimizing the models' hyper-parameters
+        to override the defaults
+    :param loss: The name of the loss or the loss class to pass to
+        :func:`~pykeen.pipeline.pipeline`
+    :param loss_kwargs: Keyword arguments to pass to the loss on instantiation
+    :param loss_kwargs_ranges: Strategies for optimizing the losses' hyper-parameters to
+        override the defaults
+    :param regularizer: The name of the regularizer or the regularizer class to pass to
+        :func:`~pykeen.pipeline.pipeline`
+    :param regularizer_kwargs: Keyword arguments to pass to the regularizer on
+        instantiation
+    :param regularizer_kwargs_ranges: Strategies for optimizing the regularizers'
+        hyper-parameters to override the defaults
+    :param optimizer: The name of the optimizer or the optimizer class. Defaults to
+        :class:`torch.optim.Adagrad`.
+    :param optimizer_kwargs: Keyword arguments to pass to the optimizer on instantiation
+    :param optimizer_kwargs_ranges: Strategies for optimizing the optimizers'
+        hyper-parameters to override the defaults
+    :param lr_scheduler: The name of the lr_scheduler or the lr_scheduler class.
+    :param lr_scheduler_kwargs: Keyword arguments to pass to the lr_scheduler on
+        instantiation
+    :param lr_scheduler_kwargs_ranges: Strategies for optimizing the lr_schedulers'
+        hyper-parameters to override the defaults
+    :param training_loop: The name of the training approach (``'slcwa'`` or ``'lcwa'``)
+        or the training loop class to pass to :func:`~pykeen.pipeline.pipeline`
+    :param training_loop_kwargs: additional keyword-based parameters passed to the
+        training loop upon instantiation.
+    :param negative_sampler: The name of the negative sampler (``'basic'`` or
+        ``'bernoulli'``) or the negative sampler class to pass to
+        :func:`~pykeen.pipeline.pipeline`. Only allowed when training with sLCWA.
+    :param negative_sampler_kwargs: Keyword arguments to pass to the negative sampler
+        class on instantiation
+    :param negative_sampler_kwargs_ranges: Strategies for optimizing the negative
+        samplers' hyper-parameters to override the defaults
+    :param epochs: A shortcut for setting the ``num_epochs`` key in the
+        ``training_kwargs`` dict.
+    :param training_kwargs: Keyword arguments to pass to the training loop's train
+        function on call
+    :param training_kwargs_ranges: Strategies for optimizing the training loops'
+        hyper-parameters to override the defaults. Can not specify ranges for batch size
+        if early stopping is enabled.
+    :param stopper: What kind of stopping to use. Default to no stopping, can be set to
+        'early'.
+    :param stopper_kwargs: Keyword arguments to pass to the stopper upon instantiation.
+    :param evaluator: The name of the evaluator or an evaluator class. Defaults to
+        :class:`~pykeen.evaluation.RankBasedEvaluator`.
+    :param evaluator_kwargs: Keyword arguments to pass to the evaluator on instantiation
+    :param evaluation_kwargs: Keyword arguments to pass to the evaluator's evaluate
+        function on call
+    :param filter_validation_when_testing: If true, during evaluating on the test
+        dataset, validation triples are added to the set of known positive triples,
+        which are filtered out when performing filtered evaluation following the
+        approach described by [bordes2013]_. Defaults to true.
+    :param result_tracker: The ResultsTracker class or name
+    :param result_tracker_kwargs: The keyword arguments passed to the results tracker on
+        instantiation
+    :param metric: The metric to optimize over. Defaults to mean reciprocal rank.
+    :param n_jobs: The number of parallel jobs. If this argument is set to :obj:`-1`,
+        the number is set to CPU counts. If none, defaults to 1.
+    :param save_model_directory: If given, the final model of each trial is saved under
+        this directory.
+    :param storage: the study's storage, cf. :func:`optuna.study.create_study`
+    :param sampler: the sampler, or a hint thereof, cf.
+        :func:`optuna.study.create_study`
+    :param sampler_kwargs: additional keyword-based parameters for the sampler
+    :param pruner: the pruner, or a hint thereof, cf. :func:`optuna.study.create_study`
+    :param pruner_kwargs: additional keyword-based parameters for the pruner
+    :param device: the device to use.
+    :param study_name: the study's name, cf. :func:`optuna.study.create_study`
+    :param direction: The direction of optimization. Because the default metric is mean
+        reciprocal rank, the default direction is ``maximize``. cf.
+        :func:`optuna.study.create_study`
+    :param load_if_exists: whether to load the study if it already exists, cf.
+        :func:`optuna.study.create_study`
+    :param n_trials: the number of trials, cf. :meth:`optuna.study.Study.optimize`.
+    :param timeout: the timeout, cf. :meth:`optuna.study.Study.optimize`.
+    :param gc_after_trial: the garbage collection after trial, cf.
+        :meth:`optuna.study.Study.optimize`.
+    :param n_jobs: the number of jobs, cf. :meth:`optuna.study.Study.optimize`. Defaults
+        to 1.
 
-    :param model:
-        The name of the model or the model class to pass to :func:`~pykeen.pipeline.pipeline`
-    :param model_kwargs:
-        Keyword arguments to pass to the model class on instantiation
-    :param model_kwargs_ranges:
-        Strategies for optimizing the models' hyper-parameters to override
-        the defaults
+    :returns: the optimization result
 
-    :param loss:
-        The name of the loss or the loss class to pass to :func:`~pykeen.pipeline.pipeline`
-    :param loss_kwargs:
-        Keyword arguments to pass to the loss on instantiation
-    :param loss_kwargs_ranges:
-        Strategies for optimizing the losses' hyper-parameters to override
-        the defaults
-
-    :param regularizer:
-        The name of the regularizer or the regularizer class to pass to :func:`~pykeen.pipeline.pipeline`
-    :param regularizer_kwargs:
-        Keyword arguments to pass to the regularizer on instantiation
-    :param regularizer_kwargs_ranges:
-        Strategies for optimizing the regularizers' hyper-parameters to override
-        the defaults
-
-    :param optimizer:
-        The name of the optimizer or the optimizer class. Defaults to :class:`torch.optim.Adagrad`.
-    :param optimizer_kwargs:
-        Keyword arguments to pass to the optimizer on instantiation
-    :param optimizer_kwargs_ranges:
-        Strategies for optimizing the optimizers' hyper-parameters to override
-        the defaults
-
-    :param lr_scheduler:
-        The name of the lr_scheduler or the lr_scheduler class.
-    :param lr_scheduler_kwargs:
-        Keyword arguments to pass to the lr_scheduler on instantiation
-    :param lr_scheduler_kwargs_ranges:
-        Strategies for optimizing the lr_schedulers' hyper-parameters to override the defaults
-
-    :param training_loop:
-        The name of the training approach (``'slcwa'`` or ``'lcwa'``) or the training loop class
-        to pass to :func:`~pykeen.pipeline.pipeline`
-    :param training_loop_kwargs:
-        additional keyword-based parameters passed to the training loop upon instantiation.
-    :param negative_sampler:
-        The name of the negative sampler (``'basic'`` or ``'bernoulli'``) or the negative sampler class
-        to pass to :func:`~pykeen.pipeline.pipeline`. Only allowed when training with sLCWA.
-    :param negative_sampler_kwargs:
-        Keyword arguments to pass to the negative sampler class on instantiation
-    :param negative_sampler_kwargs_ranges:
-        Strategies for optimizing the negative samplers' hyper-parameters to override
-        the defaults
-
-    :param epochs:
-        A shortcut for setting the ``num_epochs`` key in the ``training_kwargs`` dict.
-    :param training_kwargs:
-        Keyword arguments to pass to the training loop's train function on call
-    :param training_kwargs_ranges:
-        Strategies for optimizing the training loops' hyper-parameters to override
-        the defaults. Can not specify ranges for batch size if early stopping is enabled.
-
-    :param stopper:
-        What kind of stopping to use. Default to no stopping, can be set to 'early'.
-    :param stopper_kwargs:
-        Keyword arguments to pass to the stopper upon instantiation.
-
-    :param evaluator:
-        The name of the evaluator or an evaluator class. Defaults to :class:`~pykeen.evaluation.RankBasedEvaluator`.
-    :param evaluator_kwargs:
-        Keyword arguments to pass to the evaluator on instantiation
-    :param evaluation_kwargs:
-        Keyword arguments to pass to the evaluator's evaluate function on call
-    :param filter_validation_when_testing:
-        If true, during evaluating on the test dataset, validation triples are added to the set of known positive
-        triples, which are filtered out when performing filtered evaluation following the approach described by
-        [bordes2013]_. Defaults to true.
-
-    :param result_tracker:
-        The ResultsTracker class or name
-    :param result_tracker_kwargs:
-        The keyword arguments passed to the results tracker on instantiation
-
-    :param metric:
-        The metric to optimize over. Defaults to mean reciprocal rank.
-
-    :param n_jobs: The number of parallel jobs. If this argument is set to :obj:`-1`, the number is
-                set to CPU counts. If none, defaults to 1.
-
-    :param save_model_directory:
-        If given, the final model of each trial is saved under this directory.
-
-    :param storage:
-        the study's storage, cf. :func:`optuna.study.create_study`
-
-    :param sampler:
-        the sampler, or a hint thereof, cf. :func:`optuna.study.create_study`
-    :param sampler_kwargs:
-        additional keyword-based parameters for the sampler
-
-    :param pruner:
-        the pruner, or a hint thereof, cf. :func:`optuna.study.create_study`
-    :param pruner_kwargs:
-        additional keyword-based parameters for the pruner
-
-    :param device:
-        the device to use.
-
-    :param study_name:
-        the study's name, cf. :func:`optuna.study.create_study`
-    :param direction:
-        The direction of optimization. Because the default metric is mean reciprocal rank,
-        the default direction is ``maximize``.
-        cf. :func:`optuna.study.create_study`
-    :param load_if_exists:
-        whether to load the study if it already exists, cf. :func:`optuna.study.create_study`
-
-    :param n_trials:
-        the number of trials, cf. :meth:`optuna.study.Study.optimize`.
-    :param timeout:
-        the timeout, cf. :meth:`optuna.study.Study.optimize`.
-    :param gc_after_trial:
-        the garbage collection after trial, cf. :meth:`optuna.study.Study.optimize`.
-    :param n_jobs:
-        the number of jobs, cf. :meth:`optuna.study.Study.optimize`. Defaults to 1.
-
-    :return:
-        the optimization result
-
-    :raises ValueError:
-        if early stopping is enabled, but the number of epochs is to be optimized, too.
+    :raises ValueError: if early stopping is enabled, but the number of epochs is to be
+        optimized, too.
     """
     if direction is None:
         # TODO: use metric.increasing to determine default direction
@@ -912,20 +871,14 @@ def suggest_kwargs(
     kwargs_ranges: Mapping[str, Any],
     kwargs: Mapping[str, Any] | None = None,
 ) -> Mapping[str, Any]:
-    """
-    Suggest parameters from given dictionaries.
+    """Suggest parameters from given dictionaries.
 
-    :param trial:
-        the optuna trial
-    :param prefix:
-        the prefix to be prepended to the name
-    :param kwargs:
-        a dictionary of fixed parameters
-    :param kwargs_ranges:
-        a dictionary of parameters to be sampled with their ranges.
+    :param trial: the optuna trial
+    :param prefix: the prefix to be prepended to the name
+    :param kwargs: a dictionary of fixed parameters
+    :param kwargs_ranges: a dictionary of parameters to be sampled with their ranges.
 
-    :return:
-        a dictionary with fixed and sampled parameters
+    :returns: a dictionary with fixed and sampled parameters
     """
     _kwargs: dict[str, Any] = {}
     if kwargs:

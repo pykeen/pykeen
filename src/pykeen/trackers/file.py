@@ -52,8 +52,8 @@ class FileResultTracker(ResultTracker):
         """Initialize the tracker.
 
         :param path: The path of the log file.
-        :param name: The default file name for a file if no path is given. If no default is given, the current time is
-            used.
+        :param name: The default file name for a file if no path is given. If no default
+            is given, the current time is used.
         """
         if name is None:
             name = dt.datetime.now().isoformat()  # noqa: DTZ005 -- local time is intended for file names
@@ -89,8 +89,8 @@ class CSVResultTracker(FileResultTracker):
         """Initialize the tracker.
 
         :param path: The path of the log file.
-        :param name: The default file name for a file if no path is given. If no default is given, the current time is
-            used.
+        :param name: The default file name for a file if no path is given. If no default
+            is given, the current time is used.
         :param kwargs: Additional keyword based arguments forwarded to csv.writer.
         """
         super().__init__(path=path, name=name)

@@ -44,7 +44,8 @@ def is_improvement(
     :param best_value: The best value so far.
     :param current_value: The current value.
     :param larger_is_better: Whether a larger value is better.
-    :param relative_delta: A minimum relative improvement until it is considered as an improvement.
+    :param relative_delta: A minimum relative improvement until it is considered as an
+        improvement.
 
     :returns: Whether the current value is better.
     """
@@ -131,8 +132,8 @@ class EarlyStopper(Stopper):
 
     .. note::
 
-        If you want to use inductive modes, then they need to be
-        set during the construction of the ``evaluator``
+        If you want to use inductive modes, then they need to be set during the
+        construction of the ``evaluator``
     """
 
     #: The model
@@ -205,8 +206,9 @@ class EarlyStopper(Stopper):
     def evaluation_loop(self) -> LCWAEvaluationLoop:
         """Return the evaluation loop, which is created lazily on first access.
 
-        Creating the loop builds the filter index over the training and evaluation triples. Doing this lazily avoids
-        paying this cost if the stopper never evaluates, e.g., when ``frequency`` exceeds the number of epochs.
+        Creating the loop builds the filter index over the training and evaluation
+        triples. Doing this lazily avoids paying this cost if the stopper never
+        evaluates, e.g., when ``frequency`` exceeds the number of epochs.
         """
         loop_kwargs = {}
         if "targets" in self.evaluation_kwargs:

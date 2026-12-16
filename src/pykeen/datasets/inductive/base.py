@@ -160,11 +160,14 @@ class LazyInductiveDataset(InductiveDataset):
     ) -> pathlib.Path:
         """Get the appropriate cache root directory.
 
-        :param cache_root: If none is passed, defaults to a subfolder of the PyKEEN home directory defined in
-            :data:`~pykeen.constants.PYKEEN_HOME`. The subfolder is named based on the class inheriting from
+        :param cache_root: If none is passed, defaults to a subfolder of the PyKEEN home
+            directory defined in :data:`~pykeen.constants.PYKEEN_HOME`. The subfolder is
+            named based on the class inheriting from
             :class:`~pykeen.datasets.base.Dataset`.
-        :param version: accepts a string "v1" to "v4" to select among Teru et al inductive datasets
-        :param sep_train_inference: a flag to store training and inference splits in different folders
+        :param version: accepts a string "v1" to "v4" to select among Teru et al
+            inductive datasets
+        :param sep_train_inference: a flag to store training and inference splits in
+            different folders
 
         :returns: A path object for the calculated cache root directory
         """
@@ -190,8 +193,9 @@ class LazyInductiveDataset(InductiveDataset):
 class DisjointInductiveSourceDataset(LazyInductiveDataset):
     """A disjoint inductive dataset specified by paths.
 
-    Contains a lazy reference to a training, inductive inference, inductive testing, and inductive validation dataset.
-    In this dataset, inductive inference is disjoint with the transductive train
+    Contains a lazy reference to a training, inductive inference, inductive testing, and
+    inductive validation dataset. In this dataset, inductive inference is disjoint with
+    the transductive train
     """
 
     def __init__(
@@ -268,8 +272,9 @@ class DisjointInductiveSourceDataset(LazyInductiveDataset):
 class DisjointInductivePathDataset(DisjointInductiveSourceDataset):
     """A disjoint inductive dataset specified by paths.
 
-    Contains a lazy reference to a training, inductive inference, inductive testing, and inductive validation dataset.
-    In this dataset, inductive inference is disjoint with the transductive train
+    Contains a lazy reference to a training, inductive inference, inductive testing, and
+    inductive validation dataset. In this dataset, inductive inference is disjoint with
+    the transductive train
     """
 
     def __init__(
@@ -282,10 +287,14 @@ class DisjointInductivePathDataset(DisjointInductiveSourceDataset):
     ) -> None:
         """Initialize the dataset.
 
-        :param transductive_training_path: Path to the training triples file or training triples file.
-        :param inductive_inference_path: Path to the inductive inference triples file or training triples file.
-        :param inductive_testing_path: Path to the testing triples file or testing triples file.
-        :param inductive_validation_path: Path to the validation triples file or validation triples file.
+        :param transductive_training_path: Path to the training triples file or training
+            triples file.
+        :param inductive_inference_path: Path to the inductive inference triples file or
+            training triples file.
+        :param inductive_testing_path: Path to the testing triples file or testing
+            triples file.
+        :param inductive_validation_path: Path to the validation triples file or
+            validation triples file.
         """
         super().__init__(
             transductive_training_source=SimpleSource(pathlib.Path(transductive_training_path)),
@@ -322,12 +331,14 @@ class UnpackedRemoteDisjointInductiveDataset(DisjointInductiveSourceDataset):
         :param inductive_inference_url: The URL of the inductive inference graph file
         :param inductive_testing_url: The URL of the inductive testing file
         :param inductive_validation_url: The URL of the inductive validation file
-        :param cache_root: An optional directory to store the extracted files. Is none is given, the default PyKEEN
-            directory is used. This is defined either by the environment variable ``PYKEEN_HOME`` or defaults to
-            ``~/.data/pykeen``.
+        :param cache_root: An optional directory to store the extracted files. Is none
+            is given, the default PyKEEN directory is used. This is defined either by
+            the environment variable ``PYKEEN_HOME`` or defaults to ``~/.data/pykeen``.
         :param force: If true, redownload any cached files
-        :param download_kwargs: Keyword arguments to pass to :func:`pystow.utils.download`
-        :param version: accepts a string "v1" to "v4" to select among Teru et al inductive datasets
+        :param download_kwargs: Keyword arguments to pass to
+            :func:`pystow.utils.download`
+        :param version: accepts a string "v1" to "v4" to select among Teru et al
+            inductive datasets
         """
         cache_root_ = self._help_cache(cache_root, version, sep_train_inference=True)
         if download_kwargs is None:

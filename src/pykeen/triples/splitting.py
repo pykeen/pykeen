@@ -79,18 +79,13 @@ def _split_triples(
     sizes: Sequence[int],
     generator: torch.Generator | None = None,
 ) -> Sequence[MappedTriples]:
-    """
-    Randomly split triples into groups of given sizes.
+    """Randomly split triples into groups of given sizes.
 
-    :param mapped_triples: shape: (n, 3)
-        The triples.
-    :param sizes:
-        The sizes.
-    :param generator:
-        The random number generator for reproducible splits.
+    :param mapped_triples: shape: (n, 3) The triples.
+    :param sizes: The sizes.
+    :param generator: The random number generator for reproducible splits.
 
-    :return:
-        The split triples.
+    :returns: The split triples.
     """
     triples_groups = _random_split_tensor(mapped_triples, sizes=sizes, generator=generator)
     logger.info(
@@ -109,23 +104,22 @@ def _get_covered_entities(df: pd.DataFrame, chosen: Collection[int]) -> set[int]
 
 
 def _get_cover_deterministic(triples: MappedTriples) -> BoolTensor:
-    """
-    Get a coverage mask for all entities and relations.
+    """Get a coverage mask for all entities and relations.
 
-    The implementation uses a greedy coverage algorithm for selecting triples. If there are multiple triples to
-    choose, the smaller ID is preferred.
+    The implementation uses a greedy coverage algorithm for selecting triples. If there
+    are multiple triples to choose, the smaller ID is preferred.
 
     1. Select one triple for each relation.
     2. Select one triple for each head entity, which is not yet covered.
     3. Select one triple for each tail entity, which is not yet covered.
 
-    The cover is guaranteed to contain at most $num_relations + num_unique_heads + num_unique_tails$ triples.
+    The cover is guaranteed to contain at most $num_relations + num_unique_heads +
+    num_unique_tails$ triples.
 
-    :param triples: shape: (n, 3)
-        The triples (ID-based).
+    :param triples: shape: (n, 3) The triples (ID-based).
 
-    :return: shape: (n,)
-        A boolean mask indicating whether the triple is part of the cover.
+    :returns: shape: (n,) A boolean mask indicating whether the triple is part of the
+        cover.
     """
     df = pd.DataFrame(data=triples.numpy(), columns=COLUMN_LABELS).reset_index()
 
@@ -148,13 +142,10 @@ class TripleCoverageError(RuntimeError):
     """An exception thrown when not all entities/relations are covered by triples."""
 
     def __init__(self, arr, name: str = "ids"):
-        """
-        Initialize the error.
+        """Initialize the error.
 
-        :param arr: shape: (num_indices,)
-            the array of covering triple IDs
-        :param name:
-            the name to use for creating the error message
+        :param arr: shape: (num_indices,) the array of covering triple IDs
+        :param name: the name to use for creating the error message
         """
         r = sorted((arr < 0).nonzero(as_tuple=False))
         super().__init__(
@@ -172,16 +163,12 @@ def normalize_ratios(
 
     If the sum is smaller than 1, adds (1 - sum)
 
-    :param ratios:
-        The ratios.
-    :param epsilon:
-        A small constant for comparing sum of ratios against 1.
+    :param ratios: The ratios.
+    :param epsilon: A small constant for comparing sum of ratios against 1.
 
-    :return:
-        A sequence of ratios of at least two elements which sums to one.
+    :returns: A sequence of ratios of at least two elements which sums to one.
 
-    :raises ValueError:
-        if the ratio sum is bigger than 1.0
+    :raises ValueError: if the ratio sum is bigger than 1.0
     """
     # Prepare split index
     if isinstance(ratios, int | float):
@@ -204,19 +191,17 @@ def get_absolute_split_sizes(
     n_total: int,
     ratios: Sequence[float],
 ) -> tuple[int, ...]:
-    """
-    Compute absolute sizes of splits from given relative sizes.
+    """Compute absolute sizes of splits from given relative sizes.
 
-    .. note ::
-        This method compensates for rounding errors, and ensures that the absolute sizes sum up to the total number.
+    .. note::
 
-    :param n_total:
-        The total number.
-    :param ratios:
-        The relative ratios (should sum to 1).
+        This method compensates for rounding errors, and ensures that the absolute sizes
+        sum up to the total number.
 
-    :return:
-        The absolute sizes.
+    :param n_total: The total number.
+    :param ratios: The relative ratios (should sum to 1).
+
+    :returns: The absolute sizes.
     """
     # due to rounding errors we might lose a few points, thus we use cumulative ratio
     cum_ratio = np.cumsum(ratios)
@@ -237,18 +222,16 @@ class Cleaner:
         other: MappedTriples,
         random_state: TorchRandomHint,
     ) -> tuple[MappedTriples, MappedTriples]:
-        """
-        Clean up one set of triples with respect to a reference set.
+        """Clean up one set of triples with respect to a reference set.
 
-        :param reference:
-            the reference set of triples, which shall contain triples for all entities
-        :param other:
-            the other set of triples
-        :param random_state:
-            the random state to use, if any randomized operations take place
+        :param reference: the reference set of triples, which shall contain triples for
+            all entities
+        :param other: the other set of triples
+        :param random_state: the random state to use, if any randomized operations take
+            place
 
-        :return:
-            a pair (reference, other), where some triples of other may have been moved into reference
+        :returns: a pair (reference, other), where some triples of other may have been
+            moved into reference
         """
         raise NotImplementedError
 
@@ -267,16 +250,12 @@ class Cleaner:
 
 
 def _prepare_cleanup(training: MappedTriples, testing: MappedTriples) -> BoolTensor:
-    """
-    Calculate a mask for the test triples with triples containing test-only entities or relations.
+    """Calculate a mask for the test triples with triples containing test-only entities or relations.
 
-    :param training: shape: (n, 3)
-        The training triples.
-    :param testing: shape: (m, 3)
-        The testing triples.
+    :param training: shape: (n, 3) The training triples.
+    :param testing: shape: (m, 3) The testing triples.
 
-    :return: shape: (m,)
-        The move mask.
+    :returns: shape: (m,) The move mask.
     """
     # base cases
     if len(testing) == 0:
@@ -306,9 +285,10 @@ class RandomizedCleaner(Cleaner):
     2. Choose a triple to move, recalculate ``move_id_mask``
     3. Continue until ``move_id_mask`` has no true bits
 
-    Repeatedly choosing a uniformly random triple among those which (still) contain an uncovered entity or relation is
-    equivalent to iterating over a random permutation of the initial candidates and moving a triple only if it still
-    contains an uncovered entity or relation at the time it is visited. This implementation uses the latter
+    Repeatedly choosing a uniformly random triple among those which (still) contain an
+    uncovered entity or relation is equivalent to iterating over a random permutation of
+    the initial candidates and moving a triple only if it still contains an uncovered
+    entity or relation at the time it is visited. This implementation uses the latter
     formulation, which requires only a single pass over the candidates.
     """
 
@@ -380,18 +360,15 @@ class Splitter:
     ) -> Sequence[MappedTriples]:
         """Split triples into clean groups.
 
-        This method partitions the triples, i.e., each triple is in exactly one group. Moreover, it ensures that
-        the first group contains all entities at least once.
+        This method partitions the triples, i.e., each triple is in exactly one group.
+        Moreover, it ensures that the first group contains all entities at least once.
 
-        :param mapped_triples: shape: (n, 3)
-            the ID-based triples
-        :param sizes:
-            the absolute number of triples for each split part.
-        :param generator:
-            the random state used for splitting
+        :param mapped_triples: shape: (n, 3) the ID-based triples
+        :param sizes: the absolute number of triples for each split part.
+        :param generator: the random state used for splitting
 
-        :return:
-            a sequence of ID-based triples for each split part. the absolute may be different to ensure the constraint.
+        :returns: a sequence of ID-based triples for each split part. the absolute may
+            be different to ensure the constraint.
         """
         raise NotImplementedError
 
@@ -404,22 +381,18 @@ class Splitter:
     ) -> Sequence[MappedTriples]:
         """Split triples into clean groups.
 
-        :param mapped_triples: shape: (n, 3)
-            the ID-based triples
-        :param random_state:
-            the random state used to shuffle and split the triples
-        :param ratios:
-            There are three options for this argument.
-            First, a float can be given between 0 and 1.0, non-inclusive. The first set of triples will get this
-            ratio and the second will get the rest.
-            Second, a list of ratios can be given for which set in which order should get what ratios as
-            in ``[0.8, 0.1]``.
-            The final ratio can be omitted because that can be calculated.
-            Third, all ratios can be explicitly set in order such as in ``[0.8, 0.1, 0.1]`` where the sum of
-            all ratios is 1.0.
+        :param mapped_triples: shape: (n, 3) the ID-based triples
+        :param random_state: the random state used to shuffle and split the triples
+        :param ratios: There are three options for this argument. First, a float can be
+            given between 0 and 1.0, non-inclusive. The first set of triples will get
+            this ratio and the second will get the rest. Second, a list of ratios can be
+            given for which set in which order should get what ratios as in ``[0.8,
+            0.1]``. The final ratio can be omitted because that can be calculated.
+            Third, all ratios can be explicitly set in order such as in ``[0.8, 0.1,
+            0.1]`` where the sum of all ratios is 1.0.
 
-        :return:
-            A partition of triples, which are split (approximately) according to the ratios.
+        :returns: A partition of triples, which are split (approximately) according to
+            the ratios.
         """
         generator = ensure_torch_random_state(random_state)
         ratios = normalize_ratios(ratios=ratios)
@@ -437,21 +410,20 @@ class Splitter:
 
 
 class CleanupSplitter(Splitter):
-    """
-    The cleanup splitter first randomly splits the triples and then cleans up.
+    """The cleanup splitter first randomly splits the triples and then cleans up.
 
-    In the cleanup process, triples are moved into the train part until all entities occur at least once in train.
+    In the cleanup process, triples are moved into the train part until all entities
+    occur at least once in train.
 
     The splitter supports two variants of cleanup, cf. ``cleaner_resolver``.
     """
 
     def __init__(self, cleaner: HintOrType[Cleaner] = None) -> None:
-        """
-        Initialize the splitter.
+        """Initialize the splitter.
 
-        :param cleaner:
-            the cleanup method to use. Defaults to the fast deterministic cleaner,
-            which may lead to larger deviances between desired and actual triple count.
+        :param cleaner: the cleanup method to use. Defaults to the fast deterministic
+            cleaner, which may lead to larger deviances between desired and actual
+            triple count.
         """
         self.cleaner = cleaner_resolver.make(cleaner)
 
@@ -502,27 +474,23 @@ def split(
 ) -> Sequence[MappedTriples]:
     """Split triples into clean groups.
 
-    :param mapped_triples: shape: (n, 3)
-        The ID-based triples.
-    :param ratios:
-        There are three options for this argument.
-        First, a float can be given between 0 and 1.0, non-inclusive. The first set of triples will get this ratio and
-        the second will get the rest.
-        Second, a list of ratios can be given for which set in which order should get what ratios as in ``[0.8, 0.1]``.
-        The final ratio can be omitted because that can be calculated.
-        Third, all ratios can be explicitly set in order such as in ``[0.8, 0.1, 0.1]`` where the sum of all ratios is
-        1.0.
-    :param random_state:
-        The random state used to shuffle and split the triples.
-    :param randomize_cleanup:
-        If true, uses the non-deterministic method for moving triples to the training set. This has the advantage that
-        it does not necessarily have to move all of them, but it is slightly slower.
-    :param method:
-        The name of the method to use, cf. :data:`splitter_resolver`. Defaults to "coverage", i.e.,
-        :class:`CoverageSplitter`.
+    :param mapped_triples: shape: (n, 3) The ID-based triples.
+    :param ratios: There are three options for this argument. First, a float can be
+        given between 0 and 1.0, non-inclusive. The first set of triples will get this
+        ratio and the second will get the rest. Second, a list of ratios can be given
+        for which set in which order should get what ratios as in ``[0.8, 0.1]``. The
+        final ratio can be omitted because that can be calculated. Third, all ratios can
+        be explicitly set in order such as in ``[0.8, 0.1, 0.1]`` where the sum of all
+        ratios is 1.0.
+    :param random_state: The random state used to shuffle and split the triples.
+    :param randomize_cleanup: If true, uses the non-deterministic method for moving
+        triples to the training set. This has the advantage that it does not necessarily
+        have to move all of them, but it is slightly slower.
+    :param method: The name of the method to use, cf. :data:`splitter_resolver`.
+        Defaults to "coverage", i.e., :class:`CoverageSplitter`.
 
-    :return:
-        A partition of triples, which are split (approximately) according to the ratios.
+    :returns: A partition of triples, which are split (approximately) according to the
+        ratios.
 
     .. code-block:: python
 
@@ -561,21 +529,18 @@ def split_semi_inductive(
 ) -> Sequence[MappedTriples]:
     """Create a semi-inductive split, as defined by [ali2021]_.
 
-    In a semi-inductive split, we first split the entities into training and evaluation entities.
-    The training graph is then composed of all triples involving only training entities.
-    The evaluation graphs are built by looking at the triples that involve exactly one training
-    and one evaluation entity.
+    In a semi-inductive split, we first split the entities into training and evaluation
+    entities. The training graph is then composed of all triples involving only training
+    entities. The evaluation graphs are built by looking at the triples that involve
+    exactly one training and one evaluation entity.
 
-    :param mapped_triples: shape: (n, 3)
-        The ID-based triples.
-    :param ratios:
-        The *entity* split ratio(s).
-    :param random_state:
-        The random state used to shuffle and split the triples.
+    :param mapped_triples: shape: (n, 3) The ID-based triples.
+    :param ratios: The *entity* split ratio(s).
+    :param random_state: The random state used to shuffle and split the triples.
 
-    :return:
-        A partition of triples, which are split (approximately) according to the ratios, stored TriplesFactory's
-        which share everything else with this root triples factory.
+    :returns: A partition of triples, which are split (approximately) according to the
+        ratios, stored TriplesFactory's which share everything else with this root
+        triples factory.
     """
     # normalize input
     generator = ensure_torch_random_state(random_state=random_state)
@@ -615,22 +580,18 @@ def split_fully_inductive(
     """Create a full-inductive split, as defined by [ali2021]_.
 
     In a fully inductive split, we first split the entities into two disjoint sets:
-    training entities and inference entities. We use the induced subgraph of the training entities for training.
-    The triples of the inference graph are then further split into inference triples and evaluation triples.
+    training entities and inference entities. We use the induced subgraph of the
+    training entities for training. The triples of the inference graph are then further
+    split into inference triples and evaluation triples.
 
-    :param mapped_triples: shape: (n, 3)
-        The ID-based triples.
-    :param entity_split_train_ratio:
-        The ratio of entities to use for the training part. The remainder will be used for the
-        inference/evaluation graph.
-    :param evaluation_triples_ratios:
-        The split ratio for the inference graph split.
-    :param random_state:
-        The random state used to shuffle and split the triples.
+    :param mapped_triples: shape: (n, 3) The ID-based triples.
+    :param entity_split_train_ratio: The ratio of entities to use for the training part.
+        The remainder will be used for the inference/evaluation graph.
+    :param evaluation_triples_ratios: The split ratio for the inference graph split.
+    :param random_state: The random state used to shuffle and split the triples.
 
-    :return:
-        A (transductive) training triples factory, the inductive inference triples factory,
-        as well as the evaluation triples factories.
+    :returns: A (transductive) training triples factory, the inductive inference triples
+        factory, as well as the evaluation triples factories.
     """
     # normalize input
     generator = ensure_torch_random_state(random_state=random_state)

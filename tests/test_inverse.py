@@ -357,7 +357,8 @@ def test_filtered_model_inductive_mask(
 ):
     """Test that the co-occurrence mask is computed from the training graph, or the inference graph for evaluation.
 
-    The base model is either instantiated by the filtered model, or an already instantiated model is wrapped.
+    The base model is either instantiated by the filtered model, or an already
+    instantiated model is wrapped.
     """
     # the inference graph has its own (fewer) entities than the training graph
     dataset = create_inductive_dataset(

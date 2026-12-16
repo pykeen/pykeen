@@ -83,73 +83,97 @@ def ablation_pipeline(
 ) -> None:
     """Run ablation study.
 
-    :param datasets: A single or a list of dataset specifications. Datasets can be specified either by name (referring
-        to a single built-in dataset) or as a dictionary with paths for training, validation, and testing.
+    :param datasets: A single or a list of dataset specifications. Datasets can be
+        specified either by name (referring to a single built-in dataset) or as a
+        dictionary with paths for training, validation, and testing.
     :param directory: The directory in which the experimental artifacts will be saved.
     :param models: A model name or list of model names.
     :param losses: A loss function name or list of loss function names.
     :param optimizers: An optimizer name or list of optimizer names.
     :param training_loops: A training loop name or list of training loop names.
     :param epochs: A quick way to set the ``num_epochs`` in the training kwargs.
-    :param use_inverse_triples: Either a boolean for a single entry or a list of booleans.
-    :param regularizers: A regularizer name, list of regularizer names, or None if no regularizer is desired.
-    :param negative_sampler: A negative sampler name, list of regularizer names, or None if no negative sampler is
-        desired. Negative sampling is used only in combination with :class:`~pykeen.training.SLCWATrainingLoop`.
-    :param evaluator: The name of the evaluator to be used. Defaults to rank-based evaluator.
-    :param stopper: The name of the stopper to be used. Defaults to NopStopper which doesn't define a stopping
-        criterion.
-    :param model_to_model_kwargs: A mapping from model name to dictionaries of default keyword arguments for the
-        instantiation of that model.
-    :param model_to_model_kwargs_ranges: A mapping from model name to dictionaries of keyword argument ranges for that
-        model to be used in HPO.
-    :param model_to_loss_to_loss_kwargs: A mapping from model name to a mapping of loss name to a mapping of default
-        keyword arguments for the instantiation of that loss function. This is useful because for some losses, have
-        hyper-parameters such as :class:`~pykeen.losses.MarginRankingLoss`.
-    :param model_to_loss_to_loss_kwargs_ranges: A mapping from model name to a mapping of loss name to a mapping of
-        keyword argument ranges for that loss to be used in HPO.
-    :param model_to_optimizer_to_optimizer_kwargs: A mapping from model name to a mapping of optimizer name to a mapping
-        of default keyword arguments for the instantiation of that optimizer. This is useful because the optimizers,
-        have hyper-parameters such as the learning rate.
-    :param model_to_optimizer_to_optimizer_kwargs_ranges: A mapping from model name to a mapping of optimizer name to a
-        mapping of keyword argument ranges for that optimizer to be used in HPO.
-    :param model_to_regularizer_to_regularizer_kwargs: A mapping from model name to a mapping of regularizer name to a
-        mapping of default keyword arguments for the instantiation of that regularizer. This is useful because the
-        optimizers, have hyper-parameters such as the regularization weight.
-    :param model_to_regularizer_to_regularizer_kwargs_ranges: A mapping from model name to a mapping of regularizer name
-        to a mapping of keyword argument ranges for that regularizer to be used in HPO.
-    :param model_to_negative_sampler_to_negative_sampler_kwargs: A mapping from model name to a mapping of negative
-        sampler name to a mapping of default keyword arguments for the instantiation of that negative sampler. This is
-        useful because the negative samplers, have hyper-parameters such as the number of negatives that should get
-        generated for each positive training example.
-    :param model_to_negative_sampler_to_negative_sampler_kwargs_ranges: A mapping from model name to a mapping of
-        negative sampler name to a mapping of keyword argument ranges for that negative sampler to be used in HPO.
-    :param model_to_training_loop_to_training_loop_kwargs: A mapping from model name to a mapping of training loop name
-        to a mapping of default keyword arguments for the training loop.
-    :param model_to_training_loop_to_training_kwargs: A mapping from model name to a mapping of trainer name to a
-        mapping of default keyword arguments for the training procedure. This is useful because you can set the
-        hyper-parameters such as the number of training epochs and the batch size.
-    :param model_to_training_loop_to_training_kwargs_ranges: A mapping from model name to a mapping of trainer name to a
-        mapping of keyword argument ranges for that trainer to be used in HPO.
+    :param use_inverse_triples: Either a boolean for a single entry or a list of
+        booleans.
+    :param regularizers: A regularizer name, list of regularizer names, or None if no
+        regularizer is desired.
+    :param negative_sampler: A negative sampler name, list of regularizer names, or None
+        if no negative sampler is desired. Negative sampling is used only in combination
+        with :class:`~pykeen.training.SLCWATrainingLoop`.
+    :param evaluator: The name of the evaluator to be used. Defaults to rank-based
+        evaluator.
+    :param stopper: The name of the stopper to be used. Defaults to NopStopper which
+        doesn't define a stopping criterion.
+    :param model_to_model_kwargs: A mapping from model name to dictionaries of default
+        keyword arguments for the instantiation of that model.
+    :param model_to_model_kwargs_ranges: A mapping from model name to dictionaries of
+        keyword argument ranges for that model to be used in HPO.
+    :param model_to_loss_to_loss_kwargs: A mapping from model name to a mapping of loss
+        name to a mapping of default keyword arguments for the instantiation of that
+        loss function. This is useful because for some losses, have hyper-parameters
+        such as :class:`~pykeen.losses.MarginRankingLoss`.
+    :param model_to_loss_to_loss_kwargs_ranges: A mapping from model name to a mapping
+        of loss name to a mapping of keyword argument ranges for that loss to be used in
+        HPO.
+    :param model_to_optimizer_to_optimizer_kwargs: A mapping from model name to a
+        mapping of optimizer name to a mapping of default keyword arguments for the
+        instantiation of that optimizer. This is useful because the optimizers, have
+        hyper-parameters such as the learning rate.
+    :param model_to_optimizer_to_optimizer_kwargs_ranges: A mapping from model name to a
+        mapping of optimizer name to a mapping of keyword argument ranges for that
+        optimizer to be used in HPO.
+    :param model_to_regularizer_to_regularizer_kwargs: A mapping from model name to a
+        mapping of regularizer name to a mapping of default keyword arguments for the
+        instantiation of that regularizer. This is useful because the optimizers, have
+        hyper-parameters such as the regularization weight.
+    :param model_to_regularizer_to_regularizer_kwargs_ranges: A mapping from model name
+        to a mapping of regularizer name to a mapping of keyword argument ranges for
+        that regularizer to be used in HPO.
+    :param model_to_negative_sampler_to_negative_sampler_kwargs: A mapping from model
+        name to a mapping of negative sampler name to a mapping of default keyword
+        arguments for the instantiation of that negative sampler. This is useful because
+        the negative samplers, have hyper-parameters such as the number of negatives
+        that should get generated for each positive training example.
+    :param model_to_negative_sampler_to_negative_sampler_kwargs_ranges: A mapping from
+        model name to a mapping of negative sampler name to a mapping of keyword
+        argument ranges for that negative sampler to be used in HPO.
+    :param model_to_training_loop_to_training_loop_kwargs: A mapping from model name to
+        a mapping of training loop name to a mapping of default keyword arguments for
+        the training loop.
+    :param model_to_training_loop_to_training_kwargs: A mapping from model name to a
+        mapping of trainer name to a mapping of default keyword arguments for the
+        training procedure. This is useful because you can set the hyper-parameters such
+        as the number of training epochs and the batch size.
+    :param model_to_training_loop_to_training_kwargs_ranges: A mapping from model name
+        to a mapping of trainer name to a mapping of keyword argument ranges for that
+        trainer to be used in HPO.
     :param evaluator_kwargs: The keyword arguments passed to the evaluator.
     :param evaluation_kwargs: The keyword arguments passed during evaluation.
     :param stopper_kwargs: The keyword arguments passed to the stopper.
     :param n_trials: Number of HPO trials.
-    :param timeout: The time (seconds) after which the ablation study will be terminated.
+    :param timeout: The time (seconds) after which the ablation study will be
+        terminated.
     :param metric: The metric to optimize during HPO.
-    :param direction: Defines, whether to 'maximize' or 'minimize' the metric during HPO.
+    :param direction: Defines, whether to 'maximize' or 'minimize' the metric during
+        HPO.
     :param sampler: The HPO sampler, it defaults to random search.
-    :param pruner: Defines approach for pruning trials. Per default no pruning is used, i.e., pruner is set to
-        'Nopruner'.
-    :param metadata: A mapping of meta data arguments such as name of the ablation study.
-    :param save_artifacts: Defines, whether each trained model sampled during HPO should be saved.
-    :param move_to_cpu: Defines, whether a replicate of the best model should be moved to CPU.
-    :param dry_run: Defines whether only the configurations for the single experiments should be created without running
-        them.
-    :param best_replicates: Defines how often the final model should be re-trained and evaluated based on the best
-        hyper-parameters enabling to measure the variance in performance.
-    :param discard_replicates: Defines, whether the best model should be discarded after training and evaluation.
-    :param create_unique_subdir: Defines, whether a unique sub-directory for the experimental artifacts should be
-        created. The sub-directory name is defined by the current data + a unique id.
+    :param pruner: Defines approach for pruning trials. Per default no pruning is used,
+        i.e., pruner is set to 'Nopruner'.
+    :param metadata: A mapping of meta data arguments such as name of the ablation
+        study.
+    :param save_artifacts: Defines, whether each trained model sampled during HPO should
+        be saved.
+    :param move_to_cpu: Defines, whether a replicate of the best model should be moved
+        to CPU.
+    :param dry_run: Defines whether only the configurations for the single experiments
+        should be created without running them.
+    :param best_replicates: Defines how often the final model should be re-trained and
+        evaluated based on the best hyper-parameters enabling to measure the variance in
+        performance.
+    :param discard_replicates: Defines, whether the best model should be discarded after
+        training and evaluation.
+    :param create_unique_subdir: Defines, whether a unique sub-directory for the
+        experimental artifacts should be created. The sub-directory name is defined by
+        the current data + a unique id.
     """
     directory = normalize_path(directory, *iter_unique_ids(disable=not create_unique_subdir))
     directories = prepare_ablation(
@@ -256,18 +280,22 @@ def ablation_pipeline_from_config(
 ) -> None:
     """Generate a set of HPO configurations.
 
-    A sample file can be run with``pykeen experiment ablation tests/resources/hpo_complex_nations.json``.
+    A sample file can be run with``pykeen experiment ablation
+    tests/resources/hpo_complex_nations.json``.
 
     :param config: Dictionary defining the ablation studies.
     :param directory: The directory in which the experimental artifacts will be saved.
-    :param dry_run: Defines whether only the configurations for the single experiments should be created without running
-        them.
-    :param best_replicates: Defines how often the final model should be re-trained and evaluated based on the best
-        hyper-parameters enabling to measure the variance in performance.
-    :param save_artifacts: Defines, whether each trained model sampled during HPO should be saved.
-    :param move_to_cpu: Defines, whether a replicate of the best model should be moved to CPU. We recommend to set this
-        flag to 'True' to avoid unnecessary GPU usage.
-    :param discard_replicates: Defines, whether the best model should be discarded after training and evaluation.
+    :param dry_run: Defines whether only the configurations for the single experiments
+        should be created without running them.
+    :param best_replicates: Defines how often the final model should be re-trained and
+        evaluated based on the best hyper-parameters enabling to measure the variance in
+        performance.
+    :param save_artifacts: Defines, whether each trained model sampled during HPO should
+        be saved.
+    :param move_to_cpu: Defines, whether a replicate of the best model should be moved
+        to CPU. We recommend to set this flag to 'True' to avoid unnecessary GPU usage.
+    :param discard_replicates: Defines, whether the best model should be discarded after
+        training and evaluation.
     """
     ablation_pipeline(
         **config,
@@ -288,10 +316,10 @@ def prepare_ablation_from_path(
     """Prepare a set of ablation study directories.
 
     :param path: Path to configuration file defining the ablation studies.
-    :param directory: The directory in which the experimental artifacts (including the ablation configurations) will be
-        saved.
-    :param save_artifacts: Defines, whether the output directories for the trained models sampled during HPO should be
-        created.
+    :param directory: The directory in which the experimental artifacts (including the
+        ablation configurations) will be saved.
+    :param save_artifacts: Defines, whether the output directories for the trained
+        models sampled during HPO should be created.
 
     :returns: pairs of output directories and HPO config paths inside those directories
     """
@@ -309,10 +337,10 @@ def prepare_ablation_from_config(
     """Prepare a set of ablation study directories.
 
     :param config: Dictionary defining the ablation studies.
-    :param directory: The directory in which the experimental artifacts (including the ablation configurations) will be
-        saved.
-    :param save_artifacts: Defines, whether the output directories for the trained models sampled during HPO should be
-        created.
+    :param directory: The directory in which the experimental artifacts (including the
+        ablation configurations) will be saved.
+    :param save_artifacts: Defines, whether the output directories for the trained
+        models sampled during HPO should be created.
 
     :returns: pairs of output directories and HPO config paths inside those directories
     """
@@ -377,70 +405,91 @@ def prepare_ablation(
 ) -> list[tuple[pathlib.Path, pathlib.Path]]:
     """Prepare an ablation directory.
 
-    :param datasets: A single or a list of dataset specifications. Datasets can be specified either by name (referring
-        to a single built-in dataset) or as a dictionary with paths for training, validation, and testing.
+    :param datasets: A single or a list of dataset specifications. Datasets can be
+        specified either by name (referring to a single built-in dataset) or as a
+        dictionary with paths for training, validation, and testing.
     :param models: A model name or list of model names.
     :param losses: A loss function name or list of loss function names.
     :param optimizers: An optimizer name or list of optimizer names.
     :param training_loops: A training loop name or list of training loop names.
     :param epochs: A quick way to set the ``num_epochs`` in the training kwargs.
-    :param use_inverse_triples: Either a boolean for a single entry or a list of booleans.
-    :param regularizers: A regularizer name, list of regularizer names, or None if no regularizer is desired.
-    :param negative_sampler: A negative sampler name, list of regularizer names, or None if no negative sampler is
-        desired. Negative sampling is used only in combination with the pykeen.training.sclwa training loop.
-    :param evaluator: The name of the evaluator to be used. Defaults to rank-based evaluator.
-    :param stopper: The name of the stopper to be used. Defaults to NopStopper which doesn't define a stopping
-        criterion.
-    :param model_to_model_kwargs: A mapping from model name to dictionaries of default keyword arguments for the
-        instantiation of that model.
-    :param model_to_model_kwargs_ranges: A mapping from model name to dictionaries of keyword argument ranges for that
-        model to be used in HPO.
-    :param model_to_loss_to_loss_kwargs: A mapping from model name to a mapping of loss name to a mapping of default
-        keyword arguments for the instantiation of that loss function. This is useful because for some losses, have
-        hyper-parameters such as pykeen.losses.MarginRankingLoss
-    :param model_to_loss_to_loss_kwargs_ranges: A mapping from model name to a mapping of loss name to a mapping of
-        keyword argument ranges for that loss to be used in HPO.
-    :param model_to_optimizer_to_optimizer_kwargs: A mapping from model name to a mapping of optimizer name to a mapping
-        of default keyword arguments for the instantiation of that optimizer. This is useful because the optimizers,
-        have hyper-parameters such as the learning rate.
-    :param model_to_optimizer_to_optimizer_kwargs_ranges: A mapping from model name to a mapping of optimizer name to a
-        mapping of keyword argument ranges for that optimizer to be used in HPO.
-    :param model_to_regularizer_to_regularizer_kwargs: A mapping from model name to a mapping of regularizer name to a
-        mapping of default keyword arguments for the instantiation of that regularizer. This is useful because the
-        optimizers, have hyper-parameters such as the regularization weight.
-    :param model_to_regularizer_to_regularizer_kwargs_ranges: A mapping from model name to a mapping of regularizer name
-        to a mapping of keyword argument ranges for that regularizer to be used in HPO.
-    :param model_to_neg_sampler_to_neg_sampler_kwargs: A mapping from model name to a mapping of negative sampler name
-        to a mapping of default keyword arguments for the instantiation of that negative sampler. This is useful because
-        the negative samplers, have hyper-parameters such as the number of negatives that should get generated for each
-        positive training example.
-    :param model_to_neg_sampler_to_neg_sampler_kwargs_ranges: A mapping from model name to a mapping of negative sampler
-        name to a mapping of keyword argument ranges for that negative sampler to be used in HPO.
-    :param model_to_training_loop_to_training_loop_kwargs: A mapping from model name to a mapping of training loop name
-        to a mapping of default keyword arguments for the training loop.
-    :param model_to_training_loop_to_training_kwargs: A mapping from model name to a mapping of trainer name to a
-        mapping of default keyword arguments for the training procedure. This is useful because you can set the
-        hyper-parameters such as the number of training epochs and the batch size.
-    :param model_to_training_loop_to_training_kwargs_ranges: A mapping from model name to a mapping of trainer name to a
-        mapping of keyword argument ranges for that trainer to be used in HPO.
+    :param use_inverse_triples: Either a boolean for a single entry or a list of
+        booleans.
+    :param regularizers: A regularizer name, list of regularizer names, or None if no
+        regularizer is desired.
+    :param negative_sampler: A negative sampler name, list of regularizer names, or None
+        if no negative sampler is desired. Negative sampling is used only in combination
+        with the pykeen.training.sclwa training loop.
+    :param evaluator: The name of the evaluator to be used. Defaults to rank-based
+        evaluator.
+    :param stopper: The name of the stopper to be used. Defaults to NopStopper which
+        doesn't define a stopping criterion.
+    :param model_to_model_kwargs: A mapping from model name to dictionaries of default
+        keyword arguments for the instantiation of that model.
+    :param model_to_model_kwargs_ranges: A mapping from model name to dictionaries of
+        keyword argument ranges for that model to be used in HPO.
+    :param model_to_loss_to_loss_kwargs: A mapping from model name to a mapping of loss
+        name to a mapping of default keyword arguments for the instantiation of that
+        loss function. This is useful because for some losses, have hyper-parameters
+        such as pykeen.losses.MarginRankingLoss
+    :param model_to_loss_to_loss_kwargs_ranges: A mapping from model name to a mapping
+        of loss name to a mapping of keyword argument ranges for that loss to be used in
+        HPO.
+    :param model_to_optimizer_to_optimizer_kwargs: A mapping from model name to a
+        mapping of optimizer name to a mapping of default keyword arguments for the
+        instantiation of that optimizer. This is useful because the optimizers, have
+        hyper-parameters such as the learning rate.
+    :param model_to_optimizer_to_optimizer_kwargs_ranges: A mapping from model name to a
+        mapping of optimizer name to a mapping of keyword argument ranges for that
+        optimizer to be used in HPO.
+    :param model_to_regularizer_to_regularizer_kwargs: A mapping from model name to a
+        mapping of regularizer name to a mapping of default keyword arguments for the
+        instantiation of that regularizer. This is useful because the optimizers, have
+        hyper-parameters such as the regularization weight.
+    :param model_to_regularizer_to_regularizer_kwargs_ranges: A mapping from model name
+        to a mapping of regularizer name to a mapping of keyword argument ranges for
+        that regularizer to be used in HPO.
+    :param model_to_neg_sampler_to_neg_sampler_kwargs: A mapping from model name to a
+        mapping of negative sampler name to a mapping of default keyword arguments for
+        the instantiation of that negative sampler. This is useful because the negative
+        samplers, have hyper-parameters such as the number of negatives that should get
+        generated for each positive training example.
+    :param model_to_neg_sampler_to_neg_sampler_kwargs_ranges: A mapping from model name
+        to a mapping of negative sampler name to a mapping of keyword argument ranges
+        for that negative sampler to be used in HPO.
+    :param model_to_training_loop_to_training_loop_kwargs: A mapping from model name to
+        a mapping of training loop name to a mapping of default keyword arguments for
+        the training loop.
+    :param model_to_training_loop_to_training_kwargs: A mapping from model name to a
+        mapping of trainer name to a mapping of default keyword arguments for the
+        training procedure. This is useful because you can set the hyper-parameters such
+        as the number of training epochs and the batch size.
+    :param model_to_training_loop_to_training_kwargs_ranges: A mapping from model name
+        to a mapping of trainer name to a mapping of keyword argument ranges for that
+        trainer to be used in HPO.
     :param evaluator_kwargs: The keyword arguments passed to the evaluator.
     :param evaluation_kwargs: The keyword arguments passed during evaluation.
     :param stopper_kwargs: The keyword arguments passed to the stopper.
     :param n_trials: Number of HPO trials.
-    :param timeout: The time (seconds) after which the ablation study will be terminated.
+    :param timeout: The time (seconds) after which the ablation study will be
+        terminated.
     :param metric: The metric to optimize during HPO.
-    :param direction: Defines, whether to 'maximize' or 'minimize' the metric during HPO.
+    :param direction: Defines, whether to 'maximize' or 'minimize' the metric during
+        HPO.
     :param sampler: The HPO sampler, it defaults to random search.
-    :param pruner: Defines approach for pruning trials. Per default no pruning is used, i.e., pruner is set to
-        'Nopruner'.
-    :param metadata: A mapping of meta data arguments such as name of the ablation study.
+    :param pruner: Defines approach for pruning trials. Per default no pruning is used,
+        i.e., pruner is set to 'Nopruner'.
+    :param metadata: A mapping of meta data arguments such as name of the ablation
+        study.
     :param directory: The directory in which the experimental artifacts will be saved.
-    :param save_artifacts: Defines, whether each trained model sampled during HPO should be saved.
+    :param save_artifacts: Defines, whether each trained model sampled during HPO should
+        be saved.
 
     :returns: pairs of output directories and HPO config paths inside those directories.
 
-    :raises ValueError: If the dataset is not specified correctly, i.e., dataset is not of type str, or a dictionary
-        containing the paths to the training, testing, and validation data.
+    :raises ValueError: If the dataset is not specified correctly, i.e., dataset is not
+        of type str, or a dictionary containing the paths to the training, testing, and
+        validation data.
     """
     directory = normalize_path(path=directory)
     datasets = upgrade_to_sequence(datasets)

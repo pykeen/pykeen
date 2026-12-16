@@ -41,8 +41,7 @@ class InvalidRemappingLengthError(ValueError):
     def __init__(self, length: int) -> None:
         """Instantiate the error.
 
-        :param length:
-            The actual length of the remapping.
+        :param length: The actual length of the remapping.
         """
         super().__init__(f"Remapping must have length of three, but has {length}")
 
@@ -55,19 +54,23 @@ def load_triples(
 ) -> LabeledTriples:
     """Load triples saved as tab separated values.
 
-    :param path: The key for the data to be loaded. Typically, this will be a file path ending in ``.tsv`` that points
-        to a file with three columns - the head, relation, and tail. This can also be used to invoke PyKEEN data
-        importer entrypoints (see below).
+    :param path: The key for the data to be loaded. Typically, this will be a file path
+        ending in ``.tsv`` that points to a file with three columns - the head,
+        relation, and tail. This can also be used to invoke PyKEEN data importer
+        entrypoints (see below).
     :param delimiter: The delimiter between the columns in the file
     :param encoding: The encoding for the file. Defaults to utf-8.
-    :param column_remapping: A remapping if the three columns do not follow the order head-relation-tail. For example,
-        if the order is head-tail-relation, pass ``(0, 2, 1)``
+    :param column_remapping: A remapping if the three columns do not follow the order
+        head-relation-tail. For example, if the order is head-tail-relation, pass ``(0,
+        2, 1)``
 
     :returns: A numpy array representing "labeled" triples.
 
-    :raises ValueError: if a column remapping was passed, but it was not a length 3 sequence
+    :raises ValueError: if a column remapping was passed, but it was not a length 3
+        sequence
 
-    Besides TSV handling, PyKEEN does not come with any importers pre-installed. A few can be found at:
+    Besides TSV handling, PyKEEN does not come with any importers pre-installed. A few
+    can be found at:
 
     - :mod:`pybel.io.pykeen`
     - :mod:`bio2bel.io.pykeen`
@@ -116,9 +119,11 @@ def tensor_to_df(
 ) -> pd.DataFrame:
     """Take a tensor of triples and make a pandas dataframe with labels.
 
-    :param tensor: shape: (n, 3) The triples, ID-based and in format (head_id, relation_id, tail_id).
-    :param kwargs: Any additional number of columns. Each column needs to be of shape (n,). Reserved column names:
-        {"head_id", "head_label", "relation_id", "relation_label", "tail_id", "tail_label"}.
+    :param tensor: shape: (n, 3) The triples, ID-based and in format (head_id,
+        relation_id, tail_id).
+    :param kwargs: Any additional number of columns. Each column needs to be of shape
+        (n,). Reserved column names: {"head_id", "head_label", "relation_id",
+        "relation_label", "tail_id", "tail_label"}.
 
     :returns: A dataframe with n rows, and 3 + len(kwargs) columns.
 

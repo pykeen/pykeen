@@ -13,25 +13,25 @@ def simulate_checkpoints(
     keeper: HintOrType[CheckpointKeeper] = None,
     keeper_kwargs: OptionalKwargs = None,
 ) -> None:
-    """
-    Simulate a checkpoint schedule and print information about checkpointing.
+    """Simulate a checkpoint schedule and print information about checkpointing.
 
     .. warning::
-        You cannot easily simulate schedules which depend on training dynamics, e.g., :class:`BestCheckpointSchedule`.
 
-    :param num_epochs:
-        the number of epochs
-    :param schedule:
-        a checkpoint schedule instance or selection, cf. :const:`~pykeen.checkpoints.schedule_resolver`
-    :param schedule_kwargs:
-        additional keyword-based parameters when the schedule needs to instantiated first from a selection,
-        cf. :const:`~pykeen.checkpoints.schedule_resolver`
-    :param keeper:
-        a checkpoint retention policy instance or selection, cf. :const:`~pykeen.checkpoints.keeper_resolver`
-        `None` corresponds to keeping everything that was checkpointed.
-    :param keeper_kwargs:
-        additional keyword-based parameters when the retention policy needs to instantiated first from a selection,
-        cf. :const:`~pykeen.checkpoints.keeper_resolver`
+        You cannot easily simulate schedules which depend on training dynamics, e.g.,
+        :class:`BestCheckpointSchedule`.
+
+    :param num_epochs: the number of epochs
+    :param schedule: a checkpoint schedule instance or selection, cf.
+        :const:`~pykeen.checkpoints.schedule_resolver`
+    :param schedule_kwargs: additional keyword-based parameters when the schedule needs
+        to instantiated first from a selection, cf.
+        :const:`~pykeen.checkpoints.schedule_resolver`
+    :param keeper: a checkpoint retention policy instance or selection, cf.
+        :const:`~pykeen.checkpoints.keeper_resolver` `None` corresponds to keeping
+        everything that was checkpointed.
+    :param keeper_kwargs: additional keyword-based parameters when the retention policy
+        needs to instantiated first from a selection, cf.
+        :const:`~pykeen.checkpoints.keeper_resolver`
     """
     schedule_instance = schedule_resolver.make(schedule, schedule_kwargs)
     keeper_instance = keeper_resolver.make_safe(keeper, keeper_kwargs)
@@ -56,8 +56,7 @@ def final_checkpoints(
     keeper: HintOrType[CheckpointKeeper] = None,
     keeper_kwargs: OptionalKwargs = None,
 ) -> list[int]:
-    """
-    Simulate a checkpoint schedule and return the set of epochs for which a checkpoint remains.
+    """Simulate a checkpoint schedule and return the set of epochs for which a checkpoint remains.
 
     >>> final_checkpoints(50)
     [10, 20, 30, 40, 50]
@@ -68,7 +67,10 @@ def final_checkpoints(
     ...     schedule="union",
     ...     schedule_kwargs=dict(
     ...         bases=["every", "explicit"],
-    ...         bases_kwargs=[dict(frequency=15), dict(steps=[7,])],
+    ...         bases_kwargs=[
+    ...             dict(frequency=15),
+    ...             dict(steps=[7]),
+    ...         ],
     ...     ),
     ... )
     [7, 15, 30, 45]
@@ -89,24 +91,24 @@ def final_checkpoints(
     [20, 40, 50]
 
     .. warning::
-        You cannot easily inspect schedules which depend on training dynamics, e.g., :class:`BestCheckpointSchedule`.
 
-    :param num_epochs:
-        the number of epochs
-    :param schedule:
-        a checkpoint schedule instance or selection, cf. :const:`~pykeen.checkpoints.schedule_resolver`
-    :param schedule_kwargs:
-        additional keyword-based parameters when the schedule needs to instantiated first from a selection,
-        cf. :const:`~pykeen.checkpoints.schedule_resolver`
-    :param keeper:
-        a checkpoint retention policy instance or selection, cf. :const:`~pykeen.checkpoints.keeper_resolver`
-        `None` corresponds to keeping everything that was checkpointed.
-    :param keeper_kwargs:
-        additional keyword-based parameters when the retention policy needs to instantiated first from a selection,
-        cf. :const:`~pykeen.checkpoints.keeper_resolver`
+        You cannot easily inspect schedules which depend on training dynamics, e.g.,
+        :class:`BestCheckpointSchedule`.
 
-    :return:
-        a sorted list of epochs at which a checkpoint remains after clean-up.
+    :param num_epochs: the number of epochs
+    :param schedule: a checkpoint schedule instance or selection, cf.
+        :const:`~pykeen.checkpoints.schedule_resolver`
+    :param schedule_kwargs: additional keyword-based parameters when the schedule needs
+        to instantiated first from a selection, cf.
+        :const:`~pykeen.checkpoints.schedule_resolver`
+    :param keeper: a checkpoint retention policy instance or selection, cf.
+        :const:`~pykeen.checkpoints.keeper_resolver` `None` corresponds to keeping
+        everything that was checkpointed.
+    :param keeper_kwargs: additional keyword-based parameters when the retention policy
+        needs to instantiated first from a selection, cf.
+        :const:`~pykeen.checkpoints.keeper_resolver`
+
+    :returns: a sorted list of epochs at which a checkpoint remains after clean-up.
     """
     schedule_instance = schedule_resolver.make(schedule, schedule_kwargs)
     keeper_instance = keeper_resolver.make_safe(keeper, keeper_kwargs)

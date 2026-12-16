@@ -165,11 +165,13 @@ def _help_reproduce(
     :param directory: Output directory
     :param path: Path to configuration JSON/YAML file
     :param replicates: How many times the experiment should be run
-    :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if training on GPU.
+    :param move_to_cpu: Should the model be moved back to the CPU? Only relevant if
+        training on GPU.
     :param save_replicates: Should the artifacts of the replicates be saved?
     :param file_name: Name of JSON/YAML file (optional)
     :param extra_config: Extra configuration path
-    :param keep_seed: whether to keep a random seed if given as part of the configuration
+    :param keep_seed: whether to keep a random seed if given as part of the
+        configuration
     """
     from pykeen.pipeline import replicate_pipeline_from_path
 
@@ -234,7 +236,8 @@ def ablation(
 ) -> None:
     """Generate a set of HPO configurations.
 
-    A sample file can be run with ``pykeen experiments ablation tests/resources/hpo_complex_nations.json``.
+    A sample file can be run with ``pykeen experiments ablation
+    tests/resources/hpo_complex_nations.json``.
 
     # noqa:DAR101
     """

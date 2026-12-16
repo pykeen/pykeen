@@ -17,8 +17,8 @@ near-identical copies of the same broadcasting, slicing, and repetition logic.
 Both kinds of requests can also be translated between relation ID spaces, cf.
 :class:`~pykeen.inverse.RelationInverter`: :meth:`TargetScoringBatch.to_internal` maps
 the *real* relation IDs of a triples factory to a model's *internal* ones, and
-:meth:`TargetScoringBatch.invert` turns a request into the equivalent one on the
-inverse triples, i.e., $(h, r, t)$ into $(t, r_{inv}, h)$.
+:meth:`TargetScoringBatch.invert` turns a request into the equivalent one on the inverse
+triples, i.e., $(h, r, t)$ into $(t, r_{inv}, h)$.
 """
 
 from __future__ import annotations
@@ -107,7 +107,8 @@ class OptionalIndices(NamedTuple):
 
         :returns: the new indices
 
-        :raises ValueError: if the relation IDs are missing; they would denote *all* internal relations
+        :raises ValueError: if the relation IDs are missing; they would denote *all*
+            internal relations
         """
         if self.relation is None:
             raise ValueError("Cannot convert missing relation IDs; materialize the real relation IDs first.")
@@ -120,8 +121,9 @@ class OptionalIndices(NamedTuple):
 
         :returns: the new indices
 
-        :raises ValueError: if the relation IDs are missing; there is no ID-wise mapping between all
-            internal relations and all of their inverses, which keeps the candidates' order
+        :raises ValueError: if the relation IDs are missing; there is no ID-wise mapping
+            between all internal relations and all of their inverses, which keeps the
+            candidates' order
         """
         if self.relation is None:
             raise ValueError("Cannot invert missing relation IDs; materialize the internal relation IDs first.")
@@ -247,7 +249,8 @@ class TripleScoringBatch(NamedTuple):
 
         :param relation_inverter: the relation inverter defining the ID mapping
 
-        :returns: the new batch; since head and tail are swapped in place, the batch shape is unchanged
+        :returns: the new batch; since head and tail are swapped in place, the batch
+            shape is unchanged
         """
         return self._replace(indices=self.indices.invert(relation_inverter))
 
@@ -297,7 +300,6 @@ class TargetScoringBatch(NamedTuple):
 
         :raises ValueError: if the target is invalid, or if the target IDs do not have a
             usable number of dimensions
-
         """
         if target not in COLUMN_LABELS:
             raise ValueError(f"Unknown target={target}; must be one of {COLUMN_LABELS}")
@@ -368,20 +370,24 @@ class TargetScoringBatch(NamedTuple):
 
         :returns: the new batch
 
-        :raises ValueError: if scoring against *all* relations, cf. :meth:`OptionalIndices.to_internal`
+        :raises ValueError: if scoring against *all* relations, cf.
+            :meth:`OptionalIndices.to_internal`
         """
         return self._replace(indices=self.indices.to_internal(relation_inverter))
 
     def invert(self, relation_inverter: RelationInverter) -> Self:
         r"""Return the equivalent request on the inverse triples, i.e., score $(t, r_{inv}, h)$ instead of $(h, r, t)$.
 
-        Scoring heads becomes scoring tails, and vice versa, with the candidates staying the same.
+        Scoring heads becomes scoring tails, and vice versa, with the candidates staying
+        the same.
 
         :param relation_inverter: the relation inverter defining the ID mapping
 
-        :returns: the new batch; since head and tail are swapped in place, the batch shape is unchanged
+        :returns: the new batch; since head and tail are swapped in place, the batch
+            shape is unchanged
 
-        :raises ValueError: if scoring against *all* relations, cf. :meth:`OptionalIndices.invert`
+        :raises ValueError: if scoring against *all* relations, cf.
+            :meth:`OptionalIndices.invert`
         """
         return self._replace(indices=self.indices.invert(relation_inverter), target=INVERSE_TARGET[self.target])
 

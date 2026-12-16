@@ -70,8 +70,8 @@ class VisionDataset(torch.utils.data.Dataset):
         """Initialize the dataset.
 
         :param images: The images, either as (relative) path, or preprocessed tensors.
-        :param transforms: A sequence of transformations to apply to the images, cf. :mod:`torchvision.transforms`.
-            Defaults to random size crops.
+        :param transforms: A sequence of transformations to apply to the images, cf.
+            :mod:`torchvision.transforms`. Defaults to random size crops.
         :param root: The root directory for images.
         """
         _ensure_vision(self, vision_transforms)
@@ -127,19 +127,25 @@ class VisualRepresentation(Representation):
         """Initialize the representations.
 
         :param images: The images, either as tensors, or paths to image files.
-        :param encoder: The encoder to use. If given as a string, lookup in :mod:`torchvision.models`.
-        :param layer_name: The model's layer name to use for extracting the features, cf.
-            :func:`torchvision.models.feature_extraction.create_feature_extractor`
-        :param max_id: The number of representations. If given, it must match the number of images.
-        :param shape: The shape of an individual representation. If provided, it must match the encoder output dimension
-        :param transforms: Transformations to apply to the images. Notice that stochastic transformations will result in
-            stochastic representations, too.
-        :param encoder_kwargs: Additional keyword-based parameters passed to encoder upon instantiation.
+        :param encoder: The encoder to use. If given as a string, lookup in
+            :mod:`torchvision.models`.
+        :param layer_name: The model's layer name to use for extracting the features,
+            cf. :func:`torchvision.models.feature_extraction.create_feature_extractor`
+        :param max_id: The number of representations. If given, it must match the number
+            of images.
+        :param shape: The shape of an individual representation. If provided, it must
+            match the encoder output dimension
+        :param transforms: Transformations to apply to the images. Notice that
+            stochastic transformations will result in stochastic representations, too.
+        :param encoder_kwargs: Additional keyword-based parameters passed to encoder
+            upon instantiation.
         :param batch_size: The batch size to use during encoding.
         :param trainable: Whether the encoder should be trainable.
-        :param kwargs: Additional keyword-based parameters passed to :class:`~pykeen.nn.representation.Representation`.
+        :param kwargs: Additional keyword-based parameters passed to
+            :class:`~pykeen.nn.representation.Representation`.
 
-        :raises ValueError: If `max_id` is provided and does not match the number of images.
+        :raises ValueError: If `max_id` is provided and does not match the number of
+            images.
         """
         _ensure_vision(self, models)
         self.images = VisionDataset(images=images, transforms=transforms)
@@ -179,7 +185,8 @@ class VisualRepresentation(Representation):
     ) -> FloatTensor:
         """Encode images with the given encoder and pooling methods.
 
-        :param images: shape: ``(batch_size, num_channels, height, width)`` A batch of images.
+        :param images: shape: ``(batch_size, num_channels, height, width)`` A batch of
+            images.
         :param encoder: The encoder, returning a dictionary with key "features".
         :param pool: The pooling method to use.
 
@@ -203,7 +210,8 @@ class VisualRepresentation(Representation):
 class WikidataVisualRepresentation(BackfillRepresentation):
     """Visual representations obtained from Wikidata and encoded with a vision encoder.
 
-    If no image could be found for a certain Wikidata ID, a plain (trainable) embedding will be used instead.
+    If no image could be found for a certain Wikidata ID, a plain (trainable) embedding
+    will be used instead.
 
     Example usage
 
@@ -224,10 +232,12 @@ class WikidataVisualRepresentation(BackfillRepresentation):
         """Initialize the representation.
 
         :param wikidata_ids: The Wikidata IDs.
-        :param max_id: The total number of IDs. If provided, must match the length of ``wikidata_ids``.
+        :param max_id: The total number of IDs. If provided, must match the length of
+            ``wikidata_ids``.
         :param image_kwargs: Keyword-based parameters passed to
             :meth:`~pykeen.nn.vision.WikidataImageCache.get_image_paths`.
-        :param cache: A pre-instantiated image cache. If None, :class:`~pykeen.nn.vision.WikidataImageCache` is used.
+        :param cache: A pre-instantiated image cache. If None,
+            :class:`~pykeen.nn.vision.WikidataImageCache` is used.
         :param kwargs: Additional keyword-based parameters passed to
             :class:`~pykeen.nn.vision.representation.VisualRepresentation`.
 
@@ -254,7 +264,8 @@ class WikidataVisualRepresentation(BackfillRepresentation):
         """Prepare a visual representations for Wikidata entities from a triples factory.
 
         :param triples_factory: The triples factory.
-        :param for_entities: Whether to create the initializer for entities (or relations).
+        :param for_entities: Whether to create the initializer for entities (or
+            relations).
         :param kwargs: Additional keyword-based arguments passed to
             :class:`~pykeen.nn.vision.representation.WikidataVisualRepresentation`.
 
@@ -277,7 +288,8 @@ class WikidataVisualRepresentation(BackfillRepresentation):
         """Prepare representations from a dataset.
 
         :param dataset: The dataset; needs to have Wikidata IDs as entity names.
-        :param for_entities: Whether to create the initializer for entities (or relations).
+        :param for_entities: Whether to create the initializer for entities (or
+            relations).
         :param kwargs: Additional keyword-based arguments passed to
             :class:`~pykeen.nn.vision.representation.WikidataVisualRepresentation`.
 

@@ -33,12 +33,14 @@ def softmax(
 ) -> torch.Tensor:
     r"""Compute a sparsely evaluated softmax.
 
-    Given a value tensor :attr:`src`, this function first groups the values along the given dimension based on the
-    indices specified in :attr:`index`, and then proceeds to compute the softmax individually for each group.
+    Given a value tensor :attr:`src`, this function first groups the values along the
+    given dimension based on the indices specified in :attr:`index`, and then proceeds
+    to compute the softmax individually for each group.
 
     :param src: The source tensor.
     :param index: The indices of elements for applying the softmax.
-    :param num_nodes: The number of nodes, i.e., :obj:`max_val + 1` of :attr:`index`. (default: :obj:`None`)
+    :param num_nodes: The number of nodes, i.e., :obj:`max_val + 1` of :attr:`index`.
+        (default: :obj:`None`)
     :param dim: The dimension along which to compute the softmax.
 
     :returns: The softmax-ed tensor.
@@ -161,8 +163,10 @@ class AttentionEdgeWeighting(EdgeWeighting):
     ):
         """Initialize the module.
 
-        :param message_dim: >0 the message dimension. has to be divisible by num_heads .. todo:: change to
-            multiplicative instead of divisive to make this easier to use
+        :param message_dim: >0 the message dimension. has to be divisible by num_heads
+            .. todo:: change to multiplicative instead of divisive to make this easier
+
+            to use
         :param num_heads: >0 the number of attention heads
         :param dropout: the attention dropout
 

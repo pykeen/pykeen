@@ -52,22 +52,15 @@ def _common(
     merge_subsets: bool = True,
     add_labels: bool = True,
 ) -> pd.DataFrame:
-    """
-    Execute triple analysis over a dataset.
+    """Execute triple analysis over a dataset.
 
-    :param dataset:
-        The dataset.
-    :param triple_func:
-        The analysis function on the triples.
-    :param merge_sides:
-        Whether to merge sides, i.e., entity positions: head vs. tail.
-    :param merge_subsets:
-        Whether to merge subsets, i.e., train/validation/test.
-    :param add_labels:
-        Whether to add entity / relation labels.
+    :param dataset: The dataset.
+    :param triple_func: The analysis function on the triples.
+    :param merge_sides: Whether to merge sides, i.e., entity positions: head vs. tail.
+    :param merge_subsets: Whether to merge subsets, i.e., train/validation/test.
+    :param add_labels: Whether to add entity / relation labels.
 
-    :return:
-        An aggregated dataframe.
+    :returns: An aggregated dataframe.
     """
     # compute over all triples
     data = []
@@ -112,17 +105,12 @@ def get_relation_count_df(
 ) -> pd.DataFrame:
     """Create a dataframe with relation counts.
 
-    :param dataset:
-        The dataset.
-    :param add_labels:
-        Whether to add relation labels to the dataframe.
-    :param merge_subsets:
-        Whether to merge subsets, i.e., train/validation/test.
-    :param add_labels:
-        Whether to add entity / relation labels.
+    :param dataset: The dataset.
+    :param add_labels: Whether to add relation labels to the dataframe.
+    :param merge_subsets: Whether to merge subsets, i.e., train/validation/test.
+    :param add_labels: Whether to add entity / relation labels.
 
-    :return:
-        A dataframe with columns (relation_id, count, relation_label?, subset?)
+    :returns: A dataframe with columns (relation_id, count, relation_label?, subset?)
     """
     return _common(
         dataset=dataset,
@@ -140,17 +128,12 @@ def get_entity_count_df(
 ) -> pd.DataFrame:
     """Create a dataframe with entity counts.
 
-    :param dataset:
-        The dataset.
-    :param merge_sides:
-        Whether to merge sides, i.e., entity positions: head vs. tail.
-    :param merge_subsets:
-        Whether to merge subsets, i.e., train/validation/test.
-    :param add_labels:
-        Whether to add entity / relation labels.
+    :param dataset: The dataset.
+    :param merge_sides: Whether to merge sides, i.e., entity positions: head vs. tail.
+    :param merge_subsets: Whether to merge subsets, i.e., train/validation/test.
+    :param add_labels: Whether to add entity / relation labels.
 
-    :return:
-        A dataframe with one row per entity.
+    :returns: A dataframe with one row per entity.
     """
     return _common(
         dataset=dataset,
@@ -169,20 +152,15 @@ def get_entity_relation_co_occurrence_df(
 ) -> pd.DataFrame:
     """Create a dataframe of entity/relation co-occurrence.
 
-    This information can be seen as a form of pseudo-typing, e.g. entity A is something which can be a head of
-    `born_in`.
+    This information can be seen as a form of pseudo-typing, e.g. entity A is something
+    which can be a head of `born_in`.
 
-    :param dataset:
-        The dataset.
-    :param merge_sides:
-        Whether to merge sides, i.e., entity positions: head vs. tail.
-    :param merge_subsets:
-        Whether to merge subsets, i.e., train/validation/test.
-    :param add_labels:
-        Whether to add entity / relation labels.
+    :param dataset: The dataset.
+    :param merge_sides: Whether to merge sides, i.e., entity positions: head vs. tail.
+    :param merge_subsets: Whether to merge subsets, i.e., train/validation/test.
+    :param add_labels: Whether to add entity / relation labels.
 
-    :return:
-        A dataframe of entity-relation pairs with their occurrence count.
+    :returns: A dataframe of entity-relation pairs with their occurrence count.
     """
     return _common(
         dataset=dataset,
@@ -203,11 +181,11 @@ def get_relation_pattern_types_df(
     force: bool = False,
     add_labels: bool = True,
 ) -> pd.DataFrame:
-    r"""
-    Categorize relations based on patterns from RotatE [sun2019]_.
+    r"""Categorize relations based on patterns from RotatE [sun2019]_.
 
-    The relation classifications are based upon checking whether the corresponding rules hold with sufficient support
-    and confidence. By default, we do not require a minimum support, however, a relatively high confidence.
+    The relation classifications are based upon checking whether the corresponding rules
+    hold with sufficient support and confidence. By default, we do not require a minimum
+    support, however, a relatively high confidence.
 
     The following five non-exclusive classes for relations are considered:
 
@@ -217,47 +195,47 @@ def get_relation_pattern_types_df(
     - implication
     - composition
 
-    This method generally follows the terminology of association rule mining. The patterns are expressed as
+    This method generally follows the terminology of association rule mining. The
+    patterns are expressed as
 
-    .. math ::
+    .. math::
 
         X_1 \land \cdot \land X_k \implies Y
 
-    where $X_i$ is of the form $r_i(h_i, t_i)$, and some of the $h_i / t_i$ might re-occur in other atoms.
-    The *support* of a pattern is the number of distinct instantiations of the variables shared by the left- and
-    right-hand side, i.e., the distinct $(x, y)$ pairs for symmetry, anti-symmetry, inversion, and implication, and
-    the distinct $(x, z)$ pairs for composition (where the intermediate entity $y$ is projected out).
-    The *confidence* is the proportion of these instantiations where the right-hand side is also true.
+    where $X_i$ is of the form $r_i(h_i, t_i)$, and some of the $h_i / t_i$ might
+    re-occur in other atoms. The *support* of a pattern is the number of distinct
+    instantiations of the variables shared by the left- and right-hand side, i.e., the
+    distinct $(x, y)$ pairs for symmetry, anti-symmetry, inversion, and implication, and
+    the distinct $(x, z)$ pairs for composition (where the intermediate entity $y$ is
+    projected out). The *confidence* is the proportion of these instantiations where the
+    right-hand side is also true.
 
-    .. note ::
+    .. note::
 
-        With the default ``min_support=0``, patterns supported by very few pairs, e.g., a single triple, can reach a
-        confidence of 1.0 and thus pass the confidence threshold. Consider setting a minimum support, in particular
-        for small or dense datasets, such as :class:`~pykeen.datasets.Nations`.
+        With the default ``min_support=0``, patterns supported by very few pairs, e.g.,
+        a single triple, can reach a confidence of 1.0 and thus pass the confidence
+        threshold. Consider setting a minimum support, in particular for small or dense
+        datasets, such as :class:`~pykeen.datasets.Nations`.
 
-    :param dataset:
-        The dataset to investigate.
-    :param min_support:
-        A minimum support for patterns. Defaults to 0, i.e., no filtering by support; see the note above.
-    :param min_confidence:
-        A minimum confidence for the tested patterns.
-    :param drop_confidence:
-        Whether to drop the support/confidence information from the result frame, and also drop duplicates.
-    :param parts:
-        Only use certain parts of the dataset, e.g., train triples. Defaults to using all triples, i.e.
-        {"training", "validation", "testing}.
-    :param force:
-        Whether to enforce re-calculation even if a cached version is available.
-    :param add_labels:
-        Whether to add relation labels (if available).
+    :param dataset: The dataset to investigate.
+    :param min_support: A minimum support for patterns. Defaults to 0, i.e., no
+        filtering by support; see the note above.
+    :param min_confidence: A minimum confidence for the tested patterns.
+    :param drop_confidence: Whether to drop the support/confidence information from the
+        result frame, and also drop duplicates.
+    :param parts: Only use certain parts of the dataset, e.g., train triples. Defaults
+        to using all triples, i.e. {"training", "validation", "testing}.
+    :param force: Whether to enforce re-calculation even if a cached version is
+        available.
+    :param add_labels: Whether to add relation labels (if available).
 
-    .. warning ::
+    .. warning::
 
-        If you intend to use the relation categorization as input to your model, or hyper-parameter selection, do *not*
-        include testing triples to avoid leakage!
+        If you intend to use the relation categorization as input to your model, or
+        hyper-parameter selection, do *not* include testing triples to avoid leakage!
 
-    :return:
-        A dataframe with columns {"relation_id", "pattern", "support"?, "confidence"?}.
+    :returns: A dataframe with columns {"relation_id", "pattern", "support"?,
+        "confidence"?}.
     """
     # TODO: Merge with _common?
     parts = _normalize_parts(dataset, parts)
@@ -307,32 +285,30 @@ def get_relation_cardinality_types_df(
     parts: Collection[str] | None = None,
     add_labels: bool = True,
 ) -> pd.DataFrame:
-    r"""
-    Determine the relation cardinality types.
+    r"""Determine the relation cardinality types.
 
     The possible types are given in relation_cardinality_types.
 
-    .. note ::
+    .. note::
+
         In the current implementation, we have by definition
 
-        .. math ::
+        .. math::
+
             1 = \sum_{type} conf(relation, type)
 
-    .. note ::
-       These relation types are also mentioned in [wang2014]_. However, the paper does not provide any details on
-       their definition, nor is any code provided. Thus, their exact procedure is unknown and may not coincide with this
-       implementation.
+    .. note::
 
-    :param dataset:
-        The dataset to investigate.
-    :param parts:
-        Only use certain parts of the dataset, e.g., train triples. Defaults to using all triples, i.e.
-        {"training", "validation", "testing}.
-    :param add_labels:
-        Whether to add relation labels (if available).
+        These relation types are also mentioned in [wang2014]_. However, the paper does
+        not provide any details on their definition, nor is any code provided. Thus,
+        their exact procedure is unknown and may not coincide with this implementation.
 
-    :return:
-        A dataframe with columns ( relation_id | relation_type )
+    :param dataset: The dataset to investigate.
+    :param parts: Only use certain parts of the dataset, e.g., train triples. Defaults
+        to using all triples, i.e. {"training", "validation", "testing}.
+    :param add_labels: Whether to add relation labels (if available).
+
+    :returns: A dataframe with columns ( relation_id | relation_type )
     """
     # TODO: Consider merging with other analysis methods
     parts = _normalize_parts(dataset=dataset, parts=parts)
@@ -350,19 +326,15 @@ def get_relation_injectivity_df(
     parts: Collection[str] | None = None,
     add_labels: bool = True,
 ) -> pd.DataFrame:
-    """
-    Calculate "soft" injectivity scores for each relation.
+    """Calculate "soft" injectivity scores for each relation.
 
-    :param dataset:
-        The dataset to investigate.
-    :param parts:
-        Only use certain parts of the dataset, e.g., train triples. Defaults to using all triples, i.e.
-        {"training", "validation", "testing}.
-    :param add_labels:
-        Whether to add relation labels (if available).
+    :param dataset: The dataset to investigate.
+    :param parts: Only use certain parts of the dataset, e.g., train triples. Defaults
+        to using all triples, i.e. {"training", "validation", "testing}.
+    :param add_labels: Whether to add relation labels (if available).
 
-    :return:
-        A dataframe with one row per relation, its number of occurrences and head / tail injectivity scores.
+    :returns: A dataframe with one row per relation, its number of occurrences and head
+        / tail injectivity scores.
     """
     # TODO: Consider merging with other analysis methods
     parts = _normalize_parts(dataset=dataset, parts=parts)
@@ -380,24 +352,21 @@ def get_relation_functionality_df(
     parts: Collection[str] | None = None,
     add_labels: bool = True,
 ) -> pd.DataFrame:
-    """
-    Calculate the functionality and inverse functionality score per relation.
+    """Calculate the functionality and inverse functionality score per relation.
 
-    The (inverse) functionality was proposed in [wang2018]_. It is defined as the number of unique head (tail) entities
-    divided by the of triples in which the relation occurs. Thus, its value range is [0, 1]. Smaller values indicate
-    that entities usually have more than one outgoing (incoming) triple with the corresponding relation type. Hence,
-    the score is related to the relation cardinality types.
+    The (inverse) functionality was proposed in [wang2018]_. It is defined as the number
+    of unique head (tail) entities divided by the of triples in which the relation
+    occurs. Thus, its value range is [0, 1]. Smaller values indicate that entities
+    usually have more than one outgoing (incoming) triple with the corresponding
+    relation type. Hence, the score is related to the relation cardinality types.
 
-    :param dataset:
-        The dataset to investigate.
-    :param parts:
-        Only use certain parts of the dataset, e.g., train triples. Defaults to using all triples, i.e.
-        {"training", "validation", "testing}.
-    :param add_labels:
-        Whether to add relation labels (if available).
+    :param dataset: The dataset to investigate.
+    :param parts: Only use certain parts of the dataset, e.g., train triples. Defaults
+        to using all triples, i.e. {"training", "validation", "testing}.
+    :param add_labels: Whether to add relation labels (if available).
 
-    :return:
-        A dataframe with columns (relation_id | functionality | inverse functionality)
+    :returns: A dataframe with columns (relation_id | functionality | inverse
+        functionality)
     """
     # TODO: Consider merging with other analysis methods
     parts = _normalize_parts(dataset=dataset, parts=parts)

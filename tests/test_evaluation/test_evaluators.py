@@ -20,11 +20,17 @@ from more_itertools import pairwise
 from pykeen.constants import COLUMN_LABELS
 from pykeen.datasets import Nations
 from pykeen.evaluation import Evaluator, MetricResults, OGBEvaluator, RankBasedEvaluator, RankBasedMetricResults
-from pykeen.evaluation.classification_evaluator import ClassificationEvaluator, ClassificationMetricResults
+from pykeen.evaluation.classification_evaluator import (
+    ClassificationEvaluator,
+    ClassificationMetricResults,
+    _iter_scores,
+)
 from pykeen.evaluation.evaluator import (
     _optimal_batch_size_group_id,
     create_dense_positive_mask_,
     create_sparse_positive_filter_,
+    create_sparse_positive_relation_filter_,
+    evaluate,
     filter_scores_,
     get_candidate_set_size,
     prepare_filter_triples,
@@ -33,6 +39,7 @@ from pykeen.evaluation.rank_based_evaluator import (
     MacroRankBasedEvaluator,
     RankBasedMetricKey,
     SampledRankBasedEvaluator,
+    _iter_ranks,
     sample_negatives,
     summarize_values,
 )
@@ -311,8 +318,9 @@ def test_macro_finalize_multi_unique_keys():
 def test_macro_finalize_multi_uses_weights():
     """Test that the macro bootstrap is centered around the macro-, not the micro-averaged value.
 
-    40 triples share a single key and have rank 1; 10 triples have unique keys and the worst rank (10). Thus, the
-    micro-averaged MRR is (40 + 10 * 0.1) / 50 = 0.82, while the macro-averaged MRR is (1 + 10 * 0.1) / 11 = 2 / 11.
+    40 triples share a single key and have rank 1; 10 triples have unique keys and the
+    worst rank (10). Thus, the micro-averaged MRR is (40 + 10 * 0.1) / 50 = 0.82, while
+    the macro-averaged MRR is (1 + 10 * 0.1) / 11 = 2 / 11.
     """
     num_entities = 10
     true_ranks = [1] * 40 + [num_entities] * 10
@@ -409,6 +417,34 @@ class EvaluatorUtilsTests(unittest.TestCase):
         for batch_id, entity_id in sparse_positives:
             same = batch[batch_id, 1:]
             assert (int(entity_id), *tuple(map(int, same))) in triples
+
+    def test_create_sparse_positive_filter_relation(self):
+        """Test relation-based filtering against a brute-force reference."""
+        batch_size = 8
+        all_triples = Nations().training.mapped_triples
+        batch = all_triples[:batch_size, :]
+
+        positives = create_sparse_positive_relation_filter_(hrt_batch=batch, all_pos_triples=all_triples)
+
+        triples = {tuple(map(int, t)) for t in all_triples.tolist()}
+        expected = {
+            (i, r)
+            for i, (h, _, t) in enumerate(batch.tolist())
+            for r in range(int(all_triples[:, 1].max()) + 1)
+            if (h, r, t) in triples
+        }
+        assert {tuple(map(int, x)) for x in positives.tolist()} == expected
+        # each batch triple is itself a positive
+        assert all((i, int(r)) in expected for i, r in enumerate(batch[:, 1]))
+
+    def test_create_sparse_positive_filter_invalid_column(self):
+        """Test that relation column is rejected by the head/tail filter."""
+        with pytest.raises(ValueError, match="filter_col"):
+            create_sparse_positive_filter_(
+                hrt_batch=torch.zeros(1, 3, dtype=torch.long),
+                all_pos_triples=torch.zeros(1, 3, dtype=torch.long),
+                filter_col=1,  # type: ignore[arg-type]
+            )
 
     def test_create_dense_positive_mask_(self):
         """Test method create_dense_positive_mask_."""
@@ -530,6 +566,128 @@ class EvaluatorUtilsTests(unittest.TestCase):
         # Assert correct filtering
         assert (old_tail_scores[~exp_tail_filter_mask] == filtered_tail_scores[~exp_tail_filter_mask]).all()
         assert not torch.isfinite(filtered_tail_scores[exp_tail_filter_mask]).any()
+
+    def test_evaluate_relation_between_entity_targets(self):
+        """Test relation prediction in between head and tail prediction, with an entity restriction."""
+        training = Nations().training
+        all_pos_triples = training.mapped_triples
+        batch = all_pos_triples[:4]
+        evaluator = unittest.mock.Mock(spec=Evaluator, filtered=True, requires_positive_mask=True)
+        restrict_entities_to = torch.arange(training.num_entities - 1)
+
+        evaluate(
+            evaluator=evaluator,
+            mapped_triples=batch,
+            batch_size=batch.shape[0],
+            slice_size=max(training.num_entities, training.num_relations),
+            progress_bar=unittest.mock.Mock(),
+            targets=(LABEL_HEAD, LABEL_RELATION, LABEL_TAIL),
+            model=FixedModel(triples_factory=training),
+            all_pos_triples=all_pos_triples,
+            restrict_entities_to=restrict_entities_to,
+            mode=None,
+        )
+
+        # the entity restriction is applied to head and tail prediction, but not to relation prediction
+        expected_num_columns = {
+            LABEL_HEAD: len(restrict_entities_to),
+            LABEL_RELATION: training.num_relations,
+            LABEL_TAIL: len(restrict_entities_to),
+        }
+        calls = {call.kwargs["target"]: call.kwargs for call in evaluator.process_scores_.call_args_list}
+        assert set(calls) == set(expected_num_columns)
+        for target, num_columns in expected_num_columns.items():
+            assert calls[target]["scores"].shape == (batch.shape[0], num_columns)
+            assert calls[target]["dense_positive_mask"].shape == (batch.shape[0], num_columns)
+
+        # for relation prediction, every positive (h, r', t) is marked in the mask
+        positives = {tuple(t) for t in all_pos_triples.tolist()}
+        expected_mask = torch.as_tensor(
+            [[(h, r, t) in positives for r in range(training.num_relations)] for h, _, t in batch.tolist()]
+        )
+        assert torch.equal(calls[LABEL_RELATION]["dense_positive_mask"].bool(), expected_mask)
+
+
+class IterRanksTests(unittest.TestCase):
+    """Tests for the aggregation of ranks across targets in :func:`_iter_ranks`."""
+
+    @staticmethod
+    def _packs(targets: Collection[Target], weighted: bool = False) -> dict[tuple[ExtendedTarget, str], np.ndarray]:
+        generator = np.random.default_rng(seed=0)
+        sizes = {LABEL_HEAD: 3, LABEL_TAIL: 4, LABEL_RELATION: 5}
+        ranks = {
+            (target, rank_type): [generator.integers(1, 10, size=sizes[target]).astype(float)]
+            for target in targets
+            for rank_type in RANK_TYPES
+        }
+        num_candidates = {target: [np.full(sizes[target], fill_value=10)] for target in targets}
+        weights = {target: [generator.random(size=sizes[target])] for target in targets} if weighted else None
+        packs = list(_iter_ranks(ranks=ranks, num_candidates=num_candidates, weights=weights))
+        keys = [(pack.target, pack.rank_type) for pack in packs]
+        assert len(keys) == len(set(keys)), "each (target, rank_type) must be yielded once"
+        for pack in packs:
+            assert len(pack.ranks) == len(pack.num_candidates)
+            if weighted:
+                assert pack.weights is not None
+                assert len(pack.weights) == len(pack.ranks)
+        return {(pack.target, pack.rank_type): pack.ranks for pack in packs}
+
+    def test_both_excludes_relation(self):
+        """Test that the combined side contains head and tail ranks, but not relation ranks."""
+        for weighted in (False, True):
+            with self.subTest(weighted=weighted):
+                packs = self._packs(targets=(LABEL_HEAD, LABEL_TAIL, LABEL_RELATION), weighted=weighted)
+                for rank_type in RANK_TYPES:
+                    assert (LABEL_RELATION, rank_type) in packs
+                    expected = np.concatenate([packs[LABEL_HEAD, rank_type], packs[LABEL_TAIL, rank_type]])
+                    assert sorted(packs[SIDE_BOTH, rank_type]) == sorted(expected)
+
+    def test_relation_only_has_no_both(self):
+        """Test that relation-only evaluation yields no combined side."""
+        packs = self._packs(targets=(LABEL_RELATION,))
+        assert {target for target, _ in packs} == {LABEL_RELATION}
+
+    def test_single_entity_side(self):
+        """Test that the combined side equals the single entity side if only one is evaluated."""
+        packs = self._packs(targets=(LABEL_TAIL, LABEL_RELATION))
+        for rank_type in RANK_TYPES:
+            assert sorted(packs[SIDE_BOTH, rank_type]) == sorted(packs[LABEL_TAIL, rank_type])
+
+
+class IterScoresTests(unittest.TestCase):
+    """Tests for the aggregation of scores across targets in :func:`_iter_scores`."""
+
+    @staticmethod
+    def _packs(targets: Collection[Target]) -> dict[ExtendedTarget, tuple[np.ndarray, np.ndarray]]:
+        generator = np.random.default_rng(seed=0)
+        num_keys = {LABEL_HEAD: 2, LABEL_TAIL: 3, LABEL_RELATION: 4}
+        num_candidates = {LABEL_HEAD: 5, LABEL_TAIL: 5, LABEL_RELATION: 7}
+        all_scores = {
+            target: {(i, 0): generator.random(size=num_candidates[target]) for i in range(num_keys[target])}
+            for target in targets
+        }
+        all_positives = {
+            target: {key: generator.random(size=value.shape) < 0.5 for key, value in scores.items()}
+            for target, scores in all_scores.items()
+        }
+        packs = list(_iter_scores(all_scores=all_scores, all_positives=all_positives))
+        targets_found = [pack.target for pack in packs]
+        assert len(targets_found) == len(set(targets_found)), "each target must be yielded once"
+        for pack in packs:
+            assert pack.y_true.shape == pack.y_score.shape
+        return {pack.target: (pack.y_true, pack.y_score) for pack in packs}
+
+    def test_both_excludes_relation(self):
+        """Test that the combined side contains head and tail scores, but not relation scores."""
+        packs = self._packs(targets=(LABEL_HEAD, LABEL_TAIL, LABEL_RELATION))
+        assert LABEL_RELATION in packs
+        for i in range(2):
+            expected = np.concatenate([packs[LABEL_HEAD][i], packs[LABEL_TAIL][i]])
+            assert sorted(packs[SIDE_BOTH][i]) == sorted(expected)
+
+    def test_relation_only_has_no_both(self):
+        """Test that relation-only evaluation yields no combined side."""
+        assert set(self._packs(targets=(LABEL_RELATION,))) == {LABEL_RELATION}
 
 
 class DummyMetricResults(MetricResults[tuple[ExtendedTarget]]):
@@ -698,8 +856,8 @@ class TestEvaluationFiltering(unittest.TestCase):
     def test_evaluation_unfiltered(self):
         """Test that the raw (unfiltered) ranking protocol is supported.
 
-        Filtering only decides whether the *other* positives are masked out; the true score - and thus a rank - is
-        available either way.
+        Filtering only decides whether the *other* positives are masked out; the true
+        score - and thus a rank - is available either way.
         """
         eval_results = RankBasedEvaluator(filtered=False).evaluate(
             model=self.model,

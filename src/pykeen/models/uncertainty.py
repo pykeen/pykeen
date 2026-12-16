@@ -1,15 +1,14 @@
-"""
-Analyze uncertainty.
+"""Analyze uncertainty.
 
 Currently, all implemented approaches are based on Monte-Carlo dropout [gal2016]_.
 Monte-Carlo dropout relies on the model having dropout layers. While dropout usually is
 turned off for inference / evaluation mode, MC dropout leaves dropout enabled. Thereby,
-if we run the same prediction method $k$ times, we get $k$ different predictions.
-The variance of these predictions can be used as an approximation of uncertainty, where
+if we run the same prediction method $k$ times, we get $k$ different predictions. The
+variance of these predictions can be used as an approximation of uncertainty, where
 larger variance indicates higher uncertainty in the predicted score.
 
-The absolute variance is usually hard to interpret, but comparing the variances with each
-other can help to identify which scores are more uncertain than others.
+The absolute variance is usually hard to interpret, but comparing the variances with
+each other can help to identify which scores are more uncertain than others.
 
 The following code-block sketches an example use case, where we train a model with a
 classification loss, i.e., on the triple classification task.
@@ -82,11 +81,10 @@ class MissingDropoutError(ValueError):
 
 
 class UncertainPrediction(NamedTuple):
-    """
-    A pair of predicted scores and corresponding uncertainty.
+    """A pair of predicted scores and corresponding uncertainty.
 
-    Since the uncertainty scores come from Monte-Carlo dropout, they are guaranteed to be non-negative
-    with larger scores indicating higher uncertainty.
+    Since the uncertainty scores come from Monte-Carlo dropout, they are guaranteed to
+    be non-negative with larger scores indicating higher uncertainty.
     """
 
     #: The scores
@@ -111,34 +109,26 @@ def predict_uncertain_helper(
     *,
     mode: InductiveMode | None,
 ) -> UncertainPrediction:
-    """
-    Predict with uncertainty estimates via Monte-Carlo dropout.
+    """Predict with uncertainty estimates via Monte-Carlo dropout.
 
-    :param model:
-        the model used for predicting scores
-    :param batch:
-        the batch on which to predict. Its shape and content has to match what
+    :param model: the model used for predicting scores
+    :param batch: the batch on which to predict. Its shape and content has to match what
         the `score_method` requires.
-    :param score_method:
-        the base score method to use (from `score_{hrt,h,r,t}`)
-    :param num_samples: >1
-        The number of samples to use. More samples lead to better estimates, but
-        increase memory requirements and runtime.
-    :param slice_size: >0
-        The divisor for the scoring function when using slicing.
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param score_method: the base score method to use (from `score_{hrt,h,r,t}`)
+    :param num_samples: >1 The number of samples to use. More samples lead to better
+        estimates, but increase memory requirements and runtime.
+    :param slice_size: >0 The divisor for the scoring function when using slicing.
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :return:
-        A tuple (score_mean, score_std) of the mean and std of the scores sampled
+    :returns: A tuple (score_mean, score_std) of the mean and std of the scores sampled
         from the dropout distribution. The std may be interpreted as a measure of
         uncertainty.
 
-    :raises MissingDropoutError:
-        if the model does not contain dropout layers.
+    :raises MissingDropoutError: if the model does not contain dropout layers.
 
     .. warning::
+
         This function sets the model to evaluation mode and all dropout layers to
         training mode.
     """
@@ -175,31 +165,29 @@ def predict_hrt_uncertain(
     *,
     mode: InductiveMode | None = None,
 ) -> UncertainPrediction:
-    """
-    Calculate the scores with uncertainty quantification via Monte-Carlo dropout.
+    """Calculate the scores with uncertainty quantification via Monte-Carlo dropout.
 
-    :param model:
-        the model used for predicting scores
-    :param hrt_batch: shape: (number of triples, 3)
-        The indices of (head, relation, tail) triples.
-    :param num_samples: >1
-        the number of samples to draw
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param model: the model used for predicting scores
+    :param hrt_batch: shape: (number of triples, 3) The indices of (head, relation,
+        tail) triples.
+    :param num_samples: >1 the number of samples to draw
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :return: shape: (number of triples, 1)
-        The score for each triple, and an uncertainty score, where larger scores
-        correspond to less certain predictions.
+    :returns: shape: (number of triples, 1) The score for each triple, and an
+        uncertainty score, where larger scores correspond to less certain predictions.
 
         This function delegates to :func:`predict_uncertain_helper` by using
         :func:`~pykeen.models.Model.score_hrt` as the ``score_method``.
 
     .. warning::
-        This function sets the model to evaluation mode and all dropout layers
-        to training mode.
 
-    Example Usage::
+        This function sets the model to evaluation mode and all dropout layers to
+        training mode.
+
+    Example Usage:
+
+    .. code-block:: python
 
         from pykeen.pipeline import pipeline
         from pykeen.models.uncertainty import predict_hrt_uncertain
@@ -234,32 +222,29 @@ def predict_h_uncertain(
 
     .. note::
 
-        If the model has been trained with inverse relations, the task of predicting
-        the head entities becomes the task of predicting the tail entities of the
-        inverse triples, i.e., $f(*,r,t)$ is predicted by means of $f(t,r_{inv},*)$.
+        If the model has been trained with inverse relations, the task of predicting the
+        head entities becomes the task of predicting the tail entities of the inverse
+        triples, i.e., $f(*,r,t)$ is predicted by means of $f(t,r_{inv},*)$.
 
-    :param model:
-        the model used for predicting scores
-    :param rt_batch: shape: (batch_size, 2)
-        The indices of (relation, tail) pairs.
-    :param slice_size: >0
-        The divisor for the scoring function when using slicing.
-    :param num_samples: >1
-        the number of samples to draw
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param model: the model used for predicting scores
+    :param rt_batch: shape: (batch_size, 2) The indices of (relation, tail) pairs.
+    :param slice_size: >0 The divisor for the scoring function when using slicing.
+    :param num_samples: >1 the number of samples to draw
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :return: shape: (batch_size, num_entities)
-        For each r-t pair, the scores for all possible heads.
+    :returns: shape: (batch_size, num_entities) For each r-t pair, the scores for all
+        possible heads.
 
         This function delegates to :func:`predict_uncertain_helper` by using
-        :func:`~pykeen.models.Model.score_h` (or :func:`~pykeen.models.Model.score_h_inverse`
-        if the model uses inverse triples) as the ``score_method``.
+        :func:`~pykeen.models.Model.score_h` (or
+        :func:`~pykeen.models.Model.score_h_inverse` if the model uses inverse triples)
+        as the ``score_method``.
 
     .. warning::
-        This function sets the model to evaluation mode and all dropout layers
-        to training mode.
+
+        This function sets the model to evaluation mode and all dropout layers to
+        training mode.
     """
     return predict_uncertain_helper(
         model=model,
@@ -284,27 +269,23 @@ def predict_r_uncertain(
     This method calculates the score for all possible relations for each (head, tail)
     pair, as well as an uncertainty quantification.
 
-    :param model:
-        the model used for predicting scores
-    :param ht_batch: shape: (batch_size, 2)
-        The indices of (head, tail) pairs.
-    :param slice_size: >0
-        The divisor for the scoring function when using slicing.
-    :param num_samples: >1
-        the number of samples to draw
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param model: the model used for predicting scores
+    :param ht_batch: shape: (batch_size, 2) The indices of (head, tail) pairs.
+    :param slice_size: >0 The divisor for the scoring function when using slicing.
+    :param num_samples: >1 the number of samples to draw
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :return: shape: (batch_size, num_relations)
-        For each h-t pair, the scores for all possible relations.
+    :returns: shape: (batch_size, num_relations) For each h-t pair, the scores for all
+        possible relations.
 
         This function delegates to :func:`predict_uncertain_helper` by using
         :func:`~pykeen.models.Model.score_r` as the ``score_method``.
 
     .. warning::
-        This function sets the model to evaluation mode and all dropout layers
-        to training mode.
+
+        This function sets the model to evaluation mode and all dropout layers to
+        training mode.
     """
     return predict_uncertain_helper(
         model=model,
@@ -331,34 +312,30 @@ def predict_t_uncertain(
 
     .. note::
 
-        We only expect the right side predictions, i.e., $(h,r,*)$ to change its
-        default behavior when the model has been trained with inverse relations
-        (mainly because of the behavior of the LCWA training approach). This is why
-        the :func:`predict_h_uncertain` has different
-        behavior depending on if inverse triples were used in training, and why
-        this function has the same behavior regardless of the use of inverse triples.
+        We only expect the right side predictions, i.e., $(h,r,*)$ to change its default
+        behavior when the model has been trained with inverse relations (mainly because
+        of the behavior of the LCWA training approach). This is why the
+        :func:`predict_h_uncertain` has different behavior depending on if inverse
+        triples were used in training, and why this function has the same behavior
+        regardless of the use of inverse triples.
 
-    :param model:
-        the model used for predicting scores
-    :param hr_batch: shape: (batch_size, 2)
-        The indices of (head, relation) pairs.
-    :param slice_size: >0
-        The divisor for the scoring function when using slicing.
-    :param num_samples: >1
-        the number of samples to draw
-    :param mode:
-        The pass mode, which is None in the transductive setting and one of "training",
-        "validation", or "testing" in the inductive setting.
+    :param model: the model used for predicting scores
+    :param hr_batch: shape: (batch_size, 2) The indices of (head, relation) pairs.
+    :param slice_size: >0 The divisor for the scoring function when using slicing.
+    :param num_samples: >1 the number of samples to draw
+    :param mode: The pass mode, which is None in the transductive setting and one of
+        "training", "validation", or "testing" in the inductive setting.
 
-    :return: shape: (batch_size, num_entities)
-        For each h-r pair, the scores for all possible tails.
+    :returns: shape: (batch_size, num_entities) For each h-r pair, the scores for all
+        possible tails.
 
         This function delegates to :func:`predict_uncertain_helper` by using
         :func:`~pykeen.models.Model.score_t` as the ``score_method``.
 
     .. warning::
-        This function sets the model to evaluation mode and all dropout layers
-        to training mode.
+
+        This function sets the model to evaluation mode and all dropout layers to
+        training mode.
     """
     return predict_uncertain_helper(
         model=model,
