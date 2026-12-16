@@ -371,6 +371,37 @@ class LossTestCase(GenericTestCase[Loss]):
             batch_filter=batch_filter,
         )
 
+    def test_process_slcwa_scores_filtered_smooth(self):
+        """Test processing scores from SLCWA training loop with filtering and label smoothing."""
+        positive_scores, negative_scores = self._make_slcwa()
+        batch_filter = torch.rand(self.batch_size, self.num_neg_per_pos) < 0.5
+        # make sure at least one row has all of its negatives filtered
+        batch_filter[0] = False
+        kwargs: dict[str, Any] = {"label_smoothing": 0.1, "num_entities": self.num_entities}
+        try:
+            loss_value = self.instance.process_slcwa_scores(
+                positive_scores=positive_scores,
+                negative_scores=negative_scores[batch_filter],
+                batch_filter=batch_filter,
+                **kwargs,
+            )
+        except UnsupportedLabelSmoothingError as error:
+            raise SkipTest("smoothing isn't supported") from error
+        self._check_loss_value(loss_value=loss_value)
+
+        # filtering which keeps all negatives must not change the loss
+        keep_all = torch.ones_like(batch_filter)
+        filtered = self.instance.process_slcwa_scores(
+            positive_scores=positive_scores,
+            negative_scores=negative_scores[keep_all],
+            batch_filter=keep_all,
+            **kwargs,
+        )
+        unfiltered = self.instance.process_slcwa_scores(
+            positive_scores=positive_scores, negative_scores=negative_scores, **kwargs
+        )
+        torch.testing.assert_close(filtered, unfiltered)
+
     def test_process_slcwa_scores_weights(self):
         """Test processing scores from SLCWA training loop with weights."""
         positive_scores, negative_scores = self._make_slcwa()
