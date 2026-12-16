@@ -37,29 +37,23 @@ that the default separator for Pandas is a comma, but PyKEEN overrides it to be 
 it if you want a comma. Since there's a random aspect to this process, you can also set the seed used for splitting with
 the ``random_state`` keyword argument.
 
-Updating the ``setup.cfg``
---------------------------
+Registering a Dataset
+---------------------
 
-Whether you're making a pull request against PyKEEN or implementing a dataset in your own package, you can use Python
-entrypoints to register your dataset with PyKEEN. Below is an example of the entrypoints that register
-:class:`~pykeen.datasets.Hetionet`, :class:`~pykeen.datasets.DRKG`, and others that appear in the PyKEEN `setup.cfg
-<https://github.com/pykeen/pykeen/blob/master/setup.cfg>`_. Under the ``pykeen.datasets`` header, you can pick whatever
-name you want for the dataset as the key (appearing on the left side of the equals, e.g. ``hetionet``) and the path to
-the class (appearing on the right side of the equals, e.g., ``pykeen.datasets.hetionet:Hetionet``). The right side is
-constructed by the path to the module, the colon ``:``, then the name of the class.
+How a dataset gets registered with ``pykeen.datasets.dataset_resolver``, such that it can be used by name, e.g.,
+``pipeline(dataset="hetionet", ...)``, depends on where it lives.
 
-.. code-block:: ini
+**Inside PyKEEN.** The resolver automatically contains all subclasses of :class:`~pykeen.datasets.Dataset` which are
+imported in :mod:`pykeen.datasets`. Import your class in ``src/pykeen/datasets/__init__.py``, add it to ``__all__``, and
+run ``pykeen readme`` (or ``tox -e readme-build``) to update the dataset table in ``README.md``.
 
-    # setup.cfg
-    ...
-    [options.entry_points]
-    console_scripts =
-        pykeen = pykeen.cli:main
-    pykeen.datasets =
-        hetionet         = pykeen.datasets.hetionet:Hetionet
-        conceptnet       = pykeen.datasets.conceptnet:ConceptNet
-        drkg             = pykeen.datasets.drkg:DRKG
-        ...
+**In your own package.** Use the ``pykeen.datasets`` group of Python entrypoints in your package's ``pyproject.toml``.
+The key on the left side of the equals sign is the name for the dataset, and the right side is the path to the module, a
+colon ``:``, and the name of the class:
 
-If you're working on a development version of PyKEEN, you also need to run ``pykeen readme`` in the shell to update the
-README.md file.
+.. code-block:: toml
+
+    [project.entry-points."pykeen.datasets"]
+    my_dataset = "my_package.datasets:MyDataset"
+
+After installing your package, PyKEEN finds the dataset automatically.
