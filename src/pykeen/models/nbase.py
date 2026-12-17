@@ -335,7 +335,7 @@ class ERModel(  # noqa:PYI059
         relation_representations: OneOrManyHintOrType[Representation] = None,
         relation_representations_kwargs: OneOrManyOptionalKwargs = None,
         skip_checks: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the module.
 

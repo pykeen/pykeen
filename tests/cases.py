@@ -1230,7 +1230,9 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
         with tempfile.TemporaryDirectory() as temp_directory:
             torch.save(self.instance, pathlib.Path(temp_directory) / "model.pickle")
 
-    def _test_score(self, score: Callable, columns: Sequence[int] | slice, shape: tuple[int, ...], **kwargs) -> None:
+    def _test_score(
+        self, score: Callable, columns: Sequence[int] | slice, shape: tuple[int, ...], **kwargs: Any
+    ) -> None:
         """Test score functions."""
         batch = self.factory.mapped_triples[: self.batch_size, columns].to(self.instance.device)
         try:
@@ -1436,9 +1438,11 @@ class ModelTestCase(unittest_templates.GenericTestCase[Model]):
     @pytest.mark.slow
     def test_cli_training_nations_testing(self) -> None:
         """Test running the pipeline via the CLI with training and testing data."""
-        self._help_test_cli(["-t", NATIONS_TRAIN_PATH, "-q", NATIONS_TEST_PATH, *self._cli_extras])
+        self._help_test_cli(
+            ["-t", NATIONS_TRAIN_PATH.as_posix(), "-q", NATIONS_TEST_PATH.as_posix(), *self._cli_extras]
+        )
 
-    def _help_test_cli(self, args) -> None:
+    def _help_test_cli(self, args: Sequence[str]) -> None:
         """Test running the pipeline on all models."""
         if (
             issubclass(self.cls, pykeen.models.RGCN | pykeen.models.CooccurrenceFilteredModel)
@@ -1553,7 +1557,7 @@ class BaseNodePieceTest(ModelTestCase):
     cls = pykeen.models.NodePiece
     use_inverse_triples = True
 
-    def _help_test_cli(self, args) -> None:
+    def _help_test_cli(self, args: Sequence[str]) -> None:
         if self.instance_kwargs.get("tokenizers_kwargs"):
             raise SkipTest("No support for tokenizers_kwargs via CLI.")
         return super()._help_test_cli(args)
@@ -1588,7 +1592,7 @@ class InductiveModelTestCase(ModelTestCase):
         kwargs["use_inverse_triples"] = self.use_inverse_triples
         return kwargs
 
-    def _help_test_cli(self, args) -> None:
+    def _help_test_cli(self, args: Sequence[str]) -> None:
         raise SkipTest("Inductive models are not compatible the CLI.")
 
     def test_pipeline_nations_early_stopper(self) -> None:
@@ -2053,7 +2057,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
         """Test the evaluator's ``process_scores_()`` function for head prediction."""
         self._test_process_scores(target=LABEL_HEAD)
 
-    def _process_batches(self):
+    def _process_batches(self) -> tuple[torch.LongTensor, torch.FloatTensor, torch.BoolTensor | None]:
         """Process one batch per side."""
         hrt_batch, scores, mask = self._get_input()
         true_scores = scores[torch.arange(0, hrt_batch.shape[0]), hrt_batch[:, 2]][:, None]
@@ -2080,11 +2084,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
             data={"batch": hrt_batch, "scores": scores, "mask": mask},
         )
 
-    def _validate_result(
-        self,
-        result: MetricResults,
-        data: dict[str, torch.Tensor],
-    ) -> None:
+    def _validate_result(self, result: MetricResults, data: dict[str, torch.Tensor]) -> None:
         logger.warning(f"{self.__class__.__name__} did not overwrite _validate_result.")
 
     def test_pipeline(self) -> None:

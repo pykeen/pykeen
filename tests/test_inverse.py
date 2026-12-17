@@ -1,13 +1,14 @@
 """Tests for inverse relation handling."""
 
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 import torch
 
 from pykeen.datasets import Nations
 from pykeen.datasets.mocks import create_inductive_dataset
-from pykeen.inverse import DefaultRelationInverter, RelationInverter, relation_inverter_resolver
+from pykeen.inverse import DefaultRelationInverter, RelationID, RelationInverter, relation_inverter_resolver
 from pykeen.models import (
     CompGCN,
     ConvE,
@@ -15,6 +16,7 @@ from pykeen.models import (
     InductiveNodePiece,
     Model,
     NodePiece,
+    ScoringBatch,
     TargetScoringBatch,
     TransE,
     TripleScoringBatch,
@@ -22,7 +24,7 @@ from pykeen.models import (
 from pykeen.nn.representation import CombinedCompGCNRepresentations, SingleCompGCNRepresentation
 from pykeen.training import LCWATrainingLoop, SLCWATrainingLoop, TrainingLoop
 from pykeen.triples.instances import LCWAInstances
-from pykeen.typing import TESTING, TRAINING, VALIDATION, InductiveMode
+from pykeen.typing import TESTING, TRAINING, VALIDATION, BoolTensor, FloatTensor, InductiveMode
 
 
 @pytest.fixture(params=relation_inverter_resolver.lookup_dict.values())
@@ -286,7 +288,7 @@ def test_subclass_score_is_used(model: Model) -> None:
     class ShiftedTransE(TransE):
         """A model overriding the single scoring override point."""
 
-        def _score(self, batch, **kwargs):
+        def _score(self, batch: ScoringBatch, **kwargs: Any) -> FloatTensor:
             return super()._score(batch, **kwargs) + 1.0
 
     shifted = ShiftedTransE(
@@ -435,10 +437,10 @@ def test_filtered_model_requires_inference_factory(mode: InductiveMode) -> None:
 class _SwappedRelationInverter(DefaultRelationInverter):
     """A non-default relation inverter, which uses odd IDs for forward relations and even IDs for inverse ones."""
 
-    def to_internal(self, relation_id):
+    def to_internal(self, relation_id: RelationID) -> RelationID:
         return (relation_id << 1) | 1
 
-    def is_inverse(self, relation_id):
+    def is_inverse(self, relation_id: RelationID) -> bool | BoolTensor:
         return (relation_id & 1) == 0
 
 

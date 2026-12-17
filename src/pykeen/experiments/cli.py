@@ -6,6 +6,7 @@ import shutil
 import sys
 import time
 from collections.abc import Iterable
+from typing import Any
 from uuid import uuid4
 
 import click
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 HERE = pathlib.Path(__file__).parent.resolve()
 
 
-def _make_dir(_ctx, _param, value):
+def _make_dir(_ctx: click.Context, _param: Any, value: str) -> str:
     pathlib.Path(value).mkdir(parents=True, exist_ok=True)
     return value
 

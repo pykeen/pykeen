@@ -564,7 +564,7 @@ class TestTransE(cases.DistanceModelTestCase):
     @pytest.mark.slow
     def test_cli_training_nations(self) -> None:
         """Test running the pipeline via the CLI with only training data, i.e., evaluating on the training data."""
-        self._help_test_cli(["-t", NATIONS_TRAIN_PATH, *self._cli_extras])
+        self._help_test_cli(["-t", NATIONS_TRAIN_PATH.as_posix(), *self._cli_extras])
 
 
 class TestTransF(cases.ModelTestCase):
