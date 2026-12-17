@@ -1,12 +1,15 @@
 """Test the PyKEEN sample weighters."""
 
+from collections.abc import MutableMapping
+from typing import Any
+
 import pytest
 import torch
 import unittest_templates
 
 import pykeen.triples.weights
 from pykeen.datasets import Nations
-from pykeen.losses import BCEWithLogitsLoss, MSELoss, SoftplusLoss
+from pykeen.losses import BCEWithLogitsLoss, Loss, MSELoss, SoftplusLoss
 from pykeen.models import DistMult
 from pykeen.sampling import BasicNegativeSampler
 from pykeen.sampling.filtering import PythonSetFilterer
@@ -20,9 +23,7 @@ class RelationFrequencyLossWeighterTests(cases.LossWeightTestCase):
 
     cls = pykeen.triples.weights.RelationLossWeighter
 
-    def _pre_instantiation_hook(
-        self, kwargs: cases.MutableMapping[str, cases.Any]
-    ) -> cases.MutableMapping[str, cases.Any]:
+    def _pre_instantiation_hook(self, kwargs: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
         kwargs = super()._pre_instantiation_hook(kwargs)
         kwargs["weights"] = torch.rand(size=(self.num_relations,), generator=self.generator)
         return kwargs
@@ -36,7 +37,7 @@ class TestLossWeighters(unittest_templates.MetaTestCase[pykeen.triples.weights.L
 
 
 @pytest.mark.parametrize("loss_cls", [BCEWithLogitsLoss, SoftplusLoss, MSELoss])
-def test_slcwa_filtered_negative_weights_ignored(loss_cls):
+def test_slcwa_filtered_negative_weights_ignored(loss_cls: type[Loss]) -> None:
     """Test that in dense sLCWA, the weights of filtered-out negatives do not affect the loss."""
     generator = torch.Generator().manual_seed(0)
     dataset = Nations()

@@ -249,7 +249,7 @@ class Representation(nn.Module, ExtraReprMixin, ABC):
     def reset_parameters(self) -> None:
         """Reset the module's parameters."""
 
-    def post_parameter_update(self):
+    def post_parameter_update(self) -> None:
         """Apply constraints which should not be included in gradients."""
 
     def iter_extra_repr(self) -> Iterable[str]:
@@ -472,7 +472,7 @@ class Embedding(Representation):
             self._embeddings.weight.data.view(self.max_id, *self._shape),
         ).view(*self._embeddings.weight.data.shape)
 
-    def post_parameter_update(self):  # noqa: D102
+    def post_parameter_update(self) -> None:  # noqa: D102
         # apply constraints in-place
         if self.constrainer is not None:
             x = self._plain_forward()
@@ -778,7 +778,7 @@ class CompGCNLayer(nn.Module):
         # initialize
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the model's parameters."""
         for w in (
             self.w_loop,

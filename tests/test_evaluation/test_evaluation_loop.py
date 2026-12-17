@@ -46,7 +46,7 @@ class RelationPredictionLinkPredictionEvaluationLoopTestCase(LinkPredictionEvalu
         ClassificationEvaluator(),
     ],
 )
-def test_loop_matches_evaluate(evaluator: Evaluator):
+def test_loop_matches_evaluate(evaluator: Evaluator) -> None:
     """Test that the LCWA evaluation loop agrees with :meth:`Evaluator.evaluate`."""
     dataset = Nations()
     model = FixedModel(triples_factory=dataset.training)
@@ -69,7 +69,7 @@ def test_loop_matches_evaluate(evaluator: Evaluator):
 
 
 @torch.inference_mode()
-def test_process_batch_filtered_and_masked():
+def test_process_batch_filtered_and_masked() -> None:
     """Test that filtering and the dense positive masks are not mutually exclusive."""
     dataset = Nations()
     # note: no in-tree evaluator requires both, but the combination is supported by Evaluator.evaluate
@@ -88,7 +88,7 @@ def test_process_batch_filtered_and_masked():
 
 @pytest.mark.parametrize("as_sequence", [False, True])
 @pytest.mark.parametrize("filtered", [False, True])
-def test_dataset_additional_filter_triples(filtered: bool, as_sequence: bool):
+def test_dataset_additional_filter_triples(filtered: bool, as_sequence: bool) -> None:
     """Test that a single tensor is accepted as additional filter triples."""
     dataset = Nations()
     additional_filter_triples = dataset.training.mapped_triples
@@ -107,7 +107,7 @@ def _num_ranking_tasks(evaluator: RankBasedEvaluator) -> int:
 
 
 @pytest.mark.parametrize("use_loop", [False, True])
-def test_oom_retry_does_not_double_count(use_loop: bool):
+def test_oom_retry_does_not_double_count(use_loop: bool) -> None:
     """Test that batches processed before an out-of-memory error are not counted again after the retry."""
     dataset = Nations()
     num_triples = dataset.testing.num_triples

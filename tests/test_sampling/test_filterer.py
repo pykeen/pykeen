@@ -45,7 +45,7 @@ class FiltererTest(unittest_templates.GenericTestCase[Filterer]):
             )
         ]
 
-    def test_filter(self):
+    def test_filter(self) -> None:
         """Test the filter method."""
         # Check whether filtering works correctly
         # First giving an example where all triples have to be filtered
@@ -77,7 +77,7 @@ class SortedKeyFiltererTest(FiltererTest):
 
     cls = SortedKeyFilterer
 
-    def test_consistent_with_python_set(self):
+    def test_consistent_with_python_set(self) -> None:
         """Test that results match the exact Python set-based filterer, incl. out-of-range IDs and batch shapes."""
         generator = torch.Generator().manual_seed(self.seed)
         num_entities, num_relations = 50, 7
@@ -110,19 +110,19 @@ class SortedKeyFiltererTest(FiltererTest):
         # forward
         assert torch.equal(filterer(negative_batch=negatives), ~expected)
 
-    def test_no_collision(self):
+    def test_no_collision(self) -> None:
         """Test that IDs exceeding the stored ranges do not collide with stored keys."""
         # stored: (0, 0, 2) has key 2 with n_t = 3; (0, 0, 2) and (0, 1, -1) must not be confused
         filterer = SortedKeyFilterer(mapped_triples=torch.as_tensor([[0, 0, 2], [1, 1, 0]]))
         queries = torch.as_tensor([[0, 0, 2], [0, 1, -1], [0, 0, 5], [0, 2, 0], [1, 1, 0]])
         assert filterer.contains(batch=queries).tolist() == [True, False, False, False, True]
 
-    def test_empty(self):
+    def test_empty(self) -> None:
         """Test filtering with no stored triples."""
         filterer = SortedKeyFilterer(mapped_triples=torch.empty(0, 3, dtype=torch.long))
         assert not filterer.contains(batch=self.positive_batch).any()
 
-    def test_explicit_sizes(self):
+    def test_explicit_sizes(self) -> None:
         """Test explicitly passing sizes."""
         filterer = SortedKeyFilterer(
             mapped_triples=self.mapped_triples,
@@ -133,13 +133,13 @@ class SortedKeyFiltererTest(FiltererTest):
         with pytest.raises(ValueError, match="smaller than the observed size"):
             SortedKeyFilterer(mapped_triples=self.mapped_triples, num_entities=1)
 
-    def test_overflow(self):
+    def test_overflow(self) -> None:
         """Test that an error is raised if keys would overflow."""
         with pytest.raises(SortedKeyOverflowError, match="overflow"):
             SortedKeyFilterer(mapped_triples=torch.as_tensor([[2**22, 2**20, 2**22]]))
 
 
-def test_default_filterer():
+def test_default_filterer() -> None:
     """Test that the sorted key filterer is the default filterer."""
     mapped_triples = Nations().training.mapped_triples
     assert filterer_resolver.default is SortedKeyFilterer
@@ -148,7 +148,7 @@ def test_default_filterer():
     assert isinstance(sampler.filterer, SortedKeyFilterer)
 
 
-def test_default_filterer_fallback(caplog: pytest.LogCaptureFixture):
+def test_default_filterer_fallback(caplog: pytest.LogCaptureFixture) -> None:
     """Test that the default filterer falls back to the bloom filterer if the sorted keys would overflow."""
     mapped_triples = Nations().training.mapped_triples
     # sizes are only used for the overflow check, i.e., no large tensors are allocated
@@ -167,7 +167,7 @@ def test_default_filterer_fallback(caplog: pytest.LogCaptureFixture):
     assert isinstance(sampler.filterer, BloomFilterer)
 
 
-def test_explicit_filterer_no_fallback():
+def test_explicit_filterer_no_fallback() -> None:
     """Test that explicitly requested filterers are used, and the sorted key filterer does not fall back."""
     mapped_triples = Nations().training.mapped_triples
     sampler = BasicNegativeSampler(mapped_triples=mapped_triples, filtered=True, filterer="bloom")

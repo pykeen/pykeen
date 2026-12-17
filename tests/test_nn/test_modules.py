@@ -318,7 +318,7 @@ class RotatETests(cases.InteractionTestCase):
     cls = pykeen.nn.modules.RotatEInteraction
     dtype = torch.cfloat
 
-    def test_configured_norm(self):
+    def test_configured_norm(self) -> None:
         """Check that the score uses the configured norm and power of the complex residual."""
         h = torch.tensor([[5 - 3j, -11]], dtype=torch.cfloat)
         r = torch.tensor([[1j, -1j]])
@@ -349,7 +349,7 @@ class TransDTests(cases.TranslationalInteractionTests):
         "e": 3,
     }
 
-    def test_manual_small_relation_dim(self):
+    def test_manual_small_relation_dim(self) -> None:
         """Manually test the value of the interaction function."""
         # entity embeddings
         h = t = torch.as_tensor(data=[2.0, 2.0], dtype=torch.float).view(1, 2)
@@ -364,7 +364,7 @@ class TransDTests(cases.TranslationalInteractionTests):
         first_score = scores[0].item()
         assert first_score == pytest.approx(-16, abs=0.01)
 
-    def test_manual_big_relation_dim(self):
+    def test_manual_big_relation_dim(self) -> None:
         """Manually test the value of the interaction function."""
         # entity embeddings
         h = t = torch.as_tensor(data=[2.0, 2.0], dtype=torch.float).view(1, 2)
@@ -420,7 +420,7 @@ class TransRTests(cases.TranslationalInteractionTests):
         "e": 3,
     }
 
-    def test_manual(self):
+    def test_manual(self) -> None:
         """Manually test the value of the interaction function."""
         # Compute Scores
         h = torch.as_tensor(data=[2, 2], dtype=torch.float32).view(1, 2)
@@ -555,14 +555,14 @@ class MonotonicAffineTransformationInteractionTests(cases.InteractionTestCase):
         "base": pykeen.nn.modules.TransEInteraction(p=2),
     }
 
-    def test_scores(self):
+    def test_scores(self) -> None:
         raise SkipTest("Not a functional interaction.")
 
     def _exp_score(self, h: LongTensor, r: LongTensor, t: LongTensor) -> torch.FloatTensor:
         # We do not need this, since we do not check for functional consistency anyway
         raise NotImplementedError
 
-    def test_monotonicity(self):
+    def test_monotonicity(self) -> None:
         """Verify monotonicity."""
         for hs, rs, ts in self._get_test_shapes():
             h, r, t = self._get_hrt(hs, rs, ts)
@@ -657,10 +657,7 @@ class ParallelSliceBatchesTest(unittest.TestCase):
             for y, y_batch in zip(z, z_batch, strict=False):
                 self._verify(z=y, z_batch=y_batch, dim=dim, split_size=split_size)
 
-    def _generate(
-        self,
-        shape: Any,
-    ) -> Any:
+    def _generate(self, shape: Any) -> Any:
         """Generate dummy representations for the given shape(s)."""
         if not shape:
             return []
@@ -677,7 +674,7 @@ class ParallelSliceBatchesTest(unittest.TestCase):
         t_shape: tuple[int, ...] | Sequence[tuple[int, ...]],
         dim: int,
         split_size: int,
-    ):
+    ) -> None:
         """Test slicing for given representation shapes."""
         h, r, t = (self._generate(s) for s in (h_shape, r_shape, t_shape))
         for batch in pykeen.nn.modules.parallel_slice_batches(h, r, t, split_size=split_size, dim=dim):
@@ -685,18 +682,18 @@ class ParallelSliceBatchesTest(unittest.TestCase):
             for old, new in zip((h, r, t), batch, strict=False):
                 self._verify(old, new, dim, split_size)
 
-    def test_score_t(self):
+    def test_score_t(self) -> None:
         """Test parallel_slice_batches with single representations."""
         s, b, n, d = 2, 3, 7, 5
         self._test(h_shape=(b, 1, d), r_shape=(b, 1, d), t_shape=(1, n, d), dim=1, split_size=s)
 
-    def test_multiple(self):
+    def test_multiple(self) -> None:
         """Test parallel_slice_batches with a multiple representations."""
         s, b, n, d = 2, 3, 7, 5
         self._test(h_shape=((b, 1, d), (b, 1, d, d)), r_shape=(b, 1, d), t_shape=(1, n, d), dim=1, split_size=s)
         self._test(h_shape=(b, 1, d), r_shape=(b, 1, d), t_shape=((1, n, d), (1, n, 2 * d)), dim=1, split_size=s)
 
-    def test_empty(self):
+    def test_empty(self) -> None:
         """Test parallel_slice_batches with missing relation representations."""
         s, b, n, d = 2, 3, 7, 5
         self._test(h_shape=(b, 1, d), r_shape=[], t_shape=(1, n, d), dim=1, split_size=s)

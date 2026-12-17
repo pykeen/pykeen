@@ -60,7 +60,7 @@ PYOBO_PREFIXES_WARNED: set[str] = set()
 class PyOBOTextCache(TextCache):
     """A cache that looks up labels of biomedical entities based on their CURIEs."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Instantiate the PyOBO cache, ensuring PyOBO is installed."""
         try:
             import pyobo
@@ -118,7 +118,7 @@ class WikidataTextCache(TextCache):
     #: Wikidata SPARQL endpoint. See https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service#Interfacing
     WIKIDATA_ENDPOINT: ClassVar[str] = "https://query.wikidata.org/bigdata/namespace/wdq/sparql"
 
-    HEADERS: ClassVar[dict[str, str | bytes | None]] = {
+    HEADERS: ClassVar[dict[str, str | bytes]] = {
         # cf. https://meta.wikimedia.org/wiki/User-Agent_policy
         "User-Agent": (
             f"PyKEEN-Bot/{get_version()} (https://pykeen.github.io; pykeen2019@gmail.com) "
@@ -133,7 +133,7 @@ class WikidataTextCache(TextCache):
         self.module = PYKEEN_MODULE.module("wikidata")
 
     @staticmethod
-    def verify_ids(ids: Sequence[str]):
+    def verify_ids(ids: Sequence[str]) -> None:
         """Raise error if invalid IDs are encountered.
 
         :param ids: the ids to verify
@@ -233,9 +233,9 @@ class WikidataTextCache(TextCache):
         name = f"{wikidata_id}.json"
         if not self.module.join(name=name).is_file():
             return None
-        return self.module.load_json(name=name)[component]
+        return cast(str | None, self.module.load_json(name=name)[component])
 
-    def _save(self, entries: Mapping[str, Mapping[str, str]]):
+    def _save(self, entries: Mapping[str, Mapping[str, str]]) -> None:
         """Save entries as JSON."""
         logger.info(f"Saving {len(entries)} entries to {self.module}")
         for wikidata_id, entry in entries.items():

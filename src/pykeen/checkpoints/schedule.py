@@ -65,7 +65,7 @@ class BestCheckpointSchedule(CheckpointSchedule):
     # note: internal detail
     _adapter: ResultListenerAdapter = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self._adapter = ResultListenerAdapter(self.result_tracker, metric_selection=self.metric_selection)
 
     def __call__(self, step: int) -> bool:  # noqa: D102  # dunder override, see D105
@@ -81,7 +81,7 @@ class UnionCheckpointSchedule(CheckpointSchedule):
 
     _bases: Sequence[CheckpointSchedule] = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self._bases = schedule_resolver.make_many(self.bases, self.bases_kwargs)
 
     def __call__(self, step: int) -> bool:  # noqa: D102  # dunder override, see D105

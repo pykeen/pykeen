@@ -27,7 +27,7 @@ try:
     from torchvision import transforms as vision_transforms
     from torchvision.models import feature_extraction
 except ImportError:
-    models = vision_transforms = feature_extraction = Image = None
+    models = vision_transforms = feature_extraction = Image = None  # type:ignore[assignment]
 
 __all__ = [
     "ImageHint",

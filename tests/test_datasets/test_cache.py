@@ -11,7 +11,7 @@ from pykeen.datasets.base import Dataset
 class TestDatasetCaching(unittest.TestCase):
     """Test caching."""
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Test dataset serialization."""
         dataset = Nations()
         with tempfile.TemporaryDirectory() as directory:

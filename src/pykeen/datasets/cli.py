@@ -7,6 +7,7 @@ import math
 import pathlib
 from collections.abc import Iterable, Mapping, MutableMapping
 from textwrap import dedent
+from typing import Any
 
 import click
 import docdata
@@ -181,7 +182,7 @@ def _analyze(
         plt.close(fig)
 
 
-def _get_plotting_libraries():
+def _get_plotting_libraries() -> tuple[Any, Any]:
     try:
         import matplotlib.pyplot as plt
         import seaborn as sns

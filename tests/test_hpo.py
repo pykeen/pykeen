@@ -1,14 +1,16 @@
-"""Test hyper-parameter optimization."""
+"""Test hyperparameter optimization."""
 
 import inspect
 import tempfile
 import unittest
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import optuna
 import pytest
 from class_resolver import get_subclasses
+from optuna.study.study import ObjectiveFuncType
 from optuna.trial import TrialState
 from torch.optim import Adam
 
@@ -21,7 +23,7 @@ from pykeen.datasets.nations import (
 )
 from pykeen.evaluation import RankBasedEvaluator
 from pykeen.hpo import hpo_pipeline
-from pykeen.hpo.hpo import ExtraKeysError, Objective, suggest_kwargs
+from pykeen.hpo.hpo import ExtraKeysError, HpoPipelineResult, Objective, suggest_kwargs
 from pykeen.losses import Loss, MarginRankingLoss
 from pykeen.models import (
     ERModel,
@@ -44,7 +46,7 @@ from pykeen.triples import TriplesFactory
 class TestInvalidConfigurations(unittest.TestCase):
     """Tests of invalid HPO configurations."""
 
-    def test_earl_stopping_with_optimize_epochs(self):
+    def test_earl_stopping_with_optimize_epochs(self) -> None:
         """Assert that the pipeline raises a value error."""
         with pytest.raises(ValueError, match="can not use early stopping while optimizing epochs"):
             hpo_pipeline(
@@ -82,20 +84,20 @@ class TestHPOObjective(unittest.TestCase):
         mock_pipeline.assert_called_once()
         mock_end_run.assert_called_once_with(success=False)
 
-    def test_re_raise_memory_error(self):
+    def test_re_raise_memory_error(self) -> None:
         """Check that memory errors are re-raised (to be caught by study.optimize)."""
         self._test_re_raise(exception_cls=MemoryError)
 
-    def test_re_raise_runtime_error(self):
+    def test_re_raise_runtime_error(self) -> None:
         """Check that runtime errors are re-raised (to be caught by study.optimize)."""
         self._test_re_raise(exception_cls=RuntimeError)
 
 
 @pytest.mark.slow
 class TestHyperparameterOptimization(unittest.TestCase):
-    """Test hyper-parameter optimization."""
+    """Test hyperparameter optimization."""
 
-    def test_run(self):
+    def test_run(self) -> None:
         """Test simply making a study."""
         hpo_pipeline_result = hpo_pipeline(
             dataset="nations",
@@ -110,7 +112,7 @@ class TestHyperparameterOptimization(unittest.TestCase):
         assert ("params", "loss.margin") in df.columns
         assert ("params", "training.num_epochs") not in df.columns
 
-    def test_fail_invalid_kwarg_ranges(self):
+    def test_fail_invalid_kwarg_ranges(self) -> None:
         """Test that an exception is thrown if an incorrect argument is passed."""
         with pytest.raises(ExtraKeysError, match="garbage_key"):
             hpo_pipeline(
@@ -124,8 +126,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
                 },
             )
 
-    def test_specified_model_hyperparameter(self):
-        """Test making a study that has a specified model hyper-parameter."""
+    def test_specified_model_hyperparameter(self) -> None:
+        """Test making a study that has a specified model hyperparameter."""
         target_embedding_dim = 50
         hpo_pipeline_result = hpo_pipeline(
             dataset="nations",
@@ -140,8 +142,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
         # Check a loss param is optimized
         assert ("params", "loss.margin") in df.columns
 
-    def test_specified_loss_hyperparameter(self):
-        """Test making a study that has a specified loss hyper-parameter."""
+    def test_specified_loss_hyperparameter(self) -> None:
+        """Test making a study that has a specified loss hyperparameter."""
         hpo_pipeline_result = hpo_pipeline(
             dataset="nations",
             model="TransE",
@@ -155,8 +157,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
         # Check a loss param is NOT optimized
         assert ("params", "loss.margin") not in df.columns
 
-    def test_specified_loss_and_model_hyperparameter(self):
-        """Test making a study that has a specified loss hyper-parameter."""
+    def test_specified_loss_and_model_hyperparameter(self) -> None:
+        """Test making a study that has a specified loss hyperparameter."""
         target_embedding_dim = 50
         hpo_pipeline_result = hpo_pipeline(
             dataset="nations",
@@ -173,8 +175,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
         # Check a loss param is NOT optimized
         assert ("params", "loss.margin") not in df.columns
 
-    def test_specified_range(self):
-        """Test making a study that has a specified hyper-parameter."""
+    def test_specified_range(self) -> None:
+        """Test making a study that has a specified hyperparameter."""
         hpo_pipeline_result = hpo_pipeline(
             dataset="nations",
             model="TransE",
@@ -194,7 +196,7 @@ class TestHyperparameterOptimization(unittest.TestCase):
         assert ("params", "loss.margin") in df.columns
         assert df["params", "loss.margin"].isin({1, 2}).all()
 
-    def test_sampling_values_from_2_power_x(self):
+    def test_sampling_values_from_2_power_x(self) -> None:
         """Test making a study that has a range defined by f(x) = 2^x."""
         model_kwargs_ranges = {
             "embedding_dim": {"type": int, "low": 0, "high": 4, "scale": "power_two"},
@@ -207,7 +209,7 @@ class TestHyperparameterOptimization(unittest.TestCase):
         assert ("params", "model.embedding_dim") in df.columns
         assert df["params", "model.embedding_dim"].isin({1, 2, 4, 8, 16}).all()
 
-    def test_sampling_values_from_power_x(self):
+    def test_sampling_values_from_power_x(self) -> None:
         """Test making a study that has a range defined by f(x) = base^x."""
         kwargs_ranges = {
             "embedding_dim": {"type": int, "low": 0, "high": 2, "scale": "power", "base": 10},
@@ -221,7 +223,7 @@ class TestHyperparameterOptimization(unittest.TestCase):
         values = df[("params", "model.embedding_dim")]
         assert values.isin({1, 10, 100}).all(), f"Got values: {values}"
 
-    def test_failing_trials(self):
+    def test_failing_trials(self) -> None:
         """Test whether failing trials are correctly reported."""
 
         class MockResultTracker(MagicMock, ResultTracker):
@@ -251,8 +253,8 @@ class TestHyperparameterOptimization(unittest.TestCase):
         assert all(ca[1]["success"] is False for ca in mock_result_tracker.end_run.call_args_list)
 
 
-def _test_suggest(kwargs_ranges):
-    def objective(trial):
+def _test_suggest(kwargs_ranges: Mapping[str, Any]) -> ObjectiveFuncType:
+    def objective(trial: optuna.trial.Trial) -> float:
         suggest_kwargs(prefix="model", trial=trial, kwargs_ranges=kwargs_ranges)
         return 1.0
 
@@ -263,7 +265,7 @@ def _test_suggest(kwargs_ranges):
 class TestHPODatasets(unittest.TestCase):
     """Test different ways of loading data in HPO."""
 
-    def test_custom_dataset_instance(self):
+    def test_custom_dataset_instance(self) -> None:
         """Test passing a pre-instantiated dataset to HPO."""
         hpo_pipeline_result = self._help_test_hpo(
             study_name="HPO with custom dataset instance",
@@ -275,7 +277,7 @@ class TestHPODatasets(unittest.TestCase):
         assert "testing" not in hpo_pipeline_result.study.user_attrs
         assert "validation" not in hpo_pipeline_result.study.user_attrs
 
-    def test_custom_dataset_cls(self):
+    def test_custom_dataset_cls(self) -> None:
         """Test passing a dataset class to HPO."""
         hpo_pipeline_result = self._help_test_hpo(
             study_name="HPO with custom dataset class",
@@ -288,7 +290,7 @@ class TestHPODatasets(unittest.TestCase):
         assert "testing" not in hpo_pipeline_result.study.user_attrs
         assert "validation" not in hpo_pipeline_result.study.user_attrs
 
-    def test_custom_dataset_path(self):
+    def test_custom_dataset_path(self) -> None:
         """Test passing a dataset class to HPO."""
         hpo_pipeline_result = self._help_test_hpo(
             study_name="HPO with custom dataset path",
@@ -300,7 +302,7 @@ class TestHPODatasets(unittest.TestCase):
         assert "testing" not in hpo_pipeline_result.study.user_attrs
         assert "validation" not in hpo_pipeline_result.study.user_attrs
 
-    def test_custom_tf_object(self):
+    def test_custom_tf_object(self) -> None:
         """Test using a custom triples factories with HPO.
 
         .. seealso::
@@ -324,7 +326,7 @@ class TestHPODatasets(unittest.TestCase):
         assert "testing" not in hpo_pipeline_result.study.user_attrs
         assert "validation" not in hpo_pipeline_result.study.user_attrs
 
-    def test_custom_paths(self):
+    def test_custom_paths(self) -> None:
         """Test using a custom triples paths with HPO."""
         hpo_pipeline_result = self._help_test_hpo(
             study_name="HPO with custom triples paths",
@@ -342,7 +344,7 @@ class TestHPODatasets(unittest.TestCase):
         assert "validation" in hpo_pipeline_result.study.user_attrs
         assert str(NATIONS_VALIDATE_PATH) == hpo_pipeline_result.study.user_attrs["validation"]
 
-    def _help_test_hpo(self, **kwargs):
+    def _help_test_hpo(self, **kwargs: Any) -> HpoPipelineResult:
         hpo_pipeline_result = hpo_pipeline(
             **kwargs,
             model="TransE",
@@ -357,9 +359,9 @@ class TestHPODatasets(unittest.TestCase):
 
 @pytest.mark.slow
 class TestHyperparameterOptimizationLiterals(unittest.TestCase):
-    """Test hyper-parameter optimization."""
+    """Test hyperparameter optimization."""
 
-    def test_run(self):
+    def test_run(self) -> None:
         """Test simply making a study."""
         hpo_pipeline_result = hpo_pipeline(
             dataset=NationsLiteral,
@@ -385,7 +387,7 @@ class TestHyperparameterOptimizationLiterals(unittest.TestCase):
         (TrainingLoop, []),
     ],
 )
-def test_hpo_defaults(base_cls: type, ignore: Collection[type]):
+def test_hpo_defaults(base_cls: type, ignore: Collection[type]) -> None:
     """Test HPO defaults for components that are used in the HPO pipeline."""
     classes = set(get_subclasses(base_cls))
 

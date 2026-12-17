@@ -77,7 +77,7 @@ class TestBaseModel(unittest.TestCase):
 class TestBaseModelScoringFunctions(unittest.TestCase):
     """Tests for testing the correctness of the base model fall back scoring functions."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare for testing the scoring functions."""
         self.generator = torch.random.manual_seed(seed=42)
         self.triples_factory = KGInfo(num_entities=2, num_relations=2)

@@ -8,7 +8,7 @@ from pykeen.datasets import Nations
 class TestRemix(unittest.TestCase):
     """Tests for the remix algorithm."""
 
-    def test_remix(self):
+    def test_remix(self) -> None:
         """Test the remix algorithm."""
         reference = Nations()
         for random_state in range(20):

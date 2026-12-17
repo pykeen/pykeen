@@ -94,7 +94,7 @@ class AdversarialBCELossUniformWeightsTests(AdversarialBCELossTests):
 class TestCustomLossFunctions(unittest.TestCase):
     """Test the custom loss functions."""
 
-    def test_pipeline(self):
+    def test_pipeline(self) -> None:
         """Test the pipeline on RotatE with negative sampling self adversarial loss and nations."""
         loss = NSSALoss
         loss_kwargs = {"margin": 1.0, "adversarial_temperature": 1.0}
@@ -185,7 +185,7 @@ class LabelSmoothingTest(unittest.TestCase):
         """Set up the test case with a fixed random seed."""
         self.random = np.random.RandomState(seed=42)
 
-    def test_lcwa_label_smoothing(self):
+    def test_lcwa_label_smoothing(self) -> None:
         """Test if output is correct for the LCWA training loop use case."""
         # Create dummy dense labels
         labels = torch.zeros(self.batch_size, self.num_entities)
@@ -199,7 +199,7 @@ class LabelSmoothingTest(unittest.TestCase):
         # Check if smooth labels form probability distribution
         np.testing.assert_allclose(torch.sum(smooth_labels, dim=1).numpy(), 1.0, rtol=self.relative_tolerance)
 
-    def test_slcwa_label_smoothing(self):
+    def test_slcwa_label_smoothing(self) -> None:
         """Test if output is correct for the sLCWA training loop use case."""
         # Create dummy sLCWA labels
         ones = torch.ones(self.batch_size, 1)
@@ -218,7 +218,7 @@ class LabelSmoothingTest(unittest.TestCase):
 @pytest.mark.parametrize("reduction", ["mean", "sum"])
 @pytest.mark.parametrize("label_smoothing", [0.1, 1.0])
 @pytest.mark.parametrize("filtering", ["mixed", "all_removed"])
-def test_filtered_label_smoothing(loss_cls, reduction, label_smoothing, filtering):
+def test_filtered_label_smoothing(loss_cls, reduction, label_smoothing, filtering) -> None:
     """Test label smoothing with filtered sLCWA negatives.
 
     Values and gradients must match cross entropy over each row's positive and retained negatives.

@@ -102,7 +102,9 @@ __all__ = [
 class TrainingCallback:
     """An interface for training callbacks."""
 
-    def __init__(self):
+    _training_loop: training.TrainingLoop | None
+
+    def __init__(self) -> None:
         """Initialize the callback."""
         self._training_loop = None
 
@@ -126,6 +128,8 @@ class TrainingCallback:
     @property
     def optimizer(self) -> optim.Optimizer:
         """The optimizer, accessed via the training loop."""
+        if self.training_loop.optimizer is None:
+            raise ValueError("optimizer was never initialized")
         return self.training_loop.optimizer
 
     @property

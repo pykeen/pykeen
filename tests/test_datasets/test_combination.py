@@ -15,7 +15,7 @@ class DisjointGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
 
     cls = pykeen.datasets.ea.combination.DisjointGraphPairCombinator
 
-    def _verify_manual(self, combined_tf: CoreTriplesFactory):
+    def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
         expected_triples = {
             # from left_tf
@@ -40,7 +40,7 @@ class ExtraRelationGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase
     cls = pykeen.datasets.ea.combination.ExtraRelationGraphPairCombinator
     same_as_rel_name = cls.ALIGNMENT_RELATION_NAME
 
-    def _verify_manual(self, combined_tf: CoreTriplesFactory):
+    def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         assert isinstance(combined_tf, TriplesFactory)
         same_as_id = combined_tf.relation_to_id[self.__class__.same_as_rel_name]
         assert isinstance(same_as_id, int)
@@ -72,7 +72,7 @@ class CollapseGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
 
     cls = pykeen.datasets.ea.combination.CollapseGraphPairCombinator
 
-    def _verify_manual(self, combined_tf: CoreTriplesFactory):
+    def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
         expected_triples = {
             (0, 0, 1),
@@ -94,7 +94,7 @@ class SwapGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
 
     cls = pykeen.datasets.ea.combination.SwapGraphPairCombinator
 
-    def _verify_manual(self, combined_tf: CoreTriplesFactory):
+    def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
         expected_triples = {
             # from left_tf
@@ -133,7 +133,7 @@ class GraphPairCombinatorMetaTestCase(
     base_test = cases.GraphPairCombinatorTestCase
 
 
-def test_cat_shift_triples():
+def test_cat_shift_triples() -> None:
     """Test cat_shift_triples."""
     first, second = pykeen.triples.generation.generate_triples(), pykeen.triples.generation.generate_triples()
     combined, offsets = pykeen.datasets.ea.combination.cat_shift_triples(first, second)
@@ -155,7 +155,7 @@ def test_cat_shift_triples():
     assert (offsets == exp_offsets).all()
 
 
-def test_iter_entity_mappings():
+def test_iter_entity_mappings() -> None:
     """Test iter_entity_mappings."""
     # create old, new pairs
     max_id = 33

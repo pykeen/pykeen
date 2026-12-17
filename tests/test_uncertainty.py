@@ -25,7 +25,7 @@ class UncertaintyFailureTest(cases.PredictBaseTestCase):
     model_cls = TransE
     model_kwargs: ClassVar[Mapping[str, Any]] = {}
 
-    def test_missing_dropout(self):
+    def test_missing_dropout(self) -> None:
         """Test that a value error is run if the model has no dropout."""
         with pytest.raises(MissingDropoutError):
             predict_hrt_uncertain(model=self.model, hrt_batch=self.batch)
@@ -45,8 +45,8 @@ class UncertaintyPredictionTestCase(cases.PredictBaseTestCase):
         self,
         method: Callable[..., tuple[torch.FloatTensor, torch.FloatTensor]],
         expected_shape: tuple[int, ...],
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """General testing of uncertainty prediction."""
         result = method(
             model=self.model,
@@ -58,7 +58,7 @@ class UncertaintyPredictionTestCase(cases.PredictBaseTestCase):
         assert result.score.shape == expected_shape
         assert result.uncertainty.shape == expected_shape
 
-    def test_predict_hrt_uncertain(self):
+    def test_predict_hrt_uncertain(self) -> None:
         """Test predict_hrt_uncertain."""
         self._test_predict_uncertain(
             method=predict_hrt_uncertain,
@@ -66,7 +66,7 @@ class UncertaintyPredictionTestCase(cases.PredictBaseTestCase):
             hrt_batch=self.batch,
         )
 
-    def test_predict_h_uncertain(self):
+    def test_predict_h_uncertain(self) -> None:
         """Test predict_h_uncertain."""
         self._test_predict_uncertain(
             method=predict_h_uncertain,
@@ -74,7 +74,7 @@ class UncertaintyPredictionTestCase(cases.PredictBaseTestCase):
             rt_batch=self.batch[:, 1:],
         )
 
-    def test_predict_r_uncertain(self):
+    def test_predict_r_uncertain(self) -> None:
         """Test predict_r_uncertain."""
         self._test_predict_uncertain(
             method=predict_r_uncertain,
@@ -82,7 +82,7 @@ class UncertaintyPredictionTestCase(cases.PredictBaseTestCase):
             ht_batch=self.batch[:, [0, 2]],
         )
 
-    def test_predict_t_uncertain(self):
+    def test_predict_t_uncertain(self) -> None:
         """Test predict_t_uncertain."""
         self._test_predict_uncertain(
             method=predict_t_uncertain,
@@ -104,7 +104,7 @@ def test_uncertain_prediction_with_inverse_triples(
     deterministic_method_name: str,
     batch_name: str,
     columns: list[int],
-):
+) -> None:
     """Test that uncertainty prediction maps relation IDs like its deterministic counterpart."""
     dataset = Nations()
     # disable dropout, so that the MC samples coincide with the deterministic prediction

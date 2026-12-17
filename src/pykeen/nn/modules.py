@@ -412,7 +412,7 @@ class Interaction(nn.Module, ABC, Generic[HeadRepresentation, RelationRepresenta
             slice_size=slice_size,
         )
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset parameters the interaction function may have."""
         for mod in self.modules():
             if mod is self:
@@ -1053,7 +1053,7 @@ class ConvKBInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         self.hidden_dropout = nn.Dropout(p=hidden_dropout_rate)
         self.linear = nn.Linear(embedding_dim * num_filters, 1, bias=True)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # Use Xavier initialization for weight; bias to zero
         nn.init.xavier_uniform_(self.linear.weight, gain=nn.init.calculate_gain("relu"))
         nn.init.zeros_(self.linear.bias)
@@ -1274,7 +1274,7 @@ class ERMLPInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
             )
         return self.hidden_to_score(self.activation(x)).squeeze(dim=-1)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # Initialize biases with zero
         nn.init.zeros_(self.hidden.bias)
         nn.init.zeros_(self.hidden_to_score.bias)
@@ -1726,7 +1726,7 @@ class ProjEInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         # dot product with t
         return self.outer_activation(batched_dot(x, t) + self.b_p)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.projection_initializer(self.d_e)
         self.projection_initializer(self.d_r)
         self.bias_initializer(self.b_c)
@@ -1939,7 +1939,7 @@ class TuckERInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
 
         self.reset_parameters()
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # instantiate here to make module easily serializable
         core_initializer = init.initializer_resolver.make(
             self.core_initializer, pos_kwargs=self.core_initializer_kwargs
@@ -2667,7 +2667,7 @@ class SimplEInteraction(DirectionAverageInteraction):
     entity_shape = ("d", "d")
     relation_shape = ("d", "d")
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the interaction module."""
         super().__init__(DistMultInteraction)
 
@@ -2859,7 +2859,7 @@ class MonotonicAffineTransformationInteraction(
             dtype=torch.get_default_dtype(),
         ).squeeze()
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.bias.data = self.initial_bias.to(device=self.bias.device)
         self.log_scale.data = self.initial_log_scale.to(device=self.bias.device)
 
@@ -3358,7 +3358,7 @@ class MultiLinearTuckerInteraction(Interaction[FloatTensor, FloatTensor, FloatTe
             requires_grad=True,
         )
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # initialize core tensor
         nn.init.normal_(
             self.core_tensor,

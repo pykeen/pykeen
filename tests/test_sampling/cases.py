@@ -108,17 +108,17 @@ class NegativeSamplerGenericTestCase(unittest_templates.GenericTestCase[Negative
         instance = self.cls(**self.instance_kwargs, filterer=PythonSetFilterer)
         self.check_sample(instance)
 
-    def test_sample_bloom_filtered(self):
+    def test_sample_bloom_filtered(self) -> None:
         """Test generating a negative sample with bloom filtering."""
         instance = self.cls(**self.instance_kwargs, filterer=BloomFilterer)
         self.check_sample(instance)
 
-    def test_sample_sorted_key_filtered(self):
+    def test_sample_sorted_key_filtered(self) -> None:
         """Test generating a negative sample with sorted key-based filtering."""
         instance = self.cls(**self.instance_kwargs, filterer=SortedKeyFilterer)
         self.check_sample(instance)
 
-    def test_small_batch(self):
+    def test_small_batch(self) -> None:
         """Test on a small batch."""
         self.instance.sample(positive_batch=self.positive_batch[:1])
 

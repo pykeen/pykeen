@@ -94,7 +94,7 @@ class RankBasedEvaluatorTests(cases.EvaluatorTestCase):
         self,
         result: MetricResults,
         data: dict[str, torch.Tensor],
-    ):
+    ) -> None:
         # Check for correct class
         assert isinstance(result, RankBasedMetricResults)
         # check correct num_entities
@@ -120,7 +120,7 @@ class RankBasedEvaluatorTests(cases.EvaluatorTestCase):
         # check length
         assert all(len(v) == n_boot for v in result.values())
 
-    def test_finalize_with_confidence(self):
+    def test_finalize_with_confidence(self) -> None:
         """Test finalization with confidence estimation."""
         self._process_batches()
         assert isinstance(self.instance, RankBasedEvaluator)
@@ -161,7 +161,7 @@ class OGBEvaluatorTests(RankBasedEvaluatorTests):
         kwargs["batch_size"] = 1
         return kwargs
 
-    def test_ogb_evaluate_alternate(self):
+    def test_ogb_evaluate_alternate(self) -> None:
         """Test OGB evaluation."""
         self.instance: SampledRankBasedEvaluator
         model = FixedModel(triples_factory=self.factory)
@@ -191,12 +191,12 @@ class OGBEvaluatorValueTests(unittest.TestCase):
         )
         self.model = FixedModel(triples_factory=self.factory)
 
-    def _evaluate(self, **kwargs) -> Mapping[Any, float]:
+    def _evaluate(self, **kwargs: Any) -> Mapping[Any, float]:
         return self.evaluator.evaluate(
             model=self.model, mapped_triples=self.factory.mapped_triples, use_tqdm=False, **kwargs
         ).data
 
-    def test_head_uses_true_head(self):
+    def test_head_uses_true_head(self) -> None:
         """Test that the head side scores the true head, not the true tail."""
         data = self._evaluate()
         assert data[RankBasedMetricKey(side="head", rank_type="realistic", metric="inverse_harmonic_mean_rank")] == (
@@ -209,12 +209,12 @@ class OGBEvaluatorValueTests(unittest.TestCase):
             pytest.approx(2 / 3)
         )
 
-    def test_targets_restricts_sides(self):
+    def test_targets_restricts_sides(self) -> None:
         """Test that only the requested targets are evaluated."""
         data = self._evaluate(targets=("tail",))
         assert {key.side for key in data} == {"tail", "both"}
 
-    def test_only_requested_metrics(self):
+    def test_only_requested_metrics(self) -> None:
         """Test that only the evaluator's supported metrics are reported."""
         evaluator = OGBEvaluator(
             evaluation_factory=self.factory,
@@ -227,7 +227,7 @@ class OGBEvaluatorValueTests(unittest.TestCase):
         data = evaluator.evaluate(model=self.model, mapped_triples=self.factory.mapped_triples, use_tqdm=False).data
         assert {key.metric for key in data} == {"hits_at_3"}
 
-    def test_unsupported_restrictions(self):
+    def test_unsupported_restrictions(self) -> None:
         """Test that list-valued restrictions raise the intended ValueError."""
         with pytest.raises(ValueError, match="does not support"):
             self._evaluate(restrict_entities_to=[0, 1])
@@ -271,7 +271,7 @@ def _make_evaluators() -> dict[str, RankBasedEvaluator]:
 
 
 @pytest.mark.parametrize("name", ["rankbased", "macro", "sampled"])
-def test_finalize_empty(name: str):
+def test_finalize_empty(name: str) -> None:
     """Test that finalizing an evaluator without processed scores raises an informative error."""
     evaluator = _make_evaluators()[name]
     with pytest.raises(ValueError, match="no ranks to aggregate"):
@@ -281,7 +281,7 @@ def test_finalize_empty(name: str):
 
 
 @pytest.mark.parametrize("name", ["rankbased", "macro"])
-def test_finalize_twice(name: str):
+def test_finalize_twice(name: str) -> None:
     """Test that finalize clears the buffers by default, i.e., a second call fails."""
     evaluator = _make_evaluators()[name]
     _process_ranks_(evaluator, true_ranks=[1, 2, 3], num_entities=5, keys=[0, 1, 2])
@@ -291,7 +291,7 @@ def test_finalize_twice(name: str):
 
 
 @pytest.mark.parametrize("cls", [RankBasedEvaluator, MacroRankBasedEvaluator])
-def test_clear_on_finalize_false(cls: type[RankBasedEvaluator]):
+def test_clear_on_finalize_false(cls: type[RankBasedEvaluator]) -> None:
     """Test that buffers are kept, and results are reproducible, if clear_on_finalize is disabled."""
     evaluator = cls(metrics=["mrr"], add_defaults=False, clear_on_finalize=False)
     _process_ranks_(evaluator, true_ranks=[1, 2, 3, 5], num_entities=5, keys=[0, 0, 1, 2])
@@ -301,7 +301,7 @@ def test_clear_on_finalize_false(cls: type[RankBasedEvaluator]):
     assert first.to_flat_dict() == second.to_flat_dict()
 
 
-def test_macro_finalize_multi_unique_keys():
+def test_macro_finalize_multi_unique_keys() -> None:
     """Test that macro and micro bootstrap coincide, if all keys are unique, i.e., all macro weights are equal."""
     ranks, keys = [1, 2, 3, 4, 5, 1, 1, 2], list(range(8))
     results = []
@@ -315,7 +315,7 @@ def test_macro_finalize_multi_unique_keys():
         assert values == pytest.approx(macro[key])
 
 
-def test_macro_finalize_multi_uses_weights():
+def test_macro_finalize_multi_uses_weights() -> None:
     """Test that the macro bootstrap is centered around the macro-, not the micro-averaged value.
 
     40 triples share a single key and have rank 1; 10 triples have unique keys and the
@@ -341,7 +341,7 @@ class ClassificationEvaluatorTest(cases.EvaluatorTestCase):
         self,
         result: MetricResults,
         data: dict[str, torch.Tensor],
-    ):
+    ) -> None:
         # Check for correct class
         assert isinstance(result, ClassificationMetricResults)
 
@@ -358,7 +358,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
         """Set up the test case with a fixed random seed."""
         self.generator = torch.random.manual_seed(seed=42)
 
-    def test_compute_rank_from_scores(self):
+    def test_compute_rank_from_scores(self) -> None:
         """Test the _compute_rank_from_scores() function."""
         batch_size = 3
         all_scores = torch.tensor(
@@ -393,7 +393,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
         assert number_of_options.shape == (batch_size,)
         assert (number_of_options == exp_number_of_options).all(), (number_of_options, exp_number_of_options)
 
-    def test_create_sparse_positive_filter_(self):
+    def test_create_sparse_positive_filter_(self) -> None:
         """Test method create_sparse_positive_filter_."""
         batch_size = 4
         factory = Nations().training
@@ -418,7 +418,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
             same = batch[batch_id, 1:]
             assert (int(entity_id), *tuple(map(int, same))) in triples
 
-    def test_create_sparse_positive_filter_relation(self):
+    def test_create_sparse_positive_filter_relation(self) -> None:
         """Test relation-based filtering against a brute-force reference."""
         batch_size = 8
         all_triples = Nations().training.mapped_triples
@@ -437,7 +437,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
         # each batch triple is itself a positive
         assert all((i, int(r)) in expected for i, r in enumerate(batch[:, 1]))
 
-    def test_create_sparse_positive_filter_invalid_column(self):
+    def test_create_sparse_positive_filter_invalid_column(self) -> None:
         """Test that relation column is rejected by the head/tail filter."""
         with pytest.raises(ValueError, match="filter_col"):
             create_sparse_positive_filter_(
@@ -446,7 +446,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
                 filter_col=1,  # type: ignore[arg-type]
             )
 
-    def test_create_dense_positive_mask_(self):
+    def test_create_dense_positive_mask_(self) -> None:
         """Test method create_dense_positive_mask_."""
         batch_size = 3
         num_positives = 5
@@ -468,7 +468,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
                 else:
                     assert dense_mask[b, e] == 0
 
-    def test_filter_corrupted_triples(self):
+    def test_filter_corrupted_triples(self) -> None:
         """Test the filter_corrupted_triples() function."""
         batch_size = 2
         num_entities = 4
@@ -567,7 +567,7 @@ class EvaluatorUtilsTests(unittest.TestCase):
         assert (old_tail_scores[~exp_tail_filter_mask] == filtered_tail_scores[~exp_tail_filter_mask]).all()
         assert not torch.isfinite(filtered_tail_scores[exp_tail_filter_mask]).any()
 
-    def test_evaluate_relation_between_entity_targets(self):
+    def test_evaluate_relation_between_entity_targets(self) -> None:
         """Test relation prediction in between head and tail prediction, with an entity restriction."""
         training = Nations().training
         all_pos_triples = training.mapped_triples
@@ -632,7 +632,7 @@ class IterRanksTests(unittest.TestCase):
                 assert len(pack.weights) == len(pack.ranks)
         return {(pack.target, pack.rank_type): pack.ranks for pack in packs}
 
-    def test_both_excludes_relation(self):
+    def test_both_excludes_relation(self) -> None:
         """Test that the combined side contains head and tail ranks, but not relation ranks."""
         for weighted in (False, True):
             with self.subTest(weighted=weighted):
@@ -642,12 +642,12 @@ class IterRanksTests(unittest.TestCase):
                     expected = np.concatenate([packs[LABEL_HEAD, rank_type], packs[LABEL_TAIL, rank_type]])
                     assert sorted(packs[SIDE_BOTH, rank_type]) == sorted(expected)
 
-    def test_relation_only_has_no_both(self):
+    def test_relation_only_has_no_both(self) -> None:
         """Test that relation-only evaluation yields no combined side."""
         packs = self._packs(targets=(LABEL_RELATION,))
         assert {target for target, _ in packs} == {LABEL_RELATION}
 
-    def test_single_entity_side(self):
+    def test_single_entity_side(self) -> None:
         """Test that the combined side equals the single entity side if only one is evaluated."""
         packs = self._packs(targets=(LABEL_TAIL, LABEL_RELATION))
         for rank_type in RANK_TYPES:
@@ -677,7 +677,7 @@ class IterScoresTests(unittest.TestCase):
             assert pack.y_true.shape == pack.y_score.shape
         return {pack.target: (pack.y_true, pack.y_score) for pack in packs}
 
-    def test_both_excludes_relation(self):
+    def test_both_excludes_relation(self) -> None:
         """Test that the combined side contains head and tail scores, but not relation scores."""
         packs = self._packs(targets=(LABEL_HEAD, LABEL_TAIL, LABEL_RELATION))
         assert LABEL_RELATION in packs
@@ -685,7 +685,7 @@ class IterScoresTests(unittest.TestCase):
             expected = np.concatenate([packs[LABEL_HEAD][i], packs[LABEL_TAIL][i]])
             assert sorted(packs[SIDE_BOTH][i]) == sorted(expected)
 
-    def test_relation_only_has_no_both(self):
+    def test_relation_only_has_no_both(self) -> None:
         """Test that relation-only evaluation yields no combined side."""
         assert set(self._packs(targets=(LABEL_RELATION,))) == {LABEL_RELATION}
 
@@ -726,13 +726,13 @@ class DummyEvaluator(Evaluator[tuple[ExtendedTarget]]):
 class TestEvaluationStructure(unittest.TestCase):
     """Tests for testing the correct structure of the evaluation procedure."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare for testing the evaluation structure."""
         self.evaluator = DummyEvaluator(filtered=True)
         self.dataset = Nations()
         self.model = FixedModel(triples_factory=self.dataset.training)
 
-    def test_evaluation_structure(self):
+    def test_evaluation_structure(self) -> None:
         """Test if the evaluator has a balanced call of head and tail processors."""
         eval_results = self.evaluator.evaluate(
             model=self.model,
@@ -750,7 +750,7 @@ class TestEvaluationStructure(unittest.TestCase):
 class TestEvaluationRestoresDevice(unittest.TestCase):
     """Tests that evaluation leaves the model on its original device."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare a tiny model and a recorder for device moves (only CPU is available in tests)."""
         self.dataset = Nations()
         self.model = TransE(triples_factory=self.dataset.training, embedding_dim=2)
@@ -781,13 +781,13 @@ class TestEvaluationRestoresDevice(unittest.TestCase):
                 use_tqdm=False,
             )
 
-    def test_restore_after_explicit_device(self):
+    def test_restore_after_explicit_device(self) -> None:
         """Test that passing another device does not move the model permanently."""
         fake = torch.device("meta")
         self._evaluate(device=fake)
         assert self.moves == [fake, torch.device("cpu")]
 
-    def test_restore_after_memory_error_fallback(self):
+    def test_restore_after_memory_error_fallback(self) -> None:
         """Test that the model is moved back after falling back to cpu."""
         fake = torch.device("meta")
         self._evaluate(device=fake, fail_on=fake)
@@ -797,7 +797,7 @@ class TestEvaluationRestoresDevice(unittest.TestCase):
 class TestEvaluationFiltering(unittest.TestCase):
     """Tests for testing the correct filtering of positive triples of the evaluation procedure."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare for testing the evaluation filtering."""
         self.evaluator = RankBasedEvaluator(filtered=True)
         self.triples_factory = Nations().training
@@ -828,7 +828,7 @@ class TestEvaluationFiltering(unittest.TestCase):
             ],
         )
 
-    def test_evaluation_filtering_without_validation_triples(self):
+    def test_evaluation_filtering_without_validation_triples(self) -> None:
         """Test if the evaluator's triple filtering works as expected."""
         eval_results = self.evaluator.evaluate(
             model=self.model,
@@ -839,7 +839,7 @@ class TestEvaluationFiltering(unittest.TestCase):
         )
         assert eval_results.get_metric(name="mr") == 2, "The mean rank should equal 2"
 
-    def test_evaluation_filtering_with_validation_triples(self):
+    def test_evaluation_filtering_with_validation_triples(self) -> None:
         """Test if the evaluator's triple filtering works as expected when including additional filter triples."""
         eval_results = self.evaluator.evaluate(
             model=self.model,
@@ -853,7 +853,7 @@ class TestEvaluationFiltering(unittest.TestCase):
         )
         assert eval_results.get_metric(name="mr") == 1, "The rank should equal 1"
 
-    def test_evaluation_unfiltered(self):
+    def test_evaluation_unfiltered(self) -> None:
         """Test that the raw (unfiltered) ranking protocol is supported.
 
         Filtering only decides whether the *other* positives are masked out; the true
@@ -899,12 +899,12 @@ class TestEvaluationFiltering(unittest.TestCase):
         ("H@10", RankBasedMetricKey(side=SIDE_BOTH, rank_type=RANK_REALISTIC, metric=HitsAtK(k=10).key)),
     ],
 )
-def test_resolve_metric_name(string, expected):
+def test_resolve_metric_name(string: str, expected) -> None:
     """Test metric name resolution."""
     assert RankBasedMetricResults.key_from_string(string) == expected
 
 
-def test_default_metric_keys_unique():
+def test_default_metric_keys_unique() -> None:
     """Test that the default metrics of the rank-based evaluator have unique keys."""
     keys = [metric.key for metric in RankBasedEvaluator().metrics]
     duplicates = [key for key, count in Counter(keys).items() if count > 1]
@@ -913,7 +913,7 @@ def test_default_metric_keys_unique():
 
 @pytest.mark.parametrize("cls", HITS_METRICS)
 @pytest.mark.parametrize("k", [1, 3, 5, 10])
-def test_hits_at_k_key_roundtrip(cls, k):
+def test_hits_at_k_key_roundtrip(cls, k: int) -> None:
     """Test that keys of (derived) Hits@k metrics contain k, and can be resolved back to the same key."""
     metric = cls(k=k)
     assert metric.key.endswith(f"hits_at_{k}")
@@ -923,7 +923,7 @@ def test_hits_at_k_key_roundtrip(cls, k):
     )
 
 
-def test_sample_negatives():
+def test_sample_negatives() -> None:
     """Test for sample_negatives."""
     dataset = Nations()
     num_negatives = 2
@@ -961,7 +961,7 @@ def test_sample_negatives():
         # TODO: check no repetitions (if possible)
 
 
-def test_sample_negatives_seed():
+def test_sample_negatives_seed() -> None:
     """Test that sample_negatives is reproducible for a fixed seed and varies across seeds."""
     dataset = Nations()
     assert dataset.validation is not None
@@ -981,7 +981,7 @@ def test_sample_negatives_seed():
     assert any(not torch.equal(first[side], other[side]) for side in (LABEL_HEAD, LABEL_TAIL))
 
 
-def test_sample_negatives_no_candidates():
+def test_sample_negatives_no_candidates() -> None:
     """Test that a key without any candidate negative raises a ValueError."""
     # all three entities are true tails for (h=0, r=0), so there is no tail candidate
     triples = torch.as_tensor([[0, 0, 0], [0, 0, 1], [0, 0, 2]])
@@ -989,7 +989,7 @@ def test_sample_negatives_no_candidates():
         sample_negatives(evaluation_triples=triples, num_entities=3, num_samples=2, random_state=0)
 
 
-def test_sample_negatives_few_candidates():
+def test_sample_negatives_few_candidates() -> None:
     """Test that fewer candidates than samples falls back to duplicates drawn from the candidates."""
     # for tail prediction of (h=0, r=0), entity 2 is the only candidate
     triples = torch.as_tensor([[0, 0, 0], [0, 0, 1]])
@@ -1012,7 +1012,7 @@ class CandidateSetSizeTests(unittest.TestCase):
         restrict_relations_to: Collection[int] | None,
         additional_filter_triples: MappedTriples | list[MappedTriples] | None,
         num_entities: int | None,
-    ):
+    ) -> None:
         """Test get_candidate_set_size."""
         df = get_candidate_set_size(
             mapped_triples=mapped_triples,
@@ -1040,7 +1040,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             assert (df[candidate_column] >= 1).all()
             assert (df[candidate_column] <= self.dataset.num_entities).all()
 
-    def test_simple(self):
+    def test_simple(self) -> None:
         """Test the simple case: nothing to restrict or filter or infer."""
         self._test_get_candidate_set_size(
             self.dataset.training.mapped_triples,
@@ -1050,7 +1050,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             self.dataset.num_entities,
         )
 
-    def test_entity_restriction(self):
+    def test_entity_restriction(self) -> None:
         """Test with entity restriction."""
         self._test_get_candidate_set_size(
             self.dataset.training.mapped_triples,
@@ -1060,7 +1060,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             self.dataset.num_entities,
         )
 
-    def test_relation_restriction(self):
+    def test_relation_restriction(self) -> None:
         """Test with relation restriction."""
         self._test_get_candidate_set_size(
             # relation restriction
@@ -1071,7 +1071,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             self.dataset.num_entities,
         )
 
-    def test_single_filter(self):
+    def test_single_filter(self) -> None:
         """Test with additional filter triples."""
         assert self.dataset.validation is not None
         self._test_get_candidate_set_size(
@@ -1082,7 +1082,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             self.dataset.num_entities,
         )
 
-    def test_multi_filter(self):
+    def test_multi_filter(self) -> None:
         """Test with multiple additional filter triples."""
         assert self.dataset.validation is not None
         self._test_get_candidate_set_size(
@@ -1093,7 +1093,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             self.dataset.num_entities,
         )
 
-    def test_all(self):
+    def test_all(self) -> None:
         """Test with filtering restriction and entity count inference."""
         assert self.dataset.validation is not None
         self._test_get_candidate_set_size(
@@ -1104,7 +1104,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             None,
         )
 
-    def test_entity_count_inference(self):
+    def test_entity_count_inference(self) -> None:
         """Test inference of entity count."""
         # with explicit num_entities
         df = get_candidate_set_size(
@@ -1119,7 +1119,7 @@ class CandidateSetSizeTests(unittest.TestCase):
         for column in df.columns:
             np.testing.assert_array_equal(df[column], df2[column])
 
-    def test_duplicate_evaluation_triples(self):
+    def test_duplicate_evaluation_triples(self) -> None:
         """Test that duplicate evaluation triples are not counted twice as positives."""
         # entities 0..3; (0, 0, 1) occurs twice
         mapped_triples = torch.as_tensor([[0, 0, 1], [0, 0, 1], [0, 0, 2]])
@@ -1129,7 +1129,7 @@ class CandidateSetSizeTests(unittest.TestCase):
         # heads for key (0, 1) / (0, 2): {0} -> 4 - 1 + 1 = 4 candidates
         assert df["head_candidates"].tolist() == [4, 4, 4]
 
-    def test_entity_ids_with_gaps(self):
+    def test_entity_ids_with_gaps(self) -> None:
         """Test that the inferred number of entities is the maximum ID plus one."""
         # only entities 0, 2, 5 occur -> 3 unique, but 6 IDs
         mapped_triples = torch.as_tensor([[0, 0, 5], [2, 0, 5]])
@@ -1139,7 +1139,7 @@ class CandidateSetSizeTests(unittest.TestCase):
         # heads for (0, 5): {0, 2} -> 6 - 2 + 1
         assert df["head_candidates"].tolist() == [5, 5]
 
-    def test_naive_count(self):
+    def test_naive_count(self) -> None:
         """Compare against a naive count: all non-positive corruptions plus the true entity."""
         mapped_triples = self.dataset.training.mapped_triples[:30]
         num_entities = self.dataset.num_entities
@@ -1152,7 +1152,7 @@ class CandidateSetSizeTests(unittest.TestCase):
             assert row.head_candidates == expected_head
             assert row.tail_candidates == expected_tail
 
-    def test_empty_entity_restriction(self):
+    def test_empty_entity_restriction(self) -> None:
         """Test that an empty entity restriction is not treated as no restriction."""
         mapped_triples = torch.as_tensor([[0, 0, 1], [1, 0, 2]])
         df = get_candidate_set_size(mapped_triples=mapped_triples, restrict_entities_to=set())
@@ -1173,7 +1173,7 @@ class ExpectedMetricsTests(unittest.TestCase):
         ):
             yield generator.integers(low=1, high=total, size=shape), total
 
-    def test_expected_mean_rank(self):
+    def test_expected_mean_rank(self) -> None:
         """Test expected_mean_rank."""
         metric = ArithmeticMeanRank()
         # test different shapes
@@ -1183,7 +1183,7 @@ class ExpectedMetricsTests(unittest.TestCase):
             assert emr >= 0
             assert emr <= total
 
-    def test_expected_hits_at_k(self):
+    def test_expected_hits_at_k(self) -> None:
         """Test expected Hits@k."""
         for k, (num_candidates, total) in itertools.product(
             (1, 3, 100),
@@ -1197,13 +1197,13 @@ class ExpectedMetricsTests(unittest.TestCase):
             if total <= k:
                 assert ehk == pytest.approx(1.0)
 
-    def test_expected_hits_at_k_manual(self):
+    def test_expected_hits_at_k_manual(self) -> None:
         """Test expected Hits@k, where some candidate set sizes are smaller than k, but not all."""
         metric = HitsAtK(k=10)
         assert metric.expected_value(num_candidates=np.asarray([5, 20])) == pytest.approx((1 + 0.5) / 2)
 
 
-def test_prepare_filter_triples():
+def test_prepare_filter_triples() -> None:
     """Tests for prepare_filter_triples."""
     dataset = Nations()
     assert dataset.validation is not None
@@ -1225,7 +1225,7 @@ def test_prepare_filter_triples():
         assert filter_triples.unique(dim=0).shape == filter_triples.shape
 
 
-def test_restrict_entities_to_collection_types():
+def test_restrict_entities_to_collection_types() -> None:
     """Test that `restrict_entities_to` can be given as set, list, or tensor, with identical results."""
     dataset = Nations()
     model = FixedModel(triples_factory=dataset.training)
@@ -1248,7 +1248,7 @@ def test_restrict_entities_to_collection_types():
     assert results[0] == results[1] == results[2]
 
 
-def test_optimal_batch_size_group_id():
+def test_optimal_batch_size_group_id() -> None:
     """Test the stability of the batch size cache key."""
     evaluator = RankBasedEvaluator()
     model = FixedModel(triples_factory=Nations().training)
@@ -1288,13 +1288,13 @@ class RankBasedMetricResultTests(cases.MetricResultTestCase):
         kwargs["data"] = RankBasedMetricResults.create_random().data
         return kwargs
 
-    def _verify_flat_dict(self, flat_dict: Mapping[str, Any]):
+    def _verify_flat_dict(self, flat_dict: Mapping[str, Any]) -> None:
         for metric_cls in rank_based_metric_resolver:
             metric = metric_cls()
             metric_name = metric.key
             assert any(metric_name in key for key in flat_dict), metric_name
 
-    def test_monotonicity_in_rank_type(self):
+    def test_monotonicity_in_rank_type(self) -> None:
         """Test monotonicity for different rank-types."""
         hits_prefixes = [
             "hits_at_",
@@ -1325,7 +1325,7 @@ class RankBasedMetricResultTests(cases.MetricResultTestCase):
                 for i, j in pairwise(exp_sort_indices):
                     assert values[i] <= values[j], metric_name
 
-    def test_to_df(self):
+    def test_to_df(self) -> None:
         """Test to_df."""
         df = self.instance.to_df()
         assert isinstance(df, pd.DataFrame)

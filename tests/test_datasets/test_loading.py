@@ -19,7 +19,7 @@ from tests import cases, constants
 class TestAnnotated(unittest.TestCase):
     """Test all datasets are annotated."""
 
-    def test_annotated(self):
+    def test_annotated(self) -> None:
         """Check :func:`pykeen.utils_docs.with_structured_docstr` was properly applied to all datasets."""
         for name, cls in sorted(dataset_resolver.lookup_dict.items()):
             with self.subTest(name=name):
@@ -50,7 +50,7 @@ class TestAnnotated(unittest.TestCase):
 class MockSingleTabbedDataset(SingleTabbedDataset):
     """Mock downloading a single file."""
 
-    def __init__(self, cache_root: str):  # noqa:D107
+    def __init__(self, cache_root: str) -> None:  # noqa:D107
         super().__init__(
             url=NATIONS_TRAIN_PATH.as_uri(),
             cache_root=cache_root,
@@ -62,7 +62,7 @@ class MockSingleTabbedDataset(SingleTabbedDataset):
 class MockTarFileSingleDataset(TarFileSingleDataset):
     """Mock downloading a tar.gz archive with a single file."""
 
-    def __init__(self, cache_root: str):  # noqa:D107
+    def __init__(self, cache_root: str) -> None:  # noqa:D107
         super().__init__(
             url=constants.RESOURCES.joinpath("nations.tar.gz").as_uri(),
             relative_path="nations/train.txt",
@@ -73,7 +73,7 @@ class MockTarFileSingleDataset(TarFileSingleDataset):
 class MockZipFileSingleDataset(ZipSingleDataset):
     """Mock downloading a zip archive with a single file."""
 
-    def __init__(self, cache_root: str):  # noqa:D107
+    def __init__(self, cache_root: str) -> None:  # noqa:D107
         super().__init__(
             url=constants.RESOURCES.joinpath("nations.zip").as_uri(),
             relative_path="nations/train.txt",
@@ -84,7 +84,7 @@ class MockZipFileSingleDataset(ZipSingleDataset):
 class MockTarFileRemoteDataset(TarFileRemoteDataset):
     """Mock downloading a tar.gz archive with three pre-stratified files."""
 
-    def __init__(self, cache_root: str):  # noqa:D107
+    def __init__(self, cache_root: str) -> None:  # noqa:D107
         super().__init__(
             url=constants.RESOURCES.joinpath("nations.tar.gz").as_uri(),
             cache_root=cache_root,
@@ -97,7 +97,7 @@ class MockTarFileRemoteDataset(TarFileRemoteDataset):
 class MockUnpackedRemoteDataset(UnpackedRemoteDataset):
     """Mock downloading three pre-stratified files."""
 
-    def __init__(self):  # noqa:D107
+    def __init__(self) -> None:  # noqa:D107
         super().__init__(
             training_url=NATIONS_TRAIN_PATH.as_uri(),
             testing_url=NATIONS_TEST_PATH.as_uri(),
@@ -108,7 +108,7 @@ class MockUnpackedRemoteDataset(UnpackedRemoteDataset):
 class MockZipFileRemoteDataset(PackedZipRemoteDataset):
     """Mock downloading a zip archive with three pre-stratified files."""
 
-    def __init__(self, cache_root: str):  # noqa:D107
+    def __init__(self, cache_root: str) -> None:  # noqa:D107
         super().__init__(
             url=constants.RESOURCES.joinpath("nations.zip").as_uri(),
             cache_root=cache_root,
@@ -203,7 +203,7 @@ class TestUnpackedRemote(cases.LocalDatasetTestCase):
 
 
 class TestZipFileRemote(cases.CachedDatasetCase):
-    """Test the loading an zip compressed, pre-stratified dataset with Nations as the example."""
+    """Test the loading a zip compressed, pre-stratified dataset with Nations as the example."""
 
     exp_num_entities = 14
     exp_num_relations = 55
@@ -214,7 +214,7 @@ class TestZipFileRemote(cases.CachedDatasetCase):
 class TestSummary(unittest.TestCase):
     """Test the dataset summary."""
 
-    def test_summary_without_validation(self):
+    def test_summary_without_validation(self) -> None:
         """Test that a dataset without a validation split can be summarized."""
         nations = Nations()
         dataset = EagerDataset(training=nations.training, testing=nations.testing, validation=None)

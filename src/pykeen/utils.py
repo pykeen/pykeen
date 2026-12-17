@@ -853,7 +853,7 @@ def upgrade_to_sequence(x: X | Sequence[X]) -> Sequence[X]:
 
             isinstance("test", typing.Sequence) is True
 
-        this may lead to unexpected behaviour when calling `upgrade_to_sequence("test")`.
+        this may lead to unexpected behavior when calling `upgrade_to_sequence("test")`.
         We thus handle strings as non-sequences. To recover the other behavior, the following may be used:
 
         .. code-block:: python
@@ -999,7 +999,7 @@ def check_shapes(
     >>> check_shapes(((10, 20), "bd"), ((10, 30, 20), "bdd"), raise_on_errors=False)
     False
     """
-    dims: dict[str, tuple[int, ...]] = {}
+    dims: dict[str, int] = {}
     errors = []
     for tensor_or_shape, shape in x:
         actual_shape = tensor_or_shape
@@ -1076,7 +1076,7 @@ class Bias(nn.Module):
         self.bias = nn.Parameter(torch.empty(dim), requires_grad=True)
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         nn.init.zeros_(self.bias)
 
@@ -2043,7 +2043,7 @@ def max_value(x: LongTensor | np.ndarray) -> int | None:
     """Return the maximum value, or None if the tensor / array is empty."""
     if 0 in x.shape:
         return None
-    return x.max().item()
+    return cast(int, x.max().item())
 
 
 def get_num_ids(x: LongTensor | np.ndarray) -> int:

@@ -78,7 +78,9 @@ class ChunkedCSGraphAnchorSearcherTests(cases.AnchorSearcherTestCase):
     ],
 )
 @pytest.mark.parametrize("chunk_size", [1, 3, 7])
-def test_csgraph_chunked(num_entities: int, num_edges: int, num_anchors: int, k: int, seed: int, chunk_size: int):
+def test_csgraph_chunked(
+    num_entities: int, num_edges: int, num_anchors: int, k: int, seed: int, chunk_size: int
+) -> None:
     """Test that chunked anchor search agrees with unchunked search and dense shortest path distances."""
     rng = np.random.default_rng(seed=seed)
     edge_index = rng.integers(num_entities, size=(2, num_edges))
@@ -115,7 +117,7 @@ def test_csgraph_chunked(num_entities: int, num_edges: int, num_anchors: int, k:
 
 
 @pytest.mark.parametrize("chunk_size", [1, 2, None])
-def test_csgraph_isolated_trailing_entities(chunk_size: int | None):
+def test_csgraph_isolated_trailing_entities(chunk_size: int | None) -> None:
     """Test that trailing entities without edges are included when num_entities is given."""
     # path graph 0 - 1 - 2; entities 3, 4, 5 have no edges
     edge_index = np.asarray([[0, 1], [1, 2]])
@@ -152,7 +154,7 @@ def test_csgraph_isolated_trailing_entities(chunk_size: int | None):
         ([-1, 1], 6),
     ],
 )
-def test_csgraph_invalid_anchors(anchors: list[int], num_entities: int | None):
+def test_csgraph_invalid_anchors(anchors: list[int], num_entities: int | None) -> None:
     """Test that out-of-range anchor IDs raise a clear error."""
     edge_index = np.asarray([[0, 1], [1, 2]])
     searcher = pykeen.nn.node_piece.CSGraphAnchorSearcher()
@@ -185,7 +187,7 @@ class ScipySparseAnchorSearcherTests(cases.AnchorSearcherTestCase):
 
     cls = pykeen.nn.node_piece.ScipySparseAnchorSearcher
 
-    def test_bfs(self):
+    def test_bfs(self) -> None:
         """Test bfs."""
         self.instance: pykeen.nn.node_piece.ScipySparseAnchorSearcher
         k = 2
@@ -216,7 +218,7 @@ class ScipySparseAnchorSearcherTests(cases.AnchorSearcherTestCase):
         # the pool contains the number of hops
         np.testing.assert_array_equal(pool[exp_pool], distances.T[exp_pool])
 
-    def test_select_closest(self):
+    def test_select_closest(self) -> None:
         """Test that the closest anchors are selected."""
         num_entities, num_edges, num_anchors, k = 60, 70, 15, 4
         rng = np.random.default_rng(seed=0)
@@ -249,7 +251,7 @@ class PersonalizedPageRankAnchorSearcherTests(cases.AnchorSearcherTestCase):
 
 
 @pytest.mark.parametrize("batch_size", [2, 4, 5])
-def test_ppr_batch_size(batch_size: int):
+def test_ppr_batch_size(batch_size: int) -> None:
     """Test PPR anchor search with a number of entities which is not divisible by the batch size."""
     num_entities = 33
     edge_index = np.stack([np.arange(num_entities - 1), np.arange(1, num_entities)])

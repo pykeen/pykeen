@@ -1,9 +1,11 @@
 """A validator for experimental settings."""
 
+from __future__ import annotations
+
 import inspect
 import pathlib
 from collections.abc import Callable, Iterable
-from typing import Optional, Union
+from typing import Optional, TypeVar, Union
 
 from class_resolver import Hint
 from torch import nn
@@ -21,6 +23,7 @@ from ..training import training_loop_resolver
 from ..typing import FloatTensor
 from ..utils import CONFIGURATION_FILE_FORMATS, load_configuration, normalize_string
 
+X = TypeVar("X")
 _SKIP_NAMES = {
     "loss",
     "entity_embeddings",
@@ -66,7 +69,7 @@ def iterate_config_paths() -> Iterable[tuple[str, pathlib.Path, pathlib.Path]]:
             yield model_directory.name, config, path
 
 
-def get_configuration_errors(path: str | pathlib.Path):  # noqa: C901
+def get_configuration_errors(path: str | pathlib.Path) -> list[str]:  # noqa: C901
     """Get a list of errors with a given experimental configuration JSON file."""
     configuration = load_configuration(path)
 
@@ -76,10 +79,10 @@ def get_configuration_errors(path: str | pathlib.Path):  # noqa: C901
 
     errors = []
 
-    def _check(
-        test_dict,
-        key,
-        choices,
+    def _check( # noqa:C901
+        test_dict: dict[str, str],
+        key: str,
+        choices: dict[str, type[X]],
         *,
         required: bool = True,
         normalize: bool = False,
@@ -87,7 +90,7 @@ def get_configuration_errors(path: str | pathlib.Path):  # noqa: C901
         check_kwargs: bool = False,
         required_kwargs: set[str] | None = None,
         allowed_missing_kwargs: set[str] | None = None,
-    ):
+    ) -> str | None:
         value = test_dict.get(key)
         if value is None:
             if not required:
@@ -95,6 +98,8 @@ def get_configuration_errors(path: str | pathlib.Path):  # noqa: C901
             errors.append(f"No key: {key}")
             return None
         if normalize:
+            if not isinstance(value, str):
+                raise TypeError
             value = normalize_string(value, suffix=suffix)
         if value not in choices:
             errors.append(f"Invalid {key}: {value}. Should be one of {sorted(choices)}")

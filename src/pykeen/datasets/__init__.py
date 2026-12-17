@@ -77,6 +77,7 @@ __all__ = [
     "Countries",
     "DBpedia50",
     "Dataset",
+    "EagerDataset",
     "FB15k",
     "FB15k237",
     "Globi",

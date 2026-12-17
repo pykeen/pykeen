@@ -63,14 +63,14 @@ class TrainingLoopTestCase(unittest_templates.GenericTestCase[TrainingLoop]):
         kwargs["model"] = self.model
         return kwargs
 
-    def test_train(self):
+    def test_train(self) -> None:
         """Test training does not error."""
         self.instance.train(
             triples_factory=self.triples_factory,
             num_epochs=1,
         )
 
-    def test_sub_batching(self):
+    def test_sub_batching(self) -> None:
         """Test if sub-batching works as expected, or raises an error if the training loop does not support it."""
         with ExitStack() as stack:
             if not self.cls.supports_sub_batching:
@@ -82,7 +82,7 @@ class TrainingLoopTestCase(unittest_templates.GenericTestCase[TrainingLoop]):
                 sub_batch_size=self.sub_batch_size,
             )
 
-    def test_sub_batching_support(self):
+    def test_sub_batching_support(self) -> None:
         """Test that sub-batching is rejected for models with batch normalization."""
         if not self.cls.supports_sub_batching:
             self.skipTest(f"{self.cls.__name__} does not support sub-batching at all, cf. test_sub_batching")
@@ -126,7 +126,7 @@ class TrainingLoopTestCase(unittest_templates.GenericTestCase[TrainingLoop]):
                 batch_size=self.batch_size,
             )
 
-    def test_checkpoints(self):
+    def test_checkpoints(self) -> None:
         """Test whether interrupting the given training loop type can be resumed using checkpoints."""
         # Train a model in one shot
         model = TransE(
@@ -177,7 +177,7 @@ class TrainingLoopTestCase(unittest_templates.GenericTestCase[TrainingLoop]):
 
         assert losses == losses_2
 
-    def test_result_tracker(self):
+    def test_result_tracker(self) -> None:
         """Test whether losses are tracked by the result tracker."""
         self.instance.result_tracker = PythonResultTracker()
         self.instance.train(
@@ -188,7 +188,7 @@ class TrainingLoopTestCase(unittest_templates.GenericTestCase[TrainingLoop]):
         # check non-empty metrics
         assert self.instance.result_tracker.metrics
 
-    def test_error_on_no_batch(self):
+    def test_error_on_no_batch(self) -> None:
         """Verify that an error is raised if no training batch is available."""
         with pytest.raises(NoTrainingBatchError):
             self.instance.train(

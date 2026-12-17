@@ -83,7 +83,7 @@ class CheckpointMismatchError(RuntimeError):
 class NoTrainingBatchError(RuntimeError):
     """An exception when a no training batch was available."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the error."""
         super().__init__(
             "Did not have a single training batch! This typically happens if the batch_size is set larger "
@@ -1344,7 +1344,7 @@ class TrainingLoop(ABC, Generic[BatchType]):
 
         return sub_batch_size, finished_search, supports_sub_batching
 
-    def _free_graph_and_cache(self):
+    def _free_graph_and_cache(self) -> None:
         self.model._free_graph_and_cache()
         # The cache of the previous run has to be freed to allow accurate memory availability estimates
         torch.cuda.empty_cache()

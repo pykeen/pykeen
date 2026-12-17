@@ -4,7 +4,7 @@ import dataclasses
 import logging
 from abc import abstractmethod
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from typing import Any, Generic, TypeAlias, TypeVar
 
 import numpy as np
@@ -128,9 +128,9 @@ class EvaluationLoop(Generic[BatchType]):
         """
         raise NotImplementedError
 
-    def get_collator(self):
+    def get_collator(self) -> Callable[..., Any] | None:
         """Get the collator to use for the data loader."""
-        return
+        return None
 
     def get_loader(self, batch_size: int, pin_memory: bool = True, **kwargs) -> DataLoader:
         """Create a data loader for a single evaluation round.
