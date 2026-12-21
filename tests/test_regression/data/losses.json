@@ -7,8 +7,8 @@
       "weighted": true
     },
     "loss_name_to_value": {
-      "bceaftersigmoid": 0.426244,
-      "bcewithlogits": 0.426244,
+      "bceaftersigmoid": 0.893676,
+      "bcewithlogits": 0.893676,
       "crossentropy": 3.602361,
       "focal": 0.323264,
       "infonce": 12.104831,
@@ -50,8 +50,8 @@
       "weighted": true
     },
     "loss_name_to_value": {
-      "bceaftersigmoid": 0.393493,
-      "bcewithlogits": 0.393493,
+      "bceaftersigmoid": 0.82501,
+      "bcewithlogits": 0.82501,
       "crossentropy": 3.695948,
       "focal": 0.295542,
       "infonce": 14.101562,
@@ -98,8 +98,8 @@
       "weighted": true
     },
     "loss_name_to_value": {
-      "bceaftersigmoid": 0.57184,
-      "bcewithlogits": 0.57184,
+      "bceaftersigmoid": 1.1204,
+      "bcewithlogits": 1.1204,
       "focal": 0.511733,
       "mse": 0.628482,
       "pointwisehinge": 1.668085,
@@ -139,8 +139,8 @@
       "weighted": true
     },
     "loss_name_to_value": {
-      "bceaftersigmoid": 0.534463,
-      "bcewithlogits": 0.534463,
+      "bceaftersigmoid": 1.047168,
+      "bcewithlogits": 1.047168,
       "focal": 0.494473,
       "mse": 0.625245,
       "pointwisehinge": 1.52162,
