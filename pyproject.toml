@@ -109,6 +109,9 @@ pyg = [
     # from 2.3 onwards, you can install this without pre-compiled dependencies
     # for training, you may still want to have those, cf. https://github.com/pyg-team/pytorch_geometric?tab=readme-ov-file#pypi
     "torch_geometric",
+    # torch 2.16 removed torch.jit.script, which PyG calls at import time up to and including version 2.8.1
+    # TODO: replace this by a lower bound on torch_geometric once a PyG release without these calls is available
+    "torch<2.16",
 ]
 vision = ["torchvision", "pillow"]
 
