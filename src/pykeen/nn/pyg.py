@@ -30,11 +30,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Sequence
-from functools import lru_cache
 from typing import TYPE_CHECKING, Literal
 
 from class_resolver import (
-    ClassResolver,
     HintOrType,
     OneOrManyHintOrType,
     OneOrManyOptionalKwargs,
@@ -71,18 +69,6 @@ Please refer to
 
 for installation instructions.
 """
-
-
-@lru_cache(maxsize=1)
-def _get_layer_resolver() -> ClassResolver[MessagePassing]:
-    """Create the resolver for PyG message passing layers, importing PyG only when it is needed."""
-    try:
-        from torch_geometric.nn.conv import MessagePassing
-    except ImportError as error:
-        raise ImportError(_PYG_INSTALLATION_TEXT) from error
-
-    return ClassResolver.from_subclasses(base=MessagePassing, suffix="Conv")
-
 
 FlowDirection = Literal["source_to_target", "target_to_source"]
 FLOW_DIRECTIONS: Collection[FlowDirection] = {"source_to_target", "target_to_source"}
@@ -125,7 +111,6 @@ class MessagePassingRepresentation(Representation, ABC):
     edge_index: LongTensor
 
     @update_docstring_with_resolver_keys(
-        ResolverKey("layers", resolver="pykeen.nn.pyg.layer_resolver"),
         ResolverKey("base", resolver="pykeen.nn.representation_resolver"),
         ResolverKey("activations", resolver="class_resolver.contrib.torch.activation_resolver"),
     )
@@ -147,7 +132,8 @@ class MessagePassingRepresentation(Representation, ABC):
 
         :param triples_factory: The factory comprising the training triples used for
             message passing.
-        :param layers: The message passing layer(s) or hints thereof.
+        :param layers: The message passing layer(s) or hints thereof, which are resolved by
+            :data:`class_resolver.contrib.torch_geometric.message_passing_resolver`.
         :param layers_kwargs: Additional keyword-based parameters passed to the layers
             upon instantiation.
         :param base: The base representations for entities, or a hint thereof.
@@ -171,7 +157,10 @@ class MessagePassingRepresentation(Representation, ABC):
             not match (after input normalization).
         """
         # fail if dependencies are missing
-        layer_resolver = _get_layer_resolver()
+        try:
+            from class_resolver.contrib.torch_geometric import message_passing_resolver
+        except ImportError as error:
+            raise ImportError(_PYG_INSTALLATION_TEXT) from error
 
         # avoid cyclic import
         from . import representation_resolver
@@ -192,7 +181,7 @@ class MessagePassingRepresentation(Representation, ABC):
         self.base = base
 
         # initialize layers
-        self.layers = nn.ModuleList(layer_resolver.make_many(layers, layers_kwargs))
+        self.layers = nn.ModuleList(message_passing_resolver.make_many(layers, layers_kwargs))
         self.flow = _extract_flow(self.layers)
 
         # normalize activation
@@ -412,12 +401,3 @@ class FeaturizedMessagePassingRepresentation(TypedMessagePassingRepresentation):
             if self.relation_transformation is not None and i < n_layer - 1:
                 x_rel = self.relation_transformation(x_rel)
         return x
-
-
-# This has to stay below the classes: `ResolverKey` looks up `layer_resolver` while they are being defined, and would
-# otherwise import PyG as part of importing this module.
-def __getattr__(name: str) -> ClassResolver[MessagePassing]:
-    """Provide the resolver for PyG message passing layers, `layer_resolver`, lazily."""
-    if name == "layer_resolver":
-        return _get_layer_resolver()
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
