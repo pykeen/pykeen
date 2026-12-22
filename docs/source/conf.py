@@ -351,6 +351,7 @@ nitpick_ignore = [
     ("py:obj", "pykeen.typing.X"),
     # Third-party types that only ever appear via rendered type hints (`autodoc_typehints = "both"`), using
     # shorthand/private paths that don't match any public, inventory-documented target.
+    ("py:class", "MessagePassing"),
     ("py:class", "nn.Module"),
     ("py:class", "nn.Parameter"),
     ("py:class", "np.ndarray"),

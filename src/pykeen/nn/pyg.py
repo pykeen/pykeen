@@ -30,7 +30,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Sequence
-from typing import Literal
+from functools import lru_cache
+from typing import TYPE_CHECKING, Literal
 
 from class_resolver import (
     ClassResolver,
@@ -58,19 +59,8 @@ __all__ = [
     "TypedMessagePassingRepresentation",
 ]
 
-try:
+if TYPE_CHECKING:
     from torch_geometric.nn.conv import MessagePassing
-    from torch_geometric.utils import k_hop_subgraph
-
-    #: A resolver for PyG message passing layers
-    layer_resolver: ClassResolver[MessagePassing] = ClassResolver.from_subclasses(
-        base=MessagePassing,
-        suffix="Conv",
-    )
-except ImportError:
-    MessagePassing = None
-    layer_resolver = None
-    k_hop_subgraph = None
 
 _PYG_INSTALLATION_TEXT = """
 Requires `torch_geometric` to be installed.
@@ -81,6 +71,18 @@ Please refer to
 
 for installation instructions.
 """
+
+
+@lru_cache(maxsize=1)
+def _get_layer_resolver() -> ClassResolver[MessagePassing]:
+    """Create the resolver for PyG message passing layers, importing PyG only when it is needed."""
+    try:
+        from torch_geometric.nn.conv import MessagePassing
+    except ImportError as error:
+        raise ImportError(_PYG_INSTALLATION_TEXT) from error
+
+    return ClassResolver.from_subclasses(base=MessagePassing, suffix="Conv")
+
 
 FlowDirection = Literal["source_to_target", "target_to_source"]
 FLOW_DIRECTIONS: Collection[FlowDirection] = {"source_to_target", "target_to_source"}
@@ -169,8 +171,7 @@ class MessagePassingRepresentation(Representation, ABC):
             not match (after input normalization).
         """
         # fail if dependencies are missing
-        if MessagePassing is None or layer_resolver is None or k_hop_subgraph is None:
-            raise ImportError(_PYG_INSTALLATION_TEXT)
+        layer_resolver = _get_layer_resolver()
 
         # avoid cyclic import
         from . import representation_resolver
@@ -220,6 +221,8 @@ class MessagePassingRepresentation(Representation, ABC):
 
     def _plain_forward(self, indices: LongTensor | None = None) -> FloatTensor:
         if self.restrict_k_hop and indices is not None:
+            from torch_geometric.utils import k_hop_subgraph
+
             # we can restrict the message passing to the k-hop neighborhood of the desired indices;
             # this does only make sense if we do not request *all* indices
             # k_hop_subgraph returns:
@@ -409,3 +412,12 @@ class FeaturizedMessagePassingRepresentation(TypedMessagePassingRepresentation):
             if self.relation_transformation is not None and i < n_layer - 1:
                 x_rel = self.relation_transformation(x_rel)
         return x
+
+
+# This has to stay below the classes: `ResolverKey` looks up `layer_resolver` while they are being defined, and would
+# otherwise import PyG as part of importing this module.
+def __getattr__(name: str) -> ClassResolver[MessagePassing]:
+    """Provide the resolver for PyG message passing layers, `layer_resolver`, lazily."""
+    if name == "layer_resolver":
+        return _get_layer_resolver()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
