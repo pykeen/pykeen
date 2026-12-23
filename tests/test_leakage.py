@@ -17,6 +17,7 @@ from pykeen.triples.leakage import (
     jaccard_similarity_scipy,
     mapped_triples_to_sparse_matrices,
     triples_factory_to_sparse_matrices,
+    unleak,
 )
 
 
@@ -258,3 +259,27 @@ class TestLeakage(unittest.TestCase):
             (5, 2),
         }
         assert expected_candidate_pairs == candidate_pairs
+
+    def test_sealant_removes_inverse_relation(self):
+        """Test that :class:`Sealant` and :func:`unleak` remove one relation of an exactly inverse pair."""
+        likes = [("a", "likes", "b"), ("b", "likes", "c"), ("c", "likes", "a"), ("c", "likes", "b")]
+        liked_by = [(t, "liked_by", h) for h, _, t in likes]
+        knows = [("a", "knows", "c")]
+        train = TriplesFactory.from_labeled_triples(triples=np.asarray(likes + liked_by + knows, dtype=str))
+        test = TriplesFactory.from_labeled_triples(
+            triples=np.asarray([("b", "liked_by", "a"), ("a", "knows", "b")], dtype=str),
+            entity_to_id=train.entity_to_id,
+            relation_to_id=train.relation_to_id,
+        )
+
+        # both relations have the same number of triples, so either one of them may be kept
+        inverse_pair = {train.relation_to_id["likes"], train.relation_to_id["liked_by"]}
+        relations_to_delete = Sealant(train).relations_to_delete
+        assert len(relations_to_delete) == 1
+        assert set(relations_to_delete) < inverse_pair
+
+        new_train, _ = unleak(train, test)
+        assert isinstance(new_train, TriplesFactory)
+        assert len(new_train.relation_to_id) == 2
+        assert "knows" in new_train.relation_to_id
+        assert new_train.num_triples == len(likes) + len(knows)
