@@ -2538,6 +2538,9 @@ class ClampedInteraction(Interaction[HeadRepresentation, RelationRepresentation,
             clamp_score = (-clamp_score, clamp_score)
         self.clamp_score = clamp_score
         self.base = interaction_resolver.make(base, base_kwargs)
+        # select the same entity representations for head and tail as the base interaction
+        self._head_indices = self.base._head_indices
+        self._tail_indices = self.base._tail_indices
 
     @property
     def entity_shape(self) -> Sequence[str]:  # type:ignore[override]
