@@ -4,12 +4,19 @@ from collections.abc import Mapping
 from typing import Any, ClassVar
 
 import pytest
+import torch
 
 from pykeen.datasets import Nations
-from pykeen.losses import BCEWithLogitsLoss, CrossEntropyLoss, MarginRankingLoss, NSSALoss, SoftplusLoss
-from pykeen.models import TransE
+from pykeen.losses import BCEWithLogitsLoss, CrossEntropyLoss, MarginRankingLoss, NSSALoss, Reduction, SoftplusLoss
+from pykeen.models import DistMult, TransE
 from pykeen.sampling.filtering import BloomFilterer, PythonSetFilterer, SortedKeyFilterer
-from pykeen.training import BatchCWATrainingLoop, LCWATrainingLoop, SLCWATrainingLoop, SymmetricLCWATrainingLoop
+from pykeen.training import (
+    BatchCWATrainingLoop,
+    LCWATrainingLoop,
+    SLCWATrainingLoop,
+    SymmetricLCWATrainingLoop,
+    TrainingLoop,
+)
 from pykeen.typing import Target
 from tests.test_training import cases
 
@@ -208,3 +215,38 @@ def test_symmetric_lcwa_uses_internal_relation_ids(use_inverse_triples: bool) ->
     assert (batch == expected).all()
     # all relation IDs are valid for the model
     assert batch[:, 1].max() < model.num_relations
+
+
+@pytest.mark.parametrize("reduction", ["mean", "sum"])
+@pytest.mark.parametrize("loop_cls", [LCWATrainingLoop, SLCWATrainingLoop])
+def test_sub_batching_invariance_with_regularizer(loop_cls: type[TrainingLoop], reduction: Reduction) -> None:
+    """Test that sub-batching does not change the gradients, including those of the regularization term."""
+    tf = Nations().training
+    batch_size, sub_batch_size = 16, 4
+
+    def get_gradients(sub_batch_size: int) -> torch.Tensor:
+        model = DistMult(
+            triples_factory=tf,
+            embedding_dim=4,
+            random_seed=0,
+            loss=SoftplusLoss(reduction=reduction),
+            regularizer="lp",
+            regularizer_kwargs={"weight": 1.0},
+        )
+        loop = loop_cls(model=model, triples_factory=tf)
+        # fix the batch, including its negative samples, across both calls
+        torch.manual_seed(0)
+        batch = next(iter(loop._create_training_data_loader(tf, sampler=None, batch_size=batch_size, drop_last=False)))
+        model.zero_grad()
+        for start in range(0, batch_size, sub_batch_size):
+            loop._forward_pass(
+                batch=batch,
+                start=start,
+                stop=start + sub_batch_size,
+                current_batch_size=batch_size,
+                label_smoothing=0.0,
+                slice_size=None,
+            )
+        return torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])
+
+    assert torch.allclose(get_gradients(sub_batch_size=batch_size), get_gradients(sub_batch_size=sub_batch_size))

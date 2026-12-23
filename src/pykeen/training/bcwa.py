@@ -312,16 +312,11 @@ class BatchCWATrainingLoop(TrainingLoop[BatchCWABatch]):
         if weights is not None:
             weights = weights.permute(*self._order).to(device=device)
 
-        return (
-            # loss
-            self.loss.process_bcwa_scores(
-                predictions=scores,
-                positives=positives.to(device=device),
-                label_smoothing=label_smoothing,
-                weights=weights,
-            )
-            # regularization
-            + self.model.collect_regularization_term()
+        return self.loss.process_bcwa_scores(
+            predictions=scores,
+            positives=positives.to(device=device),
+            label_smoothing=label_smoothing,
+            weights=weights,
         )
 
     def _get_initial_slice_size(self, batch_size: int) -> int:
