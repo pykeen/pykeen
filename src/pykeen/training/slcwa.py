@@ -191,17 +191,14 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         positive_scores = model.score_hrt(positive_batch, mode=mode)
         negative_scores = model.score_hrt(negative_batch, mode=mode).view(*negative_score_shape)
 
-        return (
-            loss.process_slcwa_scores(
-                positive_scores=positive_scores,
-                negative_scores=negative_scores,
-                label_smoothing=label_smoothing,
-                batch_filter=positive_filter,
-                num_entities=model._get_entity_len(mode=mode),
-                pos_weights=pos_weights,
-                neg_weights=neg_weights,
-            )
-            + model.collect_regularization_term()
+        return loss.process_slcwa_scores(
+            positive_scores=positive_scores,
+            negative_scores=negative_scores,
+            label_smoothing=label_smoothing,
+            batch_filter=positive_filter,
+            num_entities=model._get_entity_len(mode=mode),
+            pos_weights=pos_weights,
+            neg_weights=neg_weights,
         )
 
     @classmethod
@@ -269,17 +266,14 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         # Compute positive scores
         positive_scores = model.score_hrt(positive_batch, mode=mode)
 
-        return (
-            loss.process_slcwa_scores(
-                positive_scores=positive_scores,
-                negative_scores=negative_scores,
-                label_smoothing=label_smoothing,
-                batch_filter=positive_filter,
-                num_entities=model._get_entity_len(mode=mode),
-                pos_weights=pos_weights,
-                neg_weights=neg_weights,
-            )
-            + model.collect_regularization_term()
+        return loss.process_slcwa_scores(
+            positive_scores=positive_scores,
+            negative_scores=negative_scores,
+            label_smoothing=label_smoothing,
+            batch_filter=positive_filter,
+            num_entities=model._get_entity_len(mode=mode),
+            pos_weights=pos_weights,
+            neg_weights=neg_weights,
         )
 
     def _process_batch(

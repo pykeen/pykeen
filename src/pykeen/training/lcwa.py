@@ -120,15 +120,12 @@ class LCWATrainingLoop(TrainingLoop[LCWABatch]):
 
         predictions = score_method(batch_pairs, slice_size=slice_size, mode=mode)
 
-        return (
-            loss.process_lcwa_scores(
-                predictions=predictions,
-                labels=batch_labels_full,
-                label_smoothing=label_smoothing,
-                num_entities=num_targets,
-                weights=batch_weights,
-            )
-            + model.collect_regularization_term()
+        return loss.process_lcwa_scores(
+            predictions=predictions,
+            labels=batch_labels_full,
+            label_smoothing=label_smoothing,
+            num_entities=num_targets,
+            weights=batch_weights,
         )
 
     def _process_batch(
@@ -224,8 +221,6 @@ class SymmetricLCWATrainingLoop(TrainingLoop[tuple[MappedTriples]]):
                 label_smoothing=label_smoothing,
                 num_entities=self.model.num_entities,
             )
-            # regularization
-            + self.model.collect_regularization_term()
         )
 
     @staticmethod
