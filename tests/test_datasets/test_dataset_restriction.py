@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import random
 from collections.abc import Collection
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import pytest
+import torch
 
-from pykeen.datasets.base import Dataset
+from pykeen.datasets.base import Dataset, EagerDataset
 from pykeen.datasets.utils import get_dataset
+from pykeen.triples import CoreTriplesFactory
 
 
 @pytest.fixture(scope="session")
@@ -114,3 +116,34 @@ def test_restrict(dataset: Dataset, case: Case) -> None:
     for key, full in dataset.factory_dict.items():
         restricted = dataset_restricted.factory_dict[key]
         assert restricted.num_triples <= full.num_triples
+
+
+def _make_dataset(testing: list[list[int]]) -> Dataset:
+    """Make a small dataset with four entities and two relations."""
+    training, testing_factory = (
+        CoreTriplesFactory.create(torch.as_tensor(triples), num_entities=4, num_relations=2)
+        for triples in ([[0, 0, 1], [1, 0, 2], [2, 1, 3], [3, 1, 0]], testing)
+    )
+    return EagerDataset(training=training, testing=testing_factory)
+
+
+@pytest.mark.parametrize("kwargs", [{"entities": range(4)}, {"relations": [0]}], ids=str)
+def test_restrict_eval_split_without_highest_id(kwargs: dict[str, Any]) -> None:
+    """Test restriction when an evaluation split lacks the highest kept ID."""
+    restricted = _make_dataset(testing=[[0, 0, 1]]).restrict(**kwargs)
+    assert restricted.testing.mapped_triples.tolist() == [[0, 0, 1]]
+
+
+def test_restrict_empty_eval_split() -> None:
+    """Test restriction of a dataset with an empty evaluation split."""
+    restricted = _make_dataset(testing=[[2, 1, 3]]).restrict(relations=[0])
+    assert restricted.num_entities == 3
+    assert restricted.testing.num_triples == 0
+    assert restricted.restrict(entities=range(3)).testing.num_triples == 0
+
+
+def test_restrict_without_training_triples() -> None:
+    """Test a restriction that leaves no training triples."""
+    restricted = _make_dataset(testing=[[0, 0, 1]]).restrict(entities=[0, 2])
+    assert restricted.num_entities == 0
+    assert restricted.testing.num_triples == 0
