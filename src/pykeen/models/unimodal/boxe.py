@@ -80,7 +80,7 @@ class BoxE(
         r"""Initialize BoxE.
 
         :param embedding_dim:
-            The entity embedding dimension $d$. Defaults to 200. Is usually $d \in [50, 300]$.
+            The entity embedding dimension $d$. Defaults to 256. Is usually $d \in [50, 300]$.
 
         :param tanh_map:
             Whether to use tanh mapping after BoxE computation (defaults to true). The hyperbolic tangent mapping
