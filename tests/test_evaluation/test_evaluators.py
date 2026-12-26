@@ -85,6 +85,14 @@ def test_summarize_values(estimator, ci):
     assert isinstance(variation, float)
 
 
+@pytest.mark.parametrize(("ci", "expected"), [(0, 0), (50, 50), (90, 90), (95, 95), (100, 100)])
+def test_summarize_values_interval_width(ci: int, expected: float) -> None:
+    """Test that the interval covers the central ci percent of the values."""
+    # for the evenly spaced values 0, 1, ..., 100, the central ci percent span a range of exactly ci
+    _, width = summarize_values(vs=list(range(101)), ci=ci)
+    assert width == pytest.approx(expected)
+
+
 class RankBasedEvaluatorTests(cases.EvaluatorTestCase):
     """unittest for the RankBasedEvaluator."""
 

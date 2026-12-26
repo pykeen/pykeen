@@ -457,7 +457,9 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
         >>> evaluator.finalize_with_confidence(n_boot=10)
 
         :param estimator: the estimator of central tendency.
-        :param ci: the confidence interval
+        :param ci: the confidence interval. A number between 0 and 100 selects the width of the central interval
+            which contains this percentage of the bootstrapped values, e.g., 90 for the range between the 5th and the
+            95th percentile. Otherwise, the name of a numpy function, e.g., "std", or a callable.
         :param n_boot: the number of resamplings to use for bootstrapping
         :param seed: the random seed
 
@@ -481,11 +483,12 @@ def _resolve_confidence(ci: int | str | Callable[[Sequence[float]], float]) -> C
     if isinstance(ci, int | float):
         if ci < 0 or ci > 100:
             raise ValueError(f"Invalid CI value: {ci}. Must be in [0, 100].")
-        ci_half = ci / 2.0
+        # the central ci% of the values leave out (100 - ci) / 2 percent on either side
+        tail = (100 - ci) / 2.0
 
         def ipr(vs: Sequence[float]) -> float:
             """Return the inter-percentile range."""
-            return np.diff(np.percentile(vs, q=[ci_half, 100 - ci_half])).item()
+            return np.diff(np.percentile(vs, q=[tail, 100 - tail])).item()
 
         return ipr
     return getattr(np, ci)
@@ -500,7 +503,8 @@ def summarize_values(
 
     :param vs: the values
     :param estimator: the central tendency estimator
-    :param ci: the confidence estimator
+    :param ci: the confidence estimator. A number between 0 and 100 selects the width of the central interval which
+        contains this percentage of the values.
 
     :returns: a tuple estimates of central tendency and confidence
     """
