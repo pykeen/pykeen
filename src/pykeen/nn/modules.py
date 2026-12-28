@@ -2628,10 +2628,11 @@ class DirectionAverageInteraction(
         :return: shape: ``batch_dims``
             The scores.
         """
-        h_fwd, h_bwd = h
+        # each entity has one representation for the head position, and one for the tail position
+        h_head, h_tail = h
         r_fwd, r_bwd = r
-        t_fwd, t_bwd = t
-        return 0.5 * (self.base(h_fwd, r_fwd, t_fwd) + self.base(t_bwd, r_bwd, h_bwd))
+        t_head, t_tail = t
+        return 0.5 * (self.base(h_head, r_fwd, t_tail) + self.base(t_head, r_bwd, h_tail))
 
 
 @parse_docdata
