@@ -483,11 +483,16 @@ class SimplEInteractionTests(cases.InteractionTestCase):
     cls = pykeen.nn.modules.SimplEInteraction
 
     def _exp_score(self, h: LongTensor, r: LongTensor, t: LongTensor) -> torch.FloatTensor:
-        h_fwd, h_bwd = h
+        h_head, h_tail = h
         r_fwd, r_bwd = r
-        t_fwd, t_bwd = t
+        t_head, t_tail = t
         dist_mult = pykeen.nn.modules.DistMultInteraction()
-        return 0.5 * dist_mult(h_fwd, r_fwd, t_fwd) + 0.5 * dist_mult(t_bwd, r_bwd, h_bwd)
+        return 0.5 * dist_mult(h_head, r_fwd, t_tail) + 0.5 * dist_mult(t_head, r_bwd, h_tail)
+
+    def test_asymmetry(self):
+        """Verify that swapping head and tail changes the score."""
+        h, r, t = self._get_hrt((self.batch_size,), (self.batch_size,), (self.batch_size,))
+        assert not torch.allclose(self.instance(h, r, t), self.instance(t, r, h))
 
 
 class MuRETests(cases.TranslationalInteractionTests):
