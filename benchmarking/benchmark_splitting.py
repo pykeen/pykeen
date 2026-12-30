@@ -54,7 +54,7 @@ columns = [
 ]
 
 
-def _log(s):
+def _log(s) -> None:
     tqdm.write(f"[{datetime.now().astimezone().strftime('%H:%M:%S')}] {s}")
 
 
@@ -153,7 +153,7 @@ def main(replicates: int, force: bool) -> None:
     _make_2(df, git_hash)
 
 
-def _make_1(df, git_hash):
+def _make_1(df, git_hash) -> None:
     """Make the chart comparing the dataset times by method."""
     fig, ax = plt.subplots(1, 1)
     sns.barplot(data=df, y="dataset", x="split_time", hue="method", ax=ax)
@@ -166,7 +166,7 @@ def _make_1(df, git_hash):
     plt.close(fig)
 
 
-def _make_2(df, git_hash):
+def _make_2(df, git_hash) -> None:
     """Make chart comparing dataset sizes to times."""
     fig, axes = plt.subplots(1, 3, figsize=(14, 6), sharey="all")
     xs = [

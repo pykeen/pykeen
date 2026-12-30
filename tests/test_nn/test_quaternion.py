@@ -5,7 +5,7 @@ import torch
 from pykeen.nn import quaternion
 
 
-def _test_multiplication_table(t: torch.Tensor):
+def _test_multiplication_table(t: torch.Tensor) -> None:
     """Test properties of multiplication tables."""
     # check type
     assert torch.is_tensor(t)
@@ -20,6 +20,6 @@ def _test_multiplication_table(t: torch.Tensor):
     assert cond.all()
 
 
-def test_quaternion_multiplication_table():
+def test_quaternion_multiplication_table() -> None:
     """Test quaternion multiplication table."""
     _test_multiplication_table(quaternion.multiplication_table())

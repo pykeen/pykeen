@@ -258,7 +258,7 @@ class PythonSetFilterer(Filterer):
     comparison.
     """
 
-    def __init__(self, mapped_triples: MappedTriples):
+    def __init__(self, mapped_triples: MappedTriples) -> None:
         """Initialize the filterer.
 
         :param mapped_triples: The ID-based triples.
@@ -295,7 +295,7 @@ class BloomFilterer(Filterer):
     #: The bit-array for the Bloom filter data structure
     bit_array: BoolTensor
 
-    def __init__(self, mapped_triples: MappedTriples, error_rate: float = 0.001):
+    def __init__(self, mapped_triples: MappedTriples, error_rate: float = 0.001) -> None:
         """Initialize the Bloom filter based filterer.
 
         :param mapped_triples: The ID-based triples.
@@ -324,7 +324,7 @@ class BloomFilterer(Filterer):
         # Store some meta-data
         self.error_rate = error_rate
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"{self.__class__.__name__}("
             f"error_rate={self.error_rate}, "
@@ -445,7 +445,7 @@ class SortedKeyFilterer(Filterer):
         mapped_triples: MappedTriples,
         num_entities: int | None = None,
         num_relations: int | None = None,
-    ):
+    ) -> None:
         """Initialize the filterer.
 
         :param mapped_triples: shape: (num_triples, 3) The ID-based triples.
@@ -493,7 +493,7 @@ class SortedKeyFilterer(Filterer):
         self.register_buffer(name="sizes", tensor=torch.as_tensor(sizes, dtype=torch.long))
         self.register_buffer(name="keys", tensor=torch.unique(self._pack(mapped_triples), sorted=True))
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         h, r, t = self.sizes.tolist()
         return f"{self.__class__.__name__}(num_keys={self.keys.shape[0]}, sizes=({h}, {r}, {t}))"
 

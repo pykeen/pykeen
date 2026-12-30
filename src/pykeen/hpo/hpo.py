@@ -56,7 +56,7 @@ STOPPED_EPOCH_KEY = "stopped_epoch"
 class ExtraKeysError(ValueError):
     """Raised on extra keys being used."""
 
-    def __init__(self, keys: Iterable[str]):
+    def __init__(self, keys: Iterable[str]) -> None:
         """Initialize the error.
 
         :param keys: the extra keys
@@ -409,7 +409,7 @@ class HpoPipelineResult(Result):
         with best_pipeline_directory.joinpath("pipeline_config.json").open("w") as file:
             json.dump(self._get_best_study_config(), file, indent=2, sort_keys=True)
 
-    def save_to_ftp(self, directory: str | pathlib.Path, ftp: ftplib.FTP):
+    def save_to_ftp(self, directory: str | pathlib.Path, ftp: ftplib.FTP) -> None:
         """Save the results to the directory in an FTP server.
 
         :param directory: The directory in the FTP server to save to
@@ -952,7 +952,7 @@ def _set_study_dataset(
     training: str | CoreTriplesFactory | None = None,
     testing: str | CoreTriplesFactory | None = None,
     validation: str | CoreTriplesFactory | None = None,
-):
+) -> None:
     if dataset is not None:
         if training is not None or testing is not None or validation is not None:
             raise ValueError("Cannot specify dataset and training, testing and validation")

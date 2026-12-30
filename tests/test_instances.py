@@ -78,7 +78,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
 
     cls = BatchedSLCWAInstances
 
-    def test_correct_inverse_creation(self):
+    def test_correct_inverse_creation(self) -> None:
         """Test if the triples and the corresponding inverses are created."""
         t = [
             ["e1", "a.", "e5"],
@@ -101,7 +101,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
                 result.append([[int(i) for i in batch] for batch in worker.iter_triple_ids()])
         return result
 
-    def test_iter_triple_ids_multiple_workers(self):
+    def test_iter_triple_ids_multiple_workers(self) -> None:
         """Test that multi-worker iteration yields the same number of batches and triple IDs as single-process."""
         for num_triples, batch_size, num_workers, drop_last in itertools.product(
             (1, 13, 14, 50), (1, 3, 7), (1, 2, 3, 5, 11), (False, True)
@@ -159,7 +159,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
                 assert len(triple_ids) == len(set(triple_ids))
                 assert set(triple_ids).issubset(range(num_triples))
 
-    def test_iter_triple_ids_multiple_workers_randomness(self):
+    def test_iter_triple_ids_multiple_workers_randomness(self) -> None:
         """Test that the shared permutation is random, and changes between epochs."""
         instance = BatchedSLCWAInstances(mapped_triples=self.factory.mapped_triples, batch_size=7, drop_last=False)
         workers = [copy.deepcopy(instance) for _ in range(3)]
@@ -171,7 +171,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
         # not in natural order
         assert first[0][0] != list(range(7))
 
-    def test_data_loader_multiple_workers(self):
+    def test_data_loader_multiple_workers(self) -> None:
         """Test iteration with a real multi-process data loader with persistent workers."""
         # 52 triples with batch size 8 -> 7 batches; a per-worker split (26 triples each) would yield 2 x 4 = 8 batches
         num_triples, batch_size = 52, 8
@@ -201,7 +201,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
             epochs.append(batches)
         assert epochs[0] != epochs[1]
 
-    def test_grouped(self):
+    def test_grouped(self) -> None:
         """Test that grouped instances emit the expected keys and shapes."""
         instances = BatchedSLCWAInstances.from_triples_factory(
             self.factory,
@@ -218,7 +218,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
             for replacements in batch["corruptions"].values():
                 assert replacements.shape[0] == 2
 
-    def test_grouped_with_loss_weighter(self):
+    def test_grouped_with_loss_weighter(self) -> None:
         """Test that grouped instances with a loss weighter emit correctly-shaped neg_weights.
 
         Regression test: the per-target loss weighter call relies on broadcasting
@@ -243,7 +243,7 @@ class BatchedSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
             for target, replacements in batch["corruptions"].items():
                 assert batch["neg_weights"][target].shape == replacements.shape
 
-    def test_grouped_requires_supporting_sampler(self):
+    def test_grouped_requires_supporting_sampler(self) -> None:
         """Test that grouped=True with a non-supporting sampler raises a ValueError."""
         assert not BernoulliNegativeSampler.supports_grouped_corruption
         with pytest.raises(ValueError, match="grouped"):
@@ -259,7 +259,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
 
     cls = SubGraphSLCWAInstances
 
-    def test_subgraph_sample(self):
+    def test_subgraph_sample(self) -> None:
         """Test that a subgraph sample consists of batch_size unique, valid triple IDs."""
         instance = SubGraphSLCWAInstances(mapped_triples=self.factory.mapped_triples, batch_size=64)
         for _ in range(10):
@@ -268,7 +268,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
             assert len(set(triple_ids)) == 64
             assert all(isinstance(i, int) and 0 <= i < self.factory.num_triples for i in triple_ids)
 
-    def test_subgraph_sample_reproducible(self):
+    def test_subgraph_sample_reproducible(self) -> None:
         """Test that subgraph sampling is reproducible via torch's global seed."""
         torch.manual_seed(42)
         first = [self.instance.subgraph_sample() for _ in range(3)]
@@ -276,7 +276,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
         second = [self.instance.subgraph_sample() for _ in range(3)]
         assert first == second
 
-    def test_subgraph_sample_all(self):
+    def test_subgraph_sample_all(self) -> None:
         """Test sampling all triples of a graph with isolated vertices, self-loops, and duplicate edges."""
         mapped_triples = torch.as_tensor(
             # vertex 3 is isolated
@@ -293,7 +293,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
         instance.batch_size = num_triples + 1
         assert sorted(instance.subgraph_sample()) == list(range(num_triples))
 
-    def test_subgraph_sample_size(self):
+    def test_subgraph_sample_size(self) -> None:
         """Test sampling subgraphs of an explicitly requested size."""
         assert self.instance.batch_size > 1
         for size in range(self.instance.batch_size + 2):
@@ -304,7 +304,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
         with pytest.raises(ValueError, match="non-negative"):
             self.instance.subgraph_sample(size=-1)
 
-    def test_subgraph_sample_distribution(self):
+    def test_subgraph_sample_distribution(self) -> None:
         """Test that the empirical distribution of subgraph samples matches the exact one."""
         mapped_triples = torch.as_tensor([[0, 0, 1], [1, 0, 2], [1, 0, 3], [3, 0, 3], [4, 0, 5]], dtype=torch.long)
         batch_size = 3
@@ -356,7 +356,7 @@ class SubGraphSLCWAInstancesTestCase(cases.BatchSLCWATrainingInstancesTestCase):
                     assert len(set(batch)) == len(batch)
                     assert set(batch).issubset(range(num_triples))
 
-    def test_data_loader_multiple_workers(self):
+    def test_data_loader_multiple_workers(self) -> None:
         """Test that the total number of sampled triples with a real multi-process data loader matches."""
         instance = SubGraphSLCWAInstances(
             mapped_triples=self.factory.mapped_triples,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import itertools
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, MutableMapping
-from typing import NamedTuple, cast
+from typing import Any, NamedTuple, cast
 
 import numpy as np
 
@@ -101,7 +101,7 @@ class ClassificationEvaluator(Evaluator[ClassificationMetricKey]):
     all_scores: MutableMapping[Target, MutableMapping[tuple[int, int], np.ndarray]]
     all_positives: MutableMapping[Target, MutableMapping[tuple[int, int], np.ndarray]]
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initialize the evaluator.
 
         :param kwargs: keyword-based parameters passed to :meth:`Evaluator.__init__`.

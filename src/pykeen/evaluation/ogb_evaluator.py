@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 class OGBEvaluator(SampledRankBasedEvaluator):
     """A sampled, rank-based evaluator that applies a custom OGB evaluation."""
 
-    def __init__(self, filtered: bool = False, **kwargs):  # noqa:D107
+    def __init__(self, filtered: bool = False, **kwargs: Any) -> None:  # noqa:D107
         if filtered:
             raise ValueError(
                 "OGB evaluator is already filtered, but not dynamically like other evaluators because "
@@ -129,7 +129,7 @@ def evaluate_ogb(
     class _OGBEvaluatorBridge(ogb.linkproppred.Evaluator):
         """A wrapper around OGB's evaluator to support evaluation on non-OGB datasets."""
 
-        def __init__(self):
+        def __init__(self) -> None:
             """Initialize the evaluator."""
             # note: OGB's evaluator needs a dataset name as input, and uses it to lookup the standard evaluation
             # metric. we do want to support user-selected metrics on arbitrary datasets instead

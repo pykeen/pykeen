@@ -349,7 +349,7 @@ class Predictions(ABC):
     #: an optional factory to use for labeling
     factory: CoreTriplesFactory | None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Verify constraints."""
         if "score" not in self.df.columns:
             raise ValueError(f"df must have a column named 'score', but df.columns={self.df.columns}")
@@ -400,7 +400,7 @@ class Predictions(ABC):
 class TriplePredictions(Predictions):
     """Triples with their predicted scores."""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         super().__post_init__()
         columns = {f"{column}_id" for column in COLUMN_LABELS}
         if not columns.issubset(self.df.columns):
@@ -433,7 +433,7 @@ class TargetPredictions(Predictions):
     #: the other column's fixed IDs
     other_columns_fixed_ids: tuple[int, int]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         super().__post_init__()
         if f"{self.target}_id" not in self.df.columns:
             raise ValueError(f"df must have a column named '{self.target}_id', but df.columns={self.df.columns}")

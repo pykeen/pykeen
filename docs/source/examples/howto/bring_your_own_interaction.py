@@ -25,7 +25,7 @@ class DistMultInteraction(Interaction):
 class TransEInteractionWithNorm(Interaction):
     """A simplified re-implementation of TransE with a configurable norm."""
 
-    def __init__(self, p: int):
+    def __init__(self, p: int) -> None:
         """Initialize the interaction with the given norm."""
         super().__init__()
         self.p = p
@@ -42,7 +42,7 @@ import torch.nn
 class ERMLPInteraction(Interaction):
     """A simplified re-implementation of ER-MLP."""
 
-    def __init__(self, embedding_dim: int, hidden_dim: int):
+    def __init__(self, embedding_dim: int, hidden_dim: int) -> None:
         """Initialize the interaction's multi-layer perceptron."""
         super().__init__()
         # The weights of this MLP will be learned.

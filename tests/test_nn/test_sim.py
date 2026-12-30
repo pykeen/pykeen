@@ -77,7 +77,7 @@ class _KG2ESimilarityTestCase(unittest_templates.GenericTestCase[SimilarityT]):
 
     kwargs: ClassVar[Mapping[str, Any]] = {"exact": True}
 
-    def _get(self, name: Literal["h", "r", "t"]):
+    def _get(self, name: Literal["h", "r", "t"]) -> GaussianDistribution:
         if name == "h":
             index = 1
             num = self.num_heads
@@ -102,7 +102,7 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(_KG2ESimilarityTestCase[Negat
 
     cls = NegativeKullbackLeiblerDivergence
 
-    def test_against_torch_builtin(self):
+    def test_against_torch_builtin(self) -> None:
         """Compare value against torch.distributions."""
         # compute using pykeen
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
@@ -110,7 +110,7 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(_KG2ESimilarityTestCase[Negat
         sim2 = _torch_kl_similarity(h=h, r=r, t=t)
         assert torch.allclose(sim, sim2), f"Difference: {(sim - sim2).abs()}"
 
-    def test_self_similarity(self):
+    def test_self_similarity(self) -> None:
         """Check value of similarity to self."""
         # e: (batch_size, num_heads, num_tails, d)
         # https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence#Properties
@@ -122,7 +122,7 @@ class KullbackLeiblerDivergenceKG2ESimilarityTests(_KG2ESimilarityTestCase[Negat
         sim = self.instance(h=h, r=r, t=t)
         assert torch.allclose(sim, torch.zeros_like(sim)), f"Sim: {sim}"
 
-    def test_value_range(self):
+    def test_value_range(self) -> None:
         """Check the value range."""
         # https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence#Properties
         # divergence >= 0 => similarity = -divergence <= 0
@@ -157,14 +157,14 @@ class ExpectedLikelihoodKG2ESimilarityTests(_KG2ESimilarityTestCase[ExpectedLike
 
     cls = ExpectedLikelihood
 
-    def test_against_torch_builtin(self):
+    def test_against_torch_builtin(self) -> None:
         """Compare value against torch.distributions."""
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
         sim = self.instance(h=h, r=r, t=t)
         assert sim.shape == (self.batch_size, self.num_heads, self.num_relations, self.num_tails)
         torch.testing.assert_close(sim, _torch_el_similarity(h=h, r=r, t=t))
 
-    def test_unbatched(self):
+    def test_unbatched(self) -> None:
         """Check that the normalization constant uses the embedding dimension without batch dimensions."""
         h, r, t = (
             GaussianDistribution(mean=torch.rand(self.d), diagonal_covariance=torch.rand(self.d).exp())
@@ -174,7 +174,7 @@ class ExpectedLikelihoodKG2ESimilarityTests(_KG2ESimilarityTestCase[ExpectedLike
         assert sim.ndim == 0
         torch.testing.assert_close(sim, _torch_el_similarity(h=h, r=r, t=t))
 
-    def test_mean_offset_lowers_similarity(self):
+    def test_mean_offset_lowers_similarity(self) -> None:
         """Check that moving away from a perfect match lowers the similarity, for both exact values."""
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
         perfect = GaussianDistribution(mean=r.mean + t.mean, diagonal_covariance=h.diagonal_covariance)
@@ -183,7 +183,7 @@ class ExpectedLikelihoodKG2ESimilarityTests(_KG2ESimilarityTestCase[ExpectedLike
             instance = self.cls(exact=exact)
             assert (instance(h=perfect, r=r, t=t) > instance(h=perturbed, r=r, t=t)).all()
 
-    def test_approximate(self):
+    def test_approximate(self) -> None:
         """Check that ``exact=False`` returns twice the exact similarity, up to a constant offset."""
         h, r, t = (self._get(name=name) for name in ("h", "r", "t"))
         exact = self.instance(h=h, r=r, t=t)

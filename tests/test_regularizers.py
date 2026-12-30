@@ -23,7 +23,7 @@ class NoRegularizerTest(cases.RegularizerTestCase):
     def _expected_penalty(self, x: torch.FloatTensor) -> torch.FloatTensor:
         return torch.zeros(1, device=x.device, dtype=x.dtype)
 
-    def test_apply_only_once(self):
+    def test_apply_only_once(self) -> None:
         raise unittest.SkipTest("Not applicable.")
 
 
@@ -40,7 +40,7 @@ class NormedL2RegularizerTest(cases.LpRegularizerTest):
     kwargs: ClassVar[Mapping[str, Any]] = {"p": 2, "normalize": True}
 
     @pytest.mark.slow
-    def test_expected_norm(self):
+    def test_expected_norm(self) -> None:
         """Numerically check expected norm."""
         n = 100
         for p in (1, 2, 3):
@@ -133,7 +133,7 @@ class OrthogonalityRegularizerTest(cases.RegularizerTestCase):
     def test_model(self) -> None:
         raise unittest.SkipTest(f"{self.cls.__name__} is not supported by all models.")
 
-    def test_update_error(self):
+    def test_update_error(self) -> None:
         """Test update function of TransHRegularizer."""
         # Tests that exception will be thrown when more than or less than two tensors are passed
         for num in (1, 3):

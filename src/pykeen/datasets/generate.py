@@ -31,7 +31,7 @@ def main(
     validation_ratios: Sequence[float],
     reload: bool,
     seed: int,
-):
+) -> None:
     """Make a dataset from the given triples."""
     directory = normalize_path(directory, mkdir=True)
 

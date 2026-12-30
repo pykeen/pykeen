@@ -80,7 +80,7 @@ class LossWeighter(ABC):
 class RelationLossWeighter(LossWeighter):
     """Determine loss weights based solely on the relation."""
 
-    def __init__(self, weights: FloatTensor):
+    def __init__(self, weights: FloatTensor) -> None:
         """Initialize the weighter.
 
         :param weights: shape: ``(num_relations,)`` The weight per relation.

@@ -33,7 +33,7 @@ class EmbeddingTests(cases.RepresentationTestCase):
         "embedding_dim": 13,
     }
 
-    def test_backwards_compatibility(self):
+    def test_backwards_compatibility(self) -> None:
         """Test shape and num_embeddings."""
         assert self.instance.max_id == self.instance_kwargs["num_embeddings"]
         embedding_dim = int(np.prod(self.instance.shape))
@@ -48,7 +48,7 @@ class LowRankEmbeddingRepresentationTests(cases.RepresentationTestCase):
         "shape": (3, 7),
     }
 
-    def test_approximate(self):
+    def test_approximate(self) -> None:
         """Test approximation of other representations."""
         approx = self.cls.approximate(other=pykeen.nn.representation.Embedding(**self.instance_kwargs))
         assert isinstance(approx, self.cls)
@@ -140,7 +140,7 @@ class NodePieceMixedTests(cases.NodePieceTestCase):
         ),
     }
 
-    def test_token_representations(self):
+    def test_token_representations(self) -> None:
         """Verify that the number of token representations is correct."""
         assert len(self.instance.base) == 2
 
@@ -195,7 +195,7 @@ class TextRepresentationTests(cases.RepresentationTestCase):
         self.max_id = dataset.num_entities
         return kwargs
 
-    def test_from_dataset(self):
+    def test_from_dataset(self) -> None:
         """Test creating text-based representations from a dataset."""
         dataset = get_dataset(dataset="nations")
         kwargs = {key: value for key, value in self.instance_kwargs.items() if key != self.key_labels}
@@ -278,7 +278,7 @@ class VisualRepresentationTestCase(cases.RepresentationTestCase):
         kwargs["images"] = list(torch.rand(self.max_id, 3, 28, 28))
         return kwargs
 
-    def test_encoder_kwargs(self):
+    def test_encoder_kwargs(self) -> None:
         """Test that encoder kwargs are passed to the encoder upon instantiation."""
         num_classes = 5
         # squeezenet's classifier is a convolution with num_classes output channels
@@ -417,14 +417,14 @@ class PartitionRepresentationTests(cases.RepresentationTestCase):
         )
         return kwargs
 
-    def test_coherence(self):
+    def test_coherence(self) -> None:
         """Test coherence with base representations."""
         xs = self.instance(indices=None)
         for x, (repr_id, local_index) in zip(xs, self.instance.assignment, strict=False):
             x_base = self.instance.bases[repr_id](indices=local_index)
             assert (x_base == x).all()
 
-    def test_input_verification(self):
+    def test_input_verification(self) -> None:
         """Verify that the input is correctly verified."""
         # empty bases
         with pytest.raises(ValueError, match="Must provide at least one base representation"):
@@ -484,7 +484,7 @@ class BackfillRepresentationTests(cases.RepresentationTestCase):
         "base_ids": [i for i in range(cases.RepresentationTestCase.max_id) if i % 2],
     }
 
-    def test_max_id_verification_raises_value_error(self):
+    def test_max_id_verification_raises_value_error(self) -> None:
         """Test that an invalid max_id raises a ValueError."""
         for base_ids, message_part in (
             ([0, 1, 1], "Duplicate"),
@@ -506,7 +506,7 @@ class BackfillRepresentationTests(cases.RepresentationTestCase):
                 base=pykeen.nn.representation.Embedding(max_id=4, shape=(4,)),
             )
 
-    def test_max_id_verification(self):
+    def test_max_id_verification(self) -> None:
         """Test that a valid max_id does not raise a ValueError."""
         pykeen.nn.representation.BackfillRepresentation(
             base_ids=[0, 1, 2],

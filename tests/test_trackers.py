@@ -95,7 +95,7 @@ class JSONResultTrackerTests(cases.FileResultTrackerTests):
     def _verify_log_params(self, params: Mapping[str, Any], flat_params: Mapping[str, Any]) -> None:
         assert self._last_record() == {"params": params, "prefix": None}
 
-    def test_log_params_not_serializable(self):
+    def test_log_params_not_serializable(self) -> None:
         """Test logging parameters which are not JSON serializable."""
         loss = MarginRankingLoss()
         self.instance.log_params(params={"model_kwargs": {"loss": loss}})

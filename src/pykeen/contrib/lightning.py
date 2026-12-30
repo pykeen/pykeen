@@ -25,6 +25,7 @@ loop for knowledge graph embedding models that has some nice features:
 """
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 import click
 import pytorch_lightning
@@ -37,7 +38,7 @@ from pykeen.datasets.base import Dataset
 from pykeen.losses import Loss, loss_resolver
 from pykeen.models import Model, model_resolver
 from pykeen.models.cli import options
-from pykeen.optimizers import optimizer_resolver
+from pykeen.optimizers import Optimizer, optimizer_resolver
 from pykeen.sampling import NegativeSampler
 from pykeen.training import LCWATrainingLoop, SLCWATrainingLoop
 from pykeen.triples.instances import BatchedSLCWAInstances, LCWAInstances
@@ -76,7 +77,7 @@ class LitModule(pytorch_lightning.LightningModule, ABC):
         # optimizer
         optimizer: HintOrType[torch.optim.Optimizer] = None,
         optimizer_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """Create the lightning module.
 
         :param dataset: the dataset, or a hint thereof
@@ -118,15 +119,15 @@ class LitModule(pytorch_lightning.LightningModule, ABC):
         return self.model.predict_t(hr_batch)
 
     @abstractmethod
-    def _step(self, batch, prefix: str):
+    def _step(self, batch, prefix: str) -> FloatTensor:
         """Perform a step and log with the given prefix."""
         raise NotImplementedError
 
-    def training_step(self, batch, batch_idx):
+    def training_step(self, batch, batch_idx) -> FloatTensor:
         """Perform a training step."""
         return self._step(batch, prefix="train")
 
-    def validation_step(self, batch, batch_idx, *args, **kwargs):
+    def validation_step(self, batch, batch_idx, *args, **kwargs) -> FloatTensor:
         """Perform a validation step."""
         return self._step(batch, prefix="val")
 
@@ -146,7 +147,7 @@ class LitModule(pytorch_lightning.LightningModule, ABC):
             return []
         return self._dataloader(triples_factory=self.dataset.validation, shuffle=False)
 
-    def configure_optimizers(self):
+    def configure_optimizers(self) -> Optimizer:
         """Configure the optimizers."""
         return optimizer_resolver.make(
             self.optimizer, self.optimizer_kwargs, params=self.parameters(), lr=self.learning_rate
@@ -166,8 +167,8 @@ class SLCWALitModule(LitModule):
         negative_sampler: HintOrType[NegativeSampler] = None,
         negative_sampler_kwargs: OptionalKwargs = None,
         grouped: bool = False,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the lightning module.
 
         :param negative_sampler: the negative sampler, cf.
@@ -184,7 +185,7 @@ class SLCWALitModule(LitModule):
         self.negative_sampler_kwargs = negative_sampler_kwargs
         self.grouped = grouped
 
-    def _step(self, batch, prefix: str):
+    def _step(self, batch, prefix: str) -> FloatTensor:
         loss = SLCWATrainingLoop._process_batch_static(
             model=self.model,
             loss=self.loss,
@@ -228,7 +229,7 @@ class LCWALitModule(LitModule):
         https://github.com/pykeen/pykeen/pull/905
     """
 
-    def _step(self, batch, prefix: str):
+    def _step(self, batch, prefix: str) -> FloatTensor:
         loss = LCWATrainingLoop._process_batch_static(
             model=self.model,
             score_method=self.model.score_t,

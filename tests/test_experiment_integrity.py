@@ -2,6 +2,8 @@
 
 import logging
 import unittest
+from collections.abc import Callable
+from pathlib import Path
 
 from pykeen.experiments.validate import get_configuration_errors, iterate_config_paths
 
@@ -12,19 +14,19 @@ class TestExperimentIntegrity(unittest.TestCase):
     """Test the integrity of the reproduction experiment scripts."""
 
 
-def _generate(model, config, path):
+def _generate(model: str, config_path: Path, path: Path) -> Callable[[unittest.TestCase], None]:
     """Generate a new test function for the given model/config/path."""
 
-    def _x(test_case: unittest.TestCase):
+    def _x(test_case: unittest.TestCase) -> None:
         errors = get_configuration_errors(path)
         if errors:
-            msg = f"Errors found in {model}: {config}:\n" + "\n".join(f"  {error}" for error in errors)
+            msg = f"Errors found in {model}: {config_path}:\n" + "\n".join(f"  {error}" for error in errors)
             test_case.fail(msg)
 
     return _x
 
 
-def _append():
+def _append() -> None:
     """Append all new tests for each configuration."""
     for model, config, path in iterate_config_paths():
         if model == "rgcn":

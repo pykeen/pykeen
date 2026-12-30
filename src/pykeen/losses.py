@@ -246,7 +246,7 @@ def apply_label_smoothing(
 class UnsupportedLabelSmoothingError(RuntimeError):
     """Raised if a loss does not support label smoothing."""
 
-    def __init__(self, instance: object):
+    def __init__(self, instance: object) -> None:
         """Initialize the error."""
         self.instance = instance
 
@@ -257,7 +257,7 @@ class UnsupportedLabelSmoothingError(RuntimeError):
 class NoSampleWeightSupportError(RuntimeError):
     """Raised if the loss does not support sample weights."""
 
-    def __init__(self, instance: Loss):
+    def __init__(self, instance: Loss) -> None:
         """Initialize the error."""
         self.instance = instance
 
@@ -303,7 +303,7 @@ class Loss(_Loss):
     #: which contrast positives against negatives.
     bcwa_keep_rows_without_positives: ClassVar[bool] = False
 
-    def __init__(self, reduction: Reduction = "mean"):
+    def __init__(self, reduction: Reduction = "mean") -> None:
         """
         Initialize the loss.
 
@@ -594,7 +594,7 @@ class BCEWithLogitsLoss(PointwiseLoss):
 
     pos_weight: FloatTensor | None
 
-    def __init__(self, reduction: Reduction = "mean", pos_weight: float | None = None):
+    def __init__(self, reduction: Reduction = "mean", pos_weight: float | None = None) -> None:
         """Initialize the loss criterion.
 
         :param reduction:
@@ -660,7 +660,7 @@ class MarginPairwiseLoss(PairwiseLoss):
         margin: float = 1.0,
         margin_activation: Hint[nn.Module] = None,
         reduction: Reduction = "mean",
-    ):
+    ) -> None:
         r"""Initialize the margin loss instance.
 
         :param margin:
@@ -783,7 +783,7 @@ class MarginRankingLoss(MarginPairwiseLoss):
         "margin": DEFAULT_MARGIN_HPO_STRATEGY,
     }
 
-    def __init__(self, margin: float = 1.0, reduction: Reduction = "mean"):
+    def __init__(self, margin: float = 1.0, reduction: Reduction = "mean") -> None:
         r"""Initialize the margin loss instance.
 
         :param margin:
@@ -819,7 +819,7 @@ class SoftMarginRankingLoss(MarginPairwiseLoss):
         "margin": DEFAULT_MARGIN_HPO_STRATEGY,
     }
 
-    def __init__(self, margin: float = 1.0, reduction: Reduction = "mean"):
+    def __init__(self, margin: float = 1.0, reduction: Reduction = "mean") -> None:
         """
         Initialize the loss.
 
@@ -854,7 +854,7 @@ class PairwiseLogisticLoss(SoftMarginRankingLoss):
     # within the ablation pipeline.
     hpo_default: ClassVar[Mapping[str, Any]] = {}
 
-    def __init__(self, reduction: Reduction = "mean"):
+    def __init__(self, reduction: Reduction = "mean") -> None:
         """
         Initialize the loss.
 
@@ -978,7 +978,7 @@ class DoubleMarginLoss(PointwiseLoss):
         positive_negative_balance: float = 0.5,
         margin_activation: Hint[nn.Module] = "relu",
         reduction: Reduction = "mean",
-    ):
+    ) -> None:
         r"""Initialize the double margin loss.
 
         .. note ::
@@ -1746,7 +1746,7 @@ class FocalLoss(PointwiseLoss):
         gamma: float = 2.0,
         alpha: float | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the loss module.
 

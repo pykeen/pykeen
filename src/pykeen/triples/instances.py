@@ -116,7 +116,7 @@ class Instances(data.Dataset[BatchType], ABC, Generic[BatchType]):
     """Base class for training instances."""
 
     @abstractmethod
-    def __len__(self):
+    def __len__(self) -> int:
         """Get the number of instances."""
         raise NotImplementedError
 

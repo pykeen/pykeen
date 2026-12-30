@@ -207,7 +207,7 @@ class TokenizationRepresentation(Representation):
         """Return the number of selected tokens for each index."""
         return self.assignment.shape[1]
 
-    def save_assignment(self, output_path: pathlib.Path):
+    def save_assignment(self, output_path: pathlib.Path) -> None:
         """Save the assignment to a file.
 
         :param output_path:
@@ -273,7 +273,7 @@ class NodePieceRepresentation(CombinedRepresentation):
         aggregation_kwargs: OptionalKwargs = None,
         max_id: int | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representation.
 

@@ -1,7 +1,7 @@
 """Training KGE models based on the sLCWA."""
 
 import logging
-from typing import Literal, cast
+from typing import Literal, Never, cast
 
 import torch
 from class_resolver import HintOrType, OptionalKwargs, ResolverKey, update_docstring_with_resolver_keys
@@ -308,7 +308,7 @@ class SLCWATrainingLoop(TrainingLoop[SLCWABatch | GroupedSLCWABatch]):
         batch_size: int,
         sub_batch_size: int,
         supports_sub_batching: bool,
-    ):
+    ) -> Never:
         # Slicing is not possible for sLCWA
         if supports_sub_batching:
             report = "This model supports sub-batching, but it also requires slicing, which is not possible for sLCWA"

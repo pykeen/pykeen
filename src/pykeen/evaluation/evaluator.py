@@ -8,14 +8,7 @@ import warnings
 from abc import ABC, abstractmethod
 from collections import ChainMap
 from collections.abc import Collection, Hashable, Mapping
-from typing import (
-    Any,
-    ClassVar,
-    Generic,
-    NamedTuple,
-    TypeVar,
-    cast,
-)
+from typing import Any, ClassVar, Generic, NamedTuple, TypeVar, cast
 
 import pandas as pd
 import torch
@@ -153,7 +146,7 @@ class Evaluator(ABC, Generic[MetricKeyType]):
         batch_size: int | None = None,
         slice_size: int | None = None,
         mode: InductiveMode | None = None,
-    ):
+    ) -> None:
         """Initialize the evaluator.
 
         :param filtered: Should filtered evaluation be performed?

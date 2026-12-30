@@ -36,7 +36,9 @@ from tests import cases
         (-1, -1, True, 0.1, False),
     ],
 )
-def test_is_improvement(best: float, current: float, larger_is_better: bool, relative_delta: float, is_better: bool):
+def test_is_improvement(
+    best: float, current: float, larger_is_better: bool, relative_delta: float, is_better: bool
+) -> None:
     """Test is_improvement()."""
     assert (
         is_improvement(
@@ -56,7 +58,7 @@ class TestEarlyStoppingLogic(unittest_templates.GenericTestCase[EarlyStoppingLog
         "larger_is_better": False,
     }
 
-    def test_report_result(self):
+    def test_report_result(self) -> None:
         """Test report_result API."""
         metric = 1.0e-03
         epoch = 3
@@ -67,7 +69,7 @@ class TestEarlyStoppingLogic(unittest_templates.GenericTestCase[EarlyStoppingLog
         with pytest.raises(ValueError, match="Cannot report more than one metric for one epoch"):
             self.instance.report_result(metric=metric, epoch=epoch)
 
-    def test_early_stopping(self):
+    def test_early_stopping(self) -> None:
         """Test early stopping."""
         for epoch, value in enumerate([10.0, 9.0, 8.0, 7.99, 7.98, 7.97]):
             stop = self.instance.report_result(metric=value, epoch=epoch)
@@ -118,7 +120,7 @@ class TestEarlyStopperRealWorld(unittest.TestCase):
         np.random.seed(seed=self.seed)  # noqa: NPY002
 
     @pytest.mark.slow
-    def test_early_stopping(self):
+    def test_early_stopping(self) -> None:
         """Tests early stopping."""
         # Set automatic_memory_optimization to false during testing
         nations = Nations()
@@ -153,7 +155,7 @@ class TestEarlyStopperRealWorld(unittest.TestCase):
 
 
 @pytest.mark.slow
-def test_pipeline_forwards_evaluation_kwargs_to_stopper():
+def test_pipeline_forwards_evaluation_kwargs_to_stopper() -> None:
     """Verify that evaluation_kwargs passed to pipeline() reach every evaluation loop.
 
     Regression test for https://github.com/pykeen/pykeen/issues/1587.

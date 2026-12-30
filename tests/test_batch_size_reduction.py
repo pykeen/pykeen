@@ -1,6 +1,7 @@
 """Test automatic batch size reduction."""
 
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 import torch
@@ -17,7 +18,7 @@ from pykeen.triples.triples_factory import CoreTriplesFactory
 class MockModel(FixedModel):
     """A version of the FixedModel with simulates OOM."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initialize the model."""
         super().__init__(**kwargs)
         self.oom_count = 0

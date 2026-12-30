@@ -113,7 +113,9 @@ def fresh_import_results(tmp_path_factory: pytest.TempPathFactory) -> Mapping[st
         for name in MODULE_NAMES
     ],
 )
-def test_module_imports_in_fresh_interpreter(module_name: str, fresh_import_results: Mapping[str, Mapping[str, Any]]):
+def test_module_imports_in_fresh_interpreter(
+    module_name: str, fresh_import_results: Mapping[str, Mapping[str, Any]]
+) -> None:
     """Test that every module can be imported first, i.e., without any other pykeen module imported before."""
     error = fresh_import_results.get(module_name)
     if error is None:
@@ -127,13 +129,13 @@ def test_module_imports_in_fresh_interpreter(module_name: str, fresh_import_resu
 # --- metric keys ---------------------------------------------------------------------------------------------------
 
 
-def test_default_rank_based_metric_keys_are_unique():
+def test_default_rank_based_metric_keys_are_unique() -> None:
     """Test that different rank-based metrics (with default parameters) have different keys."""
     keys = [metric_cls().key for metric_cls in set(rank_based_metric_resolver.lookup_dict.values())]
     assert len(keys) == len(set(keys)), sorted(key for key in keys if keys.count(key) > 1)
 
 
-def test_default_classification_metric_keys_are_unique():
+def test_default_classification_metric_keys_are_unique() -> None:
     """Test that different classification metrics have different keys."""
     keys = [metric_cls().key for metric_cls in set(classification_metric_resolver.lookup_dict.values())]
     assert len(keys) == len(set(keys)), sorted(key for key in keys if keys.count(key) > 1)
@@ -168,7 +170,7 @@ def _supports_all_rank_types(metric_name: str) -> bool:
         for name in _rank_based_metric_names()
     ],
 )
-def test_rank_based_result_keys_round_trip(metric_name: str):
+def test_rank_based_result_keys_round_trip(metric_name: str) -> None:
     """Test that every key in the results can be converted to a string and back, and be used to access the value."""
     results = RankBasedMetricResults.create_random(random_state=0)
     keys = [key for key in results.data if key.metric == metric_name]
@@ -180,7 +182,7 @@ def test_rank_based_result_keys_round_trip(metric_name: str):
 
 
 @pytest.mark.parametrize("metric_cls", sorted(classification_metric_resolver.lookup_dict.values(), key=str))
-def test_classification_result_keys_round_trip(metric_cls: type):
+def test_classification_result_keys_round_trip(metric_cls: type) -> None:
     """Test that classification metric keys can be converted to a string and back."""
     for side in sorted(SIDES):
         key = ClassificationMetricKey(side=side, metric=metric_cls().key)
@@ -222,7 +224,7 @@ def _iter_rank_based_synonym_cases() -> Iterable[tuple[type[RankBasedMetric], st
         for case in _iter_rank_based_synonym_cases()
     ],
 )
-def test_rank_based_metric_synonyms_resolve(metric_cls: type[RankBasedMetric], query: str, expected: str):
+def test_rank_based_metric_synonyms_resolve(metric_cls: type[RankBasedMetric], query: str, expected: str) -> None:
     """Test that every synonym of a rank-based metric resolves to the key of the metric."""
     key = RankBasedMetricResults.key_from_string(query)
     assert isinstance(key, RankBasedMetricKey)
@@ -304,7 +306,7 @@ def _qualified_name(cls: type) -> str:
         for cls in sorted(_iter_classes_declaring_abstract_methods(), key=_qualified_name)
     ],
 )
-def test_abstract_methods_are_enforced(cls: type):
+def test_abstract_methods_are_enforced(cls: type) -> None:
     """Test that a class which declares abstract methods has a metaclass which enforces them."""
     assert isinstance(cls, abc.ABCMeta)
 
@@ -346,18 +348,18 @@ EXTRA_REPR_BROKEN_BASES = (Representation, Combination, Decomposition)
         for cls in sorted(_iter_extra_repr_modules(), key=_qualified_name)
     ],
 )
-def test_extra_repr_mixin_is_used(cls: type[torch.nn.Module]):
+def test_extra_repr_mixin_is_used(cls: type[torch.nn.Module]) -> None:
     """Test that modules using the extra repr mixin do not get their extra repr overridden by torch's default."""
     assert cls.extra_repr is not torch.nn.Module.extra_repr
 
 
 @pytest.mark.xfail(strict=True, reason="torch.nn.Module.extra_repr takes precedence over ExtraReprMixin.extra_repr")
-def test_representation_repr_shows_parameters():
+def test_representation_repr_shows_parameters() -> None:
     """Test that the repr of a representation contains its parameters."""
     assert "max_id=3" in repr(Embedding(max_id=3, shape=4))
 
 
-def test_extra_repr_mixin_provides_components_without_module():
+def test_extra_repr_mixin_provides_components_without_module() -> None:
     """Test that the mixin produces the components given by `iter_extra_repr`, independent of any module."""
 
     class _Example(ExtraReprMixin):

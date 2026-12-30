@@ -1,6 +1,7 @@
 """An adapter for MLflow."""
 
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from .base import ResultTracker
@@ -16,11 +17,11 @@ class MLFlowResultTracker(ResultTracker):
 
     def __init__(
         self,
-        tracking_uri: str | None = None,
+        tracking_uri: str | Path | None = None,
         experiment_id: int | None = None,
         experiment_name: str | None = None,
         tags: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         """Initialize result tracking via MLFlow.
 
         :param tracking_uri: The tracking uri.
@@ -36,7 +37,8 @@ class MLFlowResultTracker(ResultTracker):
         self.mlflow = _mlflow
         self.tags = tags
 
-        self.mlflow.set_tracking_uri(tracking_uri)
+        if tracking_uri is not None:
+            self.mlflow.set_tracking_uri(tracking_uri)
         if experiment_id is not None:
             experiment = self.mlflow.get_experiment(experiment_id=experiment_id)
             experiment_name = experiment.name

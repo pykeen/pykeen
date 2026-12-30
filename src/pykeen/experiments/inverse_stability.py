@@ -28,7 +28,7 @@ pykeen.evaluation.evaluator.logger.setLevel(logging.CRITICAL)
 @click.option("--force", is_flag=True)
 @click.option("--clip", type=int, default=10)
 @click.option("--mode")
-def main(force: bool, clip: int, mode):
+def main(force: bool, clip: int, mode) -> None:
     """Run the inverse stability experiments."""
     results_path = INVERSE_STABILITY / "results.tsv"
     if results_path.exists() and not force:
@@ -55,7 +55,7 @@ def main(force: bool, clip: int, mode):
 
 def run_inverse_stability_workflow(
     dataset: str, model: str, training_loop: str, random_seed=0, device="cpu", *, mode: InductiveMode | None
-):
+) -> pd.DataFrame:
     """Run an inverse stability experiment."""
     dataset_instance: Dataset = get_dataset(dataset=dataset)
     dataset_name = dataset_instance.get_normalized_name()

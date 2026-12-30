@@ -101,7 +101,7 @@ import functools
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Collection, Iterable
-from typing import ClassVar, NamedTuple
+from typing import Any, ClassVar, NamedTuple
 
 import numpy as np
 from class_resolver import ClassResolver, HintOrType
@@ -321,7 +321,7 @@ class RankBasedMetric(Metric):
         confidence_level: float = 95.0,
         n_boot: int = 1_000,
         generator: np.random.Generator | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> np.ndarray:
         """Bootstrap a metric's confidence intervals."""
         # normalize confidence level
@@ -340,7 +340,7 @@ class RankBasedMetric(Metric):
         vs = np.asanyarray([func(xs[generator.integers(n, size=(n,))]) for _ in range(n_boot)])
         return np.percentile(vs, p)
 
-    def numeric_expected_value(self, **kwargs) -> float:
+    def numeric_expected_value(self, **kwargs: Any) -> float:
         r"""Compute expected metric value by summation.
 
         The expectation is computed under the assumption that each individual rank
@@ -359,7 +359,7 @@ class RankBasedMetric(Metric):
         """
         return self.get_sampled_values(**kwargs).mean().item()
 
-    def numeric_expected_value_with_ci(self, **kwargs) -> np.ndarray:
+    def numeric_expected_value_with_ci(self, **kwargs: Any) -> np.ndarray:
         """Estimate expected value with confidence intervals."""
         return self._bootstrap(func=np.mean, **kwargs)
 
@@ -368,7 +368,7 @@ class RankBasedMetric(Metric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         r"""Compute expected metric value.
 
@@ -401,7 +401,7 @@ class RankBasedMetric(Metric):
             num_candidates=num_candidates, num_samples=num_samples, weights=weights, **kwargs
         )
 
-    def numeric_variance(self, **kwargs) -> float:
+    def numeric_variance(self, **kwargs: Any) -> float:
         r"""Compute variance by summation.
 
         The variance is computed under the assumption that each individual rank follows
@@ -420,7 +420,7 @@ class RankBasedMetric(Metric):
         """
         return self.get_sampled_values(**kwargs).var(ddof=1).item()
 
-    def numeric_variance_with_ci(self, **kwargs) -> np.ndarray:
+    def numeric_variance_with_ci(self, **kwargs: Any) -> np.ndarray:
         """Estimate variance with confidence intervals."""
         return self._bootstrap(func=functools.partial(np.var, ddof=1), **kwargs)
 
@@ -429,7 +429,7 @@ class RankBasedMetric(Metric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         r"""Compute variance.
 
@@ -464,7 +464,7 @@ class RankBasedMetric(Metric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         """Compute the standard deviation.
 
@@ -541,8 +541,8 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
     def __init__(
         self,
         base_cls: HintOrType[RankBasedMetric] = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the derived metric.
 
         :param base_cls: the base class, or a hint thereof. If None, use the
@@ -602,7 +602,7 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # since scale and offset are constant for a given number of candidates, we have
         # E[scale * M + offset] = scale * E[M] + offset
@@ -619,7 +619,7 @@ class DerivedRankBasedMetric(RankBasedMetric, ABC):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # since scale and offset are constant for a given number of candidates, we have
         # V[scale * M + offset] = scale^2 * V[M]
@@ -711,7 +711,7 @@ class ZMetric(DerivedRankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # should be exactly 0.0
         return 0.0  # centered
@@ -721,7 +721,7 @@ class ZMetric(DerivedRankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # should be exactly 1.0
         return 1.0  # re-scaled
@@ -761,7 +761,7 @@ class ExpectationNormalizedMetric(DerivedRankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         return 1.0  # centered
 
@@ -805,7 +805,7 @@ class ReindexedMetric(DerivedRankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # should be exactly 0.0
         return 0.0
@@ -900,7 +900,7 @@ class ArithmeticMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         num_candidates = np.asanyarray(num_candidates)
         individual_expectation = 0.5 * (num_candidates + 1)
@@ -911,7 +911,7 @@ class ArithmeticMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         num_candidates = np.asanyarray(num_candidates)
         individual_variance = (num_candidates**2 - 1) / 12.0
@@ -1045,7 +1045,7 @@ class GeometricMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         log_expectation = self._log_moment(num_candidates, weights, order=1)
 
@@ -1056,7 +1056,7 @@ class GeometricMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # 1. Log of first moment E[G], and 2. log of second moment E[G^2]
         log_expectation = self._log_moment(num_candidates, weights, order=1)
@@ -1324,7 +1324,7 @@ class InverseHarmonicMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         num_candidates = np.asanyarray(num_candidates)
         n = num_candidates.max().item()
@@ -1337,7 +1337,7 @@ class InverseHarmonicMeanRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         num_candidates = np.asanyarray(num_candidates)
         n = num_candidates.max().item()
@@ -1506,7 +1506,7 @@ class MedianRank(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # weighted case is equivalent to Subset Sum Problem (~NP complete)
         if weights is not None:
@@ -1814,7 +1814,7 @@ class HitsAtK(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         num_candidates = np.asanyarray(num_candidates, dtype=float)
         # for each individual ranking task, we have I[r_i <= k] ~ Bernoulli(k/C_i)
@@ -1826,7 +1826,7 @@ class HitsAtK(RankBasedMetric):
         num_candidates: np.ndarray,
         num_samples: int | None = None,
         weights: np.ndarray | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> float:
         # for each individual ranking task, we have I[r_i <= k] ~ Bernoulli(k/C_i)
         num_candidates = np.asanyarray(num_candidates, dtype=float)

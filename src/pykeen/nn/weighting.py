@@ -1,7 +1,7 @@
 """Various edge weighting implementations for R-GCN."""
 
 from abc import abstractmethod
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import torch
 from class_resolver import ClassResolver
@@ -66,7 +66,7 @@ class EdgeWeighting(nn.Module):
     #: whether the edge weighting needs access to the message
     needs_message: ClassVar[bool] = False
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initialize the module.
 
         :param kwargs: ignored keyword-based parameters.
@@ -160,7 +160,7 @@ class AttentionEdgeWeighting(EdgeWeighting):
         message_dim: int,
         num_heads: int = 8,
         dropout: float = 0.1,
-    ):
+    ) -> None:
         """Initialize the module.
 
         :param message_dim: >0 the message dimension. has to be divisible by num_heads

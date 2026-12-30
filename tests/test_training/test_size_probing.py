@@ -1,5 +1,7 @@
 """Tests for the state handling of size probing."""
 
+from typing import Any, Never
+
 import pytest
 import torch
 from torch.optim import Adam
@@ -75,7 +77,7 @@ def test_size_probing_error(training_loop: SLCWATrainingLoop, triples_factory: C
     """Test that the state is restored if size probing fails after a parameter update."""
     assert training_loop.optimizer is not None
 
-    def _fail(*_args, **_kwargs):
+    def _fail(*_args: Any, **_kwargs: Any) -> Never:
         raise RuntimeError("non-OOM failure")
 
     training_loop.optimizer.register_step_post_hook(_fail)

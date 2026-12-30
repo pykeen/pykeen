@@ -1,6 +1,6 @@
 """Base classes for multi-modal models."""
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from class_resolver import HintOrType, OneOrManyHintOrType, OneOrManyOptionalKwargs, OptionalKwargs
 
@@ -34,8 +34,8 @@ class LiteralModel(
         entity_representations_kwargs: OneOrManyOptionalKwargs = None,
         combination: HintOrType[Combination] = None,
         combination_kwargs: OptionalKwargs = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the model.
 
         :param triples_factory: the (training) triples factory

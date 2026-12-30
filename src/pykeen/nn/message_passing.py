@@ -69,7 +69,7 @@ class Decomposition(nn.Module, ExtraReprMixin, ABC):
         num_relations: int,
         input_dim: int = 32,
         output_dim: int | None = None,
-    ):
+    ) -> None:
         """Initialize the layer.
 
         :param num_relations: >0
@@ -170,7 +170,7 @@ class Decomposition(nn.Module, ExtraReprMixin, ABC):
         """
         raise NotImplementedError
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         # note: the base class does not have any parameters
 
@@ -192,7 +192,7 @@ class BasesDecomposition(Decomposition):
         https://github.com/thiviyanT/torch-rgcn/blob/267faffd09a441d902c483a8c130410c72910e90/torch_rgcn/layers.py#L450-L565
     """
 
-    def __init__(self, num_bases: int | None = None, **kwargs):
+    def __init__(self, num_bases: int | None = None, **kwargs: Any) -> None:
         """
         Initialize the bases decomposition.
 
@@ -233,7 +233,7 @@ class BasesDecomposition(Decomposition):
         """Return the base weights."""
         return self.relation_representations.weight(indices=None)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # note: the only parameters are inside the relation representation module, which has its own reset_parameters
         pass
 
@@ -294,7 +294,7 @@ class BlockDecomposition(Decomposition):
         https://github.com/thiviyanT/torch-rgcn/blob/267faffd09a441d902c483a8c130410c72910e90/torch_rgcn/layers.py#L450-L565
     """
 
-    def __init__(self, num_blocks: int | None = None, **kwargs):
+    def __init__(self, num_blocks: int | None = None, **kwargs: Any) -> None:
         """
         Initialize the layer.
 
@@ -331,7 +331,7 @@ class BlockDecomposition(Decomposition):
         )
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         xavier_normal_(self.blocks.data)
 
@@ -414,7 +414,7 @@ class RGCNLayer(nn.Module):
         self_loop_dropout: float = 0.2,
         decomposition: Hint[Decomposition] = None,
         decomposition_kwargs: Mapping[str, Any] | None = None,
-    ):
+    ) -> None:
         """
         Initialize the layer.
 
@@ -561,8 +561,8 @@ class RGCNRepresentation(Representation):
         decomposition: Hint[Decomposition] = None,
         decomposition_kwargs: Mapping[str, Any] | None = None,
         cache: bool = True,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Instantiate the R-GCN encoder.
 
         :param triples_factory:
@@ -677,7 +677,7 @@ class RGCNRepresentation(Representation):
         # invalidate enriched embeddings
         self.enriched_embeddings = None
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.entity_embeddings.reset_parameters()
 
         for m in self.layers:
