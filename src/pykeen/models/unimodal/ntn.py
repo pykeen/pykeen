@@ -79,7 +79,7 @@ class NTN(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor, FloatTensor, Floa
         non_linearity: HintOrType[nn.Module] = None,
         non_linearity_kwargs: Mapping[str, Any] | None = None,
         entity_initializer: Hint[Initializer] = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize NTN.
 

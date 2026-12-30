@@ -5,7 +5,7 @@ from __future__ import annotations
 import itertools
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, MutableMapping
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple, Self, cast
 
 import numpy as np
 
@@ -51,7 +51,7 @@ class ClassificationMetricResults(MetricResults[ClassificationMetricKey]):
         return ClassificationMetricKey(side=side, metric=metric)
 
     @classmethod
-    def from_scores(cls, metrics: Iterable[ClassificationMetric], scores_and_true_masks: Iterable[ScorePack]):
+    def from_scores(cls, metrics: Iterable[ClassificationMetric], scores_and_true_masks: Iterable[ScorePack]) -> Self:
         """Return an instance of these metrics from a given set of true and scores."""
         return cls(
             data={

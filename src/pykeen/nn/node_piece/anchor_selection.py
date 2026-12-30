@@ -9,6 +9,7 @@ central entities.
 import logging
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -147,11 +148,7 @@ class PageRankAnchorSelection(SingleSelection):
         http://web.stanford.edu/class/cs224w/slides/04-pagerank.pdf
     """
 
-    def __init__(
-        self,
-        num_anchors: int = 32,
-        **kwargs,
-    ) -> None:
+    def __init__(self, num_anchors: int = 32, **kwargs: Any) -> None:
         """Initialize the selection strategy.
 
         :param num_anchors: the number of anchors to select
@@ -200,7 +197,7 @@ class MixtureAnchorSelection(AnchorSelection):
         selections: Sequence[HintOrType[AnchorSelection]],
         ratios: float | Sequence[float] | None = None,
         selections_kwargs: OneOrSequence[OptionalKwargs] = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the selection strategy.
 

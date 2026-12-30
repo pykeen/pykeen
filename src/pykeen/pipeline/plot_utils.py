@@ -13,6 +13,7 @@ from ..stoppers import EarlyStopper
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 __all__ = [
     "build_representation_getter",
@@ -43,7 +44,9 @@ def plot_losses(pipeline_result, *, ax: Axes | None = None) -> Axes:
     return rv
 
 
-def plot_early_stopping(pipeline_result, *, ax: Axes | None = None, lineplot_kwargs=None) -> Axes:
+def plot_early_stopping(
+    pipeline_result, *, ax: Axes | None = None, lineplot_kwargs: dict[str, Any] | None = None
+) -> Axes:
     """Plot the evaluations during early stopping."""
     import seaborn as sns
 
@@ -305,9 +308,14 @@ def _get_reducer_cls(model: str, **kwargs: Any) -> tuple[ReducerType, dict[str, 
     return Reducer, kwargs
 
 
-def plot(pipeline_result, er_kwargs: Mapping[str, str] | None = None, figsize=(10, 4)):
+def plot(
+    pipeline_result, er_kwargs: Mapping[str, str] | None = None, figsize: tuple[float, float] | None = None
+) -> tuple[Figure, Axes]:
     """Plot all plots."""
     import matplotlib.pyplot as plt
+
+    if figsize is None:
+        figsize = 10, 4
 
     fig, axes = plt.subplots(1, 2, figsize=figsize)
 

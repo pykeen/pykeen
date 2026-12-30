@@ -75,7 +75,7 @@ class QuatE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_regularizer: Hint[Regularizer] = LpRegularizer,
         relation_regularizer_kwargs: Mapping[str, Any] | None = None,
         relation_normalizer: Hint[Constrainer] = quaternion.normalize,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize QuatE.
 

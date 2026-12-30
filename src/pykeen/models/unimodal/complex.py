@@ -65,7 +65,7 @@ class ComplEx(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_initializer: Hint[Initializer] = normal_,
         regularizer: HintOrType[Regularizer] = LpRegularizer,
         regularizer_kwargs: Mapping[str, Any] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize ComplEx.
 

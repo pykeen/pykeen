@@ -77,7 +77,7 @@ class DistMult(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         regularizer_kwargs: OptionalKwargs = None,
         entity_representations_kwargs: OptionalKwargs = None,
         relation_representations_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize DistMult.
 

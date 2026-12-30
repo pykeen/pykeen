@@ -50,7 +50,7 @@ class UM(ERModel[FloatTensor, tuple[()], FloatTensor]):
         scoring_fct_norm: int = 1,
         power_norm: bool = False,
         entity_initializer: Hint[Initializer] = xavier_normal_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize UM.
 

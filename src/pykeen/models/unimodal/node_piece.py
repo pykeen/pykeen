@@ -64,7 +64,7 @@ class NodePiece(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_constrainer: Hint[Constrainer] = None,
         relation_regularizer: Hint[Regularizer] = None,
         use_inverse_triples: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

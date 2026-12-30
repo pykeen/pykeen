@@ -73,7 +73,7 @@ class TuckER(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_initializer: Hint[Initializer] = xavier_normal_,
         core_tensor_initializer: Hint[Initializer] = None,
         core_tensor_initializer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

@@ -60,7 +60,7 @@ class TransD(
         entity_constrainer: Hint[Constrainer] = clamp_norm,
         relation_initializer: Hint[Initializer] = xavier_uniform_norm_,
         relation_constrainer: Hint[Constrainer] = clamp_norm,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

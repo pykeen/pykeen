@@ -73,7 +73,7 @@ class CooccurrenceFilteredModel(Model):
         inference_fill_value: float = float("-inf"),
         conjunctive: bool = False,
         inference_factory: CoreTriplesFactory | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.
@@ -242,13 +242,13 @@ class CooccurrenceFilteredModel(Model):
             )
         return training_indexes if in_training else indexes
 
-    def score_hrt(self, hrt_batch: LongTensor, **kwargs) -> FloatTensor:  # noqa: D102
+    def score_hrt(self, hrt_batch: LongTensor, **kwargs: Any) -> FloatTensor:  # noqa: D102
         if self.apply_in_training:
             raise NotImplementedError
         return self.base.score_hrt(hrt_batch=hrt_batch, **kwargs)
 
     def score_h(  # noqa: D102
-        self, rt_batch: LongTensor, *, heads: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self, rt_batch: LongTensor, *, heads: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs: Any
     ) -> FloatTensor:
         return self._mask(
             scores=self.base.score_h(rt_batch=rt_batch, heads=heads, mode=mode, **kwargs),
@@ -260,7 +260,12 @@ class CooccurrenceFilteredModel(Model):
         )
 
     def score_r(  # noqa: D102
-        self, ht_batch: LongTensor, *, relations: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self,
+        ht_batch: LongTensor,
+        *,
+        relations: LongTensor | None = None,
+        mode: InductiveMode | None = None,
+        **kwargs: Any,
     ) -> FloatTensor:
         return self._mask(
             scores=self.base.score_r(ht_batch=ht_batch, relations=relations, mode=mode, **kwargs),
@@ -272,7 +277,7 @@ class CooccurrenceFilteredModel(Model):
         )
 
     def score_t(  # noqa: D102
-        self, hr_batch: LongTensor, *, tails: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self, hr_batch: LongTensor, *, tails: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs: Any
     ) -> FloatTensor:
         return self._mask(
             scores=self.base.score_t(hr_batch=hr_batch, tails=tails, mode=mode, **kwargs),
@@ -284,7 +289,7 @@ class CooccurrenceFilteredModel(Model):
         )
 
     def predict_h(  # noqa: D102
-        self, rt_batch: LongTensor, *, heads: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self, rt_batch: LongTensor, *, heads: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs: Any
     ) -> FloatTensor:
         return self._mask(
             scores=super().predict_h(rt_batch, heads=heads, mode=mode, **kwargs),
@@ -296,7 +301,7 @@ class CooccurrenceFilteredModel(Model):
         )
 
     def predict_t(  # noqa: D102
-        self, hr_batch: LongTensor, *, tails: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self, hr_batch: LongTensor, *, tails: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs: Any
     ) -> FloatTensor:
         return self._mask(
             scores=super().predict_t(hr_batch, tails=tails, mode=mode, **kwargs),
@@ -308,7 +313,12 @@ class CooccurrenceFilteredModel(Model):
         )
 
     def predict_r(  # noqa: D102
-        self, ht_batch: LongTensor, *, relations: LongTensor | None = None, mode: InductiveMode | None = None, **kwargs
+        self,
+        ht_batch: LongTensor,
+        *,
+        relations: LongTensor | None = None,
+        mode: InductiveMode | None = None,
+        **kwargs: Any,
     ) -> FloatTensor:
         return self._mask(
             scores=super().predict_r(ht_batch, relations=relations, mode=mode, **kwargs),

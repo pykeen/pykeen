@@ -59,7 +59,7 @@ class CrossE(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor])
         entity_initializer: Hint[Initializer] = xavier_uniform_,
         relation_initializer: Hint[Initializer] = xavier_uniform_,
         relation_interaction_initializer: Hint[Initializer] = xavier_uniform_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize the model.
 

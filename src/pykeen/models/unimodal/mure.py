@@ -58,7 +58,7 @@ class MuRE(ERModel[tuple[FloatTensor, FloatTensor], tuple[FloatTensor, FloatTens
         relation_initializer_kwargs: Mapping[str, Any] | None = None,
         relation_matrix_initializer: Hint[Initializer] = uniform_,
         relation_matrix_initializer_kwargs: Mapping[str, Any] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize MuRE via the :class:`~pykeen.nn.modules.MuREInteraction` interaction.
 

@@ -64,7 +64,7 @@ class ProjE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         inner_non_linearity_kwargs: OptionalKwargs = None,
         entity_initializer: Hint[Initializer] = xavier_uniform_,
         relation_initializer: Hint[Initializer] = xavier_uniform_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

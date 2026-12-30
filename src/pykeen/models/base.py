@@ -161,7 +161,7 @@ class Model(nn.Module, ABC):
             return self.num_relations // 2
         return self.num_relations
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Initialize the subclass.
 
         This checks for all subclasses if they are tagged with :class:`abc.ABC` with :func:`inspect.isabstract`.
@@ -180,13 +180,12 @@ class Model(nn.Module, ABC):
         """Return the model's device."""
         return get_preferred_device(self, allow_ambiguity=False)
 
-    def reset_parameters_(self):
+    def reset_parameters_(self) -> None:
         """Reset all parameters of the model and enforce model constraints."""
         self._reset_parameters_()
         # TODO: why do we need to empty the cache?
         torch.cuda.empty_cache()
         self.post_parameter_update()
-        return self
 
     """Base methods"""
 
@@ -484,7 +483,7 @@ class Model(nn.Module, ABC):
             batch = batch.invert(self.relation_inverter)
         return self._score(batch, slice_size=slice_size, mode=mode)
 
-    def _predict(self, batch: ScoringBatch, **kwargs) -> FloatTensor:
+    def _predict(self, batch: ScoringBatch, **kwargs: Any) -> FloatTensor:
         """Calculate the scores for a scoring request with real relation IDs, in evaluation mode.
 
         :param batch:
@@ -523,7 +522,7 @@ class Model(nn.Module, ABC):
         rt_batch: LongTensor,
         *,
         heads: LongTensor | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> FloatTensor:
         """Forward pass using left side (head) prediction for obtaining scores of all possible heads.
 
@@ -558,7 +557,7 @@ class Model(nn.Module, ABC):
         hr_batch: LongTensor,
         *,
         tails: LongTensor | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> FloatTensor:
         """Forward pass using right side (tail) prediction for obtaining scores of all possible tails.
 
@@ -596,7 +595,7 @@ class Model(nn.Module, ABC):
         ht_batch: LongTensor,
         *,
         relations: LongTensor | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> FloatTensor:
         """Forward pass using middle (relation) prediction for obtaining scores of all possible relations.
 
@@ -634,7 +633,7 @@ class Model(nn.Module, ABC):
         target: Target,
         full_batch: bool = True,
         ids: LongTensor | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> FloatTensor:
         """
         Predict scores for the given target.
@@ -680,7 +679,7 @@ class Model(nn.Module, ABC):
         ids: LongTensor | None = None,
         *,
         full_batch: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> FloatTensor:
         """Score the given target for a batch, optionally restricted to `ids`.
 
@@ -746,14 +745,14 @@ class Model(nn.Module, ABC):
         """
         return self._score_extended(TripleScoringBatch.from_batch(hrt_batch), invert=True, mode=mode).unsqueeze(dim=-1)
 
-    def score_t_inverse(self, hr_batch: LongTensor, *, tails: LongTensor | None = None, **kwargs):
+    def score_t_inverse(self, hr_batch: LongTensor, *, tails: LongTensor | None = None, **kwargs: Any) -> FloatTensor:
         """Score all tails for a batch of (h,r)-pairs using the head predictions for the inverses $(*,r_{inv},h)$."""
         batch = TargetScoringBatch.from_transposed_batch(
             head=hr_batch[:, 0], relation=hr_batch[:, 1], tail=tails, target=LABEL_TAIL
         )
         return self._score_extended(batch, invert=True, **kwargs)
 
-    def score_h_inverse(self, rt_batch: LongTensor, *, heads: LongTensor | None = None, **kwargs):
+    def score_h_inverse(self, rt_batch: LongTensor, *, heads: LongTensor | None = None, **kwargs: Any) -> FloatTensor:
         """Score all heads for a batch of (r,t)-pairs using the tail predictions for the inverses $(t,r_{inv},*)$."""
         batch = TargetScoringBatch.from_transposed_batch(
             head=heads, relation=rt_batch[:, 0], tail=rt_batch[:, 1], target=LABEL_HEAD

@@ -75,7 +75,7 @@ class BoxE(
         relation_initializer_kwargs: Mapping[str, Any] | None = None,
         relation_size_initializer: Hint[Initializer] = uniform_,  # Has to be scaled as well
         relation_size_initializer_kwargs: Mapping[str, Any] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize BoxE.
 

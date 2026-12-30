@@ -65,7 +65,7 @@ class ERMLPE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         hidden_dropout: float | None = None,
         entity_initializer: Hint[Initializer] = uniform_,
         relation_initializer: Hint[Initializer] = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

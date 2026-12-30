@@ -85,7 +85,7 @@ class TransH(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor])
         relation_initializer: Hint[Initializer] = init.xavier_normal_,
         relation_regularizer: HintOrType[Regularizer] = None,
         relation_regularizer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize TransH.
 

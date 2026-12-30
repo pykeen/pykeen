@@ -57,7 +57,7 @@ class ComplExLiteral(LiteralModel):
         triples_factory: TriplesNumericLiteralsFactory,
         embedding_dim: int = 50,
         input_dropout: float = 0.2,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the model."""
         super().__init__(

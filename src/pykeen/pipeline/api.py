@@ -132,11 +132,7 @@ import pickle
 import time
 from collections.abc import Collection, Iterable, Mapping, MutableMapping
 from dataclasses import dataclass, field
-from typing import (
-    Any,
-    ClassVar,
-    cast,
-)
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import pandas as pd
 import scipy.stats
@@ -176,6 +172,11 @@ from ..utils import (
     set_random_seed,
 )
 from ..version import get_git_hash, get_version
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+
 
 __all__ = [
     "PipelineResult",
@@ -266,7 +267,7 @@ class PipelineResult(Result):
 
         return plot_losses(self, **kwargs)
 
-    def plot_early_stopping(self, **kwargs):
+    def plot_early_stopping(self, **kwargs: Any) -> Axes:
         """Plot the evaluations during early stopping.
 
         :param kwargs: The keyword arguments passed to
@@ -278,7 +279,7 @@ class PipelineResult(Result):
 
         return plot_early_stopping(self, **kwargs)
 
-    def plot_er(self, **kwargs):
+    def plot_er(self, **kwargs: Any) -> Axes:
         """Plot the reduced entities and relation vectors in 2D.
 
         :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot_er`
@@ -294,7 +295,7 @@ class PipelineResult(Result):
 
         return plot_er(self, **kwargs)
 
-    def plot(self, **kwargs):
+    def plot(self, **kwargs: Any) -> tuple[Figure, Axes]:
         """Plot all plots.
 
         :param kwargs: The keyword arguments passed to :func:`~pykeen.pipeline.plot`
@@ -702,10 +703,7 @@ class ResolutionResult:
         )
 
 
-def replicate_pipeline_from_path(
-    path: str | pathlib.Path,
-    **kwargs,
-) -> None:
+def replicate_pipeline_from_path(path: str | pathlib.Path, **kwargs: Any) -> None:
     """Run the same pipeline several times from a configuration file by path.
 
     :param path: The path to the JSON/YAML configuration for the experiment.
@@ -723,7 +721,7 @@ def replicate_pipeline_from_config(
     save_replicates: bool = True,
     save_training: bool = False,
     keep_seed: bool = False,
-    **kwargs,
+    **kwargs: Any,
 ) -> None:
     """Run the same pipeline several times from a configuration dictionary.
 
@@ -911,10 +909,7 @@ def pipeline_from_path(path: str | pathlib.Path, **kwargs: Any) -> PipelineResul
 
     :returns: The results of running the pipeline on the given configuration.
     """
-    return pipeline_from_config(
-        config=load_configuration(path),
-        **kwargs,
-    )
+    return pipeline_from_config(config=load_configuration(path), **kwargs)
 
 
 def pipeline_from_config(config: Mapping[str, Any], discard_seed: bool = False, **kwargs: Any) -> PipelineResult:
@@ -937,11 +932,7 @@ def pipeline_from_config(config: Mapping[str, Any], discard_seed: bool = False, 
         random_seed = pipeline_kwargs.pop("random_seed")
         logger.info(f"Ignoring random_seed={random_seed}. You need to explicitly disable this, if unintended.")
 
-    return pipeline(
-        metadata=metadata,
-        **pipeline_kwargs,
-        **kwargs,
-    )
+    return pipeline(metadata=metadata, **pipeline_kwargs, **kwargs)
 
 
 def _get_model_defaults(model: Model) -> Mapping[str, Any]:

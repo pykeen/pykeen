@@ -70,7 +70,7 @@ class ConvKB(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         regularizer: Regularizer | None = None,
         entity_initializer: Hint[Initializer] = uniform_,
         relation_initializer: Hint[Initializer] = uniform_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the model.
 

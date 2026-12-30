@@ -68,7 +68,7 @@ class InductiveNodePiece(InductiveERModel):
         validation_factory: CoreTriplesFactory | None = None,
         test_factory: CoreTriplesFactory | None = None,
         use_inverse_triples: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

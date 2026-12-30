@@ -57,7 +57,7 @@ class SE(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor]):
         entity_constrainer: Hint[Constrainer] = functional.normalize,
         entity_constrainer_kwargs: Mapping[str, Any] | None = None,
         relation_initializer: Hint[Initializer] = xavier_uniform_norm_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize SE.
 

@@ -3,7 +3,7 @@
 import logging
 import pathlib
 from collections.abc import Callable, Iterable
-from typing import NamedTuple, Self
+from typing import Any, NamedTuple, Self
 
 import torch
 from class_resolver import (
@@ -74,7 +74,7 @@ class TokenizationRepresentation(Representation):
         token_representation: HintOrType[Representation] = None,
         token_representation_kwargs: OptionalKwargs = None,
         shape: OneOrSequence[int] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the tokenization.
@@ -145,7 +145,7 @@ class TokenizationRepresentation(Representation):
         num_relations: int,
         token_representation: HintOrType[Representation] = None,
         token_representation_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> Self:
         """
         Create a tokenization from applying a tokenizer.
@@ -272,7 +272,7 @@ class NodePieceRepresentation(CombinedRepresentation):
         aggregation: str | Callable[[FloatTensor, int], FloatTensor] | None = None,
         aggregation_kwargs: OptionalKwargs = None,
         max_id: int | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the representation.

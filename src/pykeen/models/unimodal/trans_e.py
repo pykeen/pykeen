@@ -58,7 +58,7 @@ class TransE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_constrainer: Hint[Constrainer] = None,
         regularizer: HintOrType[Regularizer] = None,
         regularizer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize TransE.
 

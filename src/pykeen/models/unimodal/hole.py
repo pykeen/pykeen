@@ -69,7 +69,7 @@ class HolE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         entity_representation_kwargs: OptionalKwargs = None,
         relation_initializer: Hint[Constrainer] = xavier_uniform_,
         relation_representation_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

@@ -72,7 +72,7 @@ class RotatE(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_constrainer: Hint[Constrainer] = complex_normalize,
         regularizer: HintOrType[Regularizer] = None,
         regularizer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

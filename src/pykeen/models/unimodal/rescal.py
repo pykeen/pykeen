@@ -64,7 +64,7 @@ class RESCAL(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         relation_initializer: Hint[Initializer] = uniform_,
         regularizer: HintOrType[Regularizer] = None,
         regularizer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize RESCAL.
 

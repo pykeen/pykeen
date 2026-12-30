@@ -1,5 +1,6 @@
 """Non-parametric baseline models."""
 
+from abc import ABC
 from typing import Any, Never
 
 import numpy as np
@@ -17,7 +18,7 @@ __all__ = [
 ]
 
 
-class EvaluationOnlyModel(Model):
+class EvaluationOnlyModel(Model, ABC):
     """A model which only implements the methods used for evaluation."""
 
     def __init__(self, triples_factory: CoreTriplesFactory) -> None:
@@ -80,6 +81,7 @@ class MarginalDistributionBaseline(EvaluationOnlyModel):
     def __init__(
         self,
         triples_factory: CoreTriplesFactory,
+        *,
         entity_margin: bool = True,
         relation_margin: bool = True,
     ) -> None:
@@ -129,7 +131,7 @@ class MarginalDistributionBaseline(EvaluationOnlyModel):
             num_entities=self.num_entities,
         )
 
-    def score_h(self, rt_batch: LongTensor, **kwargs) -> FloatTensor:  # noqa: D102
+    def score_h(self, rt_batch: LongTensor, **kwargs: Any) -> FloatTensor:  # noqa: D102
         return marginal_score(
             entity_relation_batch=rt_batch.flip(1),
             per_entity=self.head_per_tail,

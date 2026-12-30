@@ -1881,11 +1881,12 @@ def forbid_kwargs(*names: str, message: str | None = None) -> Callable[[Callable
     keyword arguments. Without it, passing one of these parameters fails with a ``TypeError`` about multiple values
     for the same keyword argument, which does not explain why.
 
+    >>> from typing import Any
     >>> class Parent:
-    ...     def __init__(self, a: int = 0, b: int = 0): ...
+    ...     def __init__(self, a: int = 0, b: int = 0) -> None: ...
     >>> class Child(Parent):
     ...     @forbid_kwargs("a")
-    ...     def __init__(self, **kwargs):
+    ...     def __init__(self, **kwargs: Any) -> None:
     ...         super().__init__(a=1, **kwargs)
     >>> Child(a=2)
     Traceback (most recent call last):

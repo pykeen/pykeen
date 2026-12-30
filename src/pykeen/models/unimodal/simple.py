@@ -79,7 +79,7 @@ class SimplE(
         relation_initializer: Hint[Initializer] = None,
         regularizer: Hint[Regularizer] = None,
         regularizer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

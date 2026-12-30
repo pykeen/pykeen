@@ -56,7 +56,7 @@ def _evaluate(
     slice_size: int,
     use_tqdm: bool,
     tqdm_kwargs: OptionalKwargs,
-    **kwargs,
+    **kwargs: Any,
 ) -> MetricResults:
     """Run the evaluation loop for a given batch size.
 
@@ -132,7 +132,7 @@ class EvaluationLoop(Generic[BatchType]):
         """Get the collator to use for the data loader."""
         return None
 
-    def get_loader(self, batch_size: int, pin_memory: bool = True, **kwargs) -> DataLoader:
+    def get_loader(self, batch_size: int, pin_memory: bool = True, **kwargs: Any) -> DataLoader:
         """Create a data loader for a single evaluation round.
 
         :param batch_size: the batch size
@@ -161,7 +161,7 @@ class EvaluationLoop(Generic[BatchType]):
         use_tqdm: bool = True,
         tqdm_kwargs: OptionalKwargs = None,
         # data loader
-        **kwargs,
+        **kwargs: Any,
     ) -> MetricResults:
         """Evaluate the loop's model on the loop's dataset.
 
@@ -371,7 +371,7 @@ class LCWAEvaluationLoop(EvaluationLoop[Mapping[Target, MappedTriples]]):
         evaluator_kwargs: OptionalKwargs = None,
         targets: Collection[Target] = (LABEL_HEAD, LABEL_TAIL),
         additional_filter_triples: AdditionalFilterTriplesHint = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the evaluation loop.
 

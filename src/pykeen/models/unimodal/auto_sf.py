@@ -59,7 +59,7 @@ class AutoSF(ERModel[Representation, Representation, Representation]):
         num_components: int = 4,
         coefficients: Sequence[tuple[int, int, int, Sign]] = YAGO310_COEFFICIENTS,
         embedding_kwargs: Mapping[str, Any] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         r"""Initialize AutoSF via the :class:`~pykeen.nn.modules.AutoSFInteraction` interaction.
 

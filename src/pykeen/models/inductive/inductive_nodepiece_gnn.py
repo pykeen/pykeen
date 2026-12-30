@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Iterable
-from typing import cast
+from typing import Any, cast
 
 import torch
 from torch import nn
@@ -41,7 +41,7 @@ class InductiveNodePieceGNN(InductiveNodePiece):
         self,
         *,
         gnn_encoder: Iterable[nn.Module] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the model.
 

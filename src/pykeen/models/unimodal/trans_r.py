@@ -86,7 +86,7 @@ class TransR(ERModel[FloatTensor, tuple[FloatTensor, FloatTensor], FloatTensor])
         # relation projection
         relation_projection_initializer: Hint[Initializer] = torch.nn.init.xavier_uniform_,
         relation_projection_initializer_kwargs: OptionalKwargs = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the model.
 

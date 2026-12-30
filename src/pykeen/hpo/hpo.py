@@ -75,9 +75,9 @@ class Objective:
     model: type[Model]  # 2.
     loss: type[Loss]  # 3.
     optimizer: type[Optimizer]  # 5.
-    training_loop: type[TrainingLoop]  # 6.
+    training_loop: type[TrainingLoop[Any]]  # 6.
     stopper: type[Stopper]  # 7.
-    evaluator: type[Evaluator]  # 8.
+    evaluator: type[Evaluator[Any]]  # 8.
     result_tracker: ResultTracker | type[ResultTracker]  # 9.
     metric: str
 
@@ -335,7 +335,7 @@ class HpoPipelineResult(Result):
     #: The objective class, containing information on preset hyper-parameters and those to optimize
     objective: Objective
 
-    def _get_best_study_config(self):
+    def _get_best_study_config(self) -> dict[str, Any]:
         metadata: dict[str, Any] = {
             "best_trial_number": self.study.best_trial.number,
             "best_trial_evaluation": self.study.best_value,
@@ -391,7 +391,7 @@ class HpoPipelineResult(Result):
             pipeline_config["training_kwargs"]["num_epochs"] = int(stopped_epoch)
         return {"metadata": metadata, "pipeline": pipeline_config}
 
-    def save_to_directory(self, directory: str | pathlib.Path, **kwargs) -> None:
+    def save_to_directory(self, directory: str | pathlib.Path, **kwargs: Any) -> None:
         """Dump the results of a study to the given directory."""
         directory = normalize_path(directory, mkdir=True)
 
@@ -430,7 +430,7 @@ class HpoPipelineResult(Result):
         best_config_path = best_pipeline_directory / "pipeline_config.json"
         ftp.storbinary(f"STOR {best_config_path}", get_json_bytes_io(self._get_best_study_config()))
 
-    def save_to_s3(self, directory: str, bucket: str, s3=None) -> None:
+    def save_to_s3(self, directory: str, bucket: str, s3: Any = None) -> None:
         """Save all artifacts to the given directory in an S3 Bucket.
 
         :param directory: The directory in the S3 bucket
@@ -489,14 +489,14 @@ class HpoPipelineResult(Result):
         )
 
 
-def hpo_pipeline_from_path(path: str | pathlib.Path, **kwargs) -> HpoPipelineResult:
+def hpo_pipeline_from_path(path: str | pathlib.Path, **kwargs: Any) -> HpoPipelineResult:
     """Run a HPO study from the configuration at the given path."""
     with pathlib.Path(path).open() as file:
         config = json.load(file)
     return hpo_pipeline_from_config(config, **kwargs)
 
 
-def hpo_pipeline_from_config(config: Mapping[str, Any], **kwargs) -> HpoPipelineResult:
+def hpo_pipeline_from_config(config: Mapping[str, Any], **kwargs: Any) -> HpoPipelineResult:
     """Run the HPO pipeline using a properly formatted configuration dictionary."""
     return hpo_pipeline(
         **config["pipeline"],
@@ -743,7 +743,7 @@ def hpo_pipeline(
         study.set_user_attr("lr_scheduler", lr_scheduler_resolver.normalize_cls(lr_scheduler_cls))
         logger.info(f"Using lr_scheduler: {lr_scheduler_cls}")
     # 6. Training Loop
-    training_loop_cls: type[TrainingLoop] = training_loop_resolver.lookup(training_loop)
+    training_loop_cls: type[TrainingLoop[Any]] = training_loop_resolver.lookup(training_loop)
     study.set_user_attr("training_loop", training_loop_cls.get_normalized_name())
     logger.info(f"Using training loop: {training_loop_cls}")
     negative_sampler_cls: type[NegativeSampler] | None

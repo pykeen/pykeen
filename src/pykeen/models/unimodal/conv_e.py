@@ -79,7 +79,7 @@ class ConvE(ERModel[FloatTensor, FloatTensor, tuple[FloatTensor, FloatTensor]]):
         entity_initializer: Hint[Initializer] = xavier_normal_,
         relation_initializer: Hint[Initializer] = xavier_normal_,
         use_inverse_triples: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the model."""
         # ConvE should be trained with inverse triples

@@ -57,7 +57,7 @@ class ERMLP(ERModel[FloatTensor, FloatTensor, FloatTensor]):
         activation_kwargs: OptionalKwargs = None,
         entity_initializer: Hint[Initializer] = nn.init.uniform_,
         relation_initializer: Hint[Initializer] = nn.init.uniform_,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.

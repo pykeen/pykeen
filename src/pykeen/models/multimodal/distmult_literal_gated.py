@@ -56,7 +56,7 @@ class DistMultLiteralGated(LiteralModel):
         triples_factory: TriplesNumericLiteralsFactory,
         embedding_dim: int = 50,
         input_dropout: float = 0.0,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the model.
