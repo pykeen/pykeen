@@ -528,6 +528,10 @@ class TrainingLoop(ABC, Generic[BatchType]):
                     # If the stopper dict has any keys, those are written back to the stopper
                     if stopper_dict:
                         stopper._write_from_summary_dict(**stopper_dict)
+                        # the stopper keeps the best weights in a separate file, which is not part of the checkpoint
+                        if best_epoch_model_file_path is not None:
+                            best_epoch_checkpoint = torch.load(best_epoch_model_file_path, weights_only=False)
+                            stopper._restore_best_model_state_dict(best_epoch_checkpoint["model_state_dict"])
                     else:
                         logger.warning(
                             "the training loop was configured with a stopper but no stopper configuration was "
@@ -760,15 +764,15 @@ class TrainingLoop(ABC, Generic[BatchType]):
             callback.register_callback(TrackerTrainingCallback())
         # Register a callback for the early stopper, if given
         # TODO should mode be passed here?
+        stopper_callback: StopperTrainingCallback | None = None
         if stopper is not None:
-            callback.register_callback(
-                StopperTrainingCallback(
-                    stopper,
-                    triples_factory=triples_factory,
-                    last_best_epoch=last_best_epoch,
-                    best_epoch_model_file_path=best_epoch_model_file_path,
-                )
+            stopper_callback = StopperTrainingCallback(
+                stopper,
+                triples_factory=triples_factory,
+                last_best_epoch=last_best_epoch,
+                best_epoch_model_file_path=best_epoch_model_file_path,
             )
+            callback.register_callback(stopper_callback)
 
         callback.register_training_loop(self)
 
@@ -937,7 +941,12 @@ class TrainingLoop(ABC, Generic[BatchType]):
                 logger.warning(f"The training loop just failed during epoch {epoch} due to error {e!s}.")
                 if checkpoint_on_failure_file_path:
                     # When there wasn't a best epoch the checkpoint path should be None
-                    if last_best_epoch is not None and best_epoch_model_file_path is not None:
+                    # note: last_best_epoch is only set when resuming; the callback tracks the current best epoch
+                    if (
+                        stopper_callback is not None
+                        and stopper_callback.last_best_epoch is not None
+                        and best_epoch_model_file_path is not None
+                    ):
                         best_epoch_model_checkpoint_file_path = best_epoch_model_file_path
                     self._save_state(
                         path=checkpoint_on_failure_file_path,
@@ -964,7 +973,12 @@ class TrainingLoop(ABC, Generic[BatchType]):
                 minutes_since_last_checkpoint = (time.time() - last_checkpoint) // 60
                 if minutes_since_last_checkpoint >= checkpoint_frequency or self._should_stop or epoch == num_epochs:
                     # When there wasn't a best epoch the checkpoint path should be None
-                    if last_best_epoch is not None and best_epoch_model_file_path is not None:
+                    # note: last_best_epoch is only set when resuming; the callback tracks the current best epoch
+                    if (
+                        stopper_callback is not None
+                        and stopper_callback.last_best_epoch is not None
+                        and best_epoch_model_file_path is not None
+                    ):
                         best_epoch_model_checkpoint_file_path = best_epoch_model_file_path
                     self._save_state(
                         path=checkpoint_path,
