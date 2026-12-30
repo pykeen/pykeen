@@ -3,7 +3,7 @@
 import importlib
 import unittest
 from collections.abc import Callable
-from typing import TypeVar
+from typing import ParamSpec, TypeVar
 
 import torch
 
@@ -12,7 +12,8 @@ __all__ = [
     "rand",
 ]
 
-_F = TypeVar("_F", bound=Callable)
+P = ParamSpec("P")
+T = TypeVar("T")
 
 
 def rand(*size: int, generator: torch.Generator, device: torch.device) -> torch.FloatTensor:
@@ -34,7 +35,7 @@ def is_installed(name: str) -> bool:
     return True
 
 
-def needs_packages(*names: str) -> Callable[[_F], _F]:
-    """Decorate a test such that it only runs if the rqeuired package is available."""
+def needs_packages(*names: str) -> Callable[[Callable[P, T]], Callable[P, T]]:
+    """Decorate a test such that it only runs if the required package is available."""
     missing = {name for name in names if not is_installed(name=name)}
     return unittest.skipIf(condition=missing, reason=f"Missing required packages: {sorted(missing)}.")

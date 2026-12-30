@@ -8,7 +8,7 @@ import unittest.mock
 import warnings
 from collections import Counter
 from collections.abc import Collection, Iterable, Mapping, MutableMapping
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Generic
 
 import numpy as np
 import pandas as pd
@@ -22,10 +22,12 @@ from pykeen.datasets import Nations
 from pykeen.evaluation import Evaluator, MetricResults, OGBEvaluator, RankBasedEvaluator, RankBasedMetricResults
 from pykeen.evaluation.classification_evaluator import (
     ClassificationEvaluator,
+    ClassificationMetricKey,
     ClassificationMetricResults,
     _iter_scores,
 )
 from pykeen.evaluation.evaluator import (
+    MetricKeyType,
     _optimal_batch_size_group_id,
     create_dense_positive_mask_,
     create_sparse_positive_filter_,
@@ -332,14 +334,14 @@ def test_macro_finalize_multi_uses_weights() -> None:
     assert np.median(values) == pytest.approx(2 / 11, abs=0.1)
 
 
-class ClassificationEvaluatorTest(cases.EvaluatorTestCase):
+class ClassificationEvaluatorTest(cases.EvaluatorTestCase[ClassificationMetricKey]):
     """Unittest for the ClassificationEvaluator."""
 
     cls = ClassificationEvaluator
 
     def _validate_result(
         self,
-        result: MetricResults,
+        result: MetricResults[ClassificationMetricKey],
         data: dict[str, torch.Tensor],
     ) -> None:
         # Check for correct class
@@ -1352,19 +1354,20 @@ class ClassificationMetricResultsTests(cases.MetricResultTestCase):
         return kwargs
 
 
-class MetricResultMetaTestCase(unittest_templates.MetaTestCase):
+class MetricResultMetaTestCase(unittest_templates.MetaTestCase[MetricResults[MetricKeyType]], Generic[MetricKeyType]):
     """Test for tests for metric results."""
 
-    base_cls = MetricResults
-    base_test = cases.MetricResultTestCase
+
+    base_cls: ClassVar[type[MetricResults[MetricKeyType]]] = MetricResults # type:ignore[type-abstract]
+    base_test: ClassVar[type[cases.MetricResultTestCase[MetricKeyType]]] = cases.MetricResultTestCase
     skip_cls: ClassVar[Collection[type]] = {DummyMetricResults}
 
 
-class EvaluatorMetaTestCase(unittest_templates.MetaTestCase):
+class EvaluatorMetaTestCase(unittest_templates.MetaTestCase[Evaluator[MetricKeyType]], Generic[MetricKeyType]):
     """Test for tests for evaluators."""
 
-    base_cls = Evaluator
-    base_test = cases.EvaluatorTestCase
+    base_cls: ClassVar[type[Evaluator[MetricKeyType]]] = Evaluator# type:ignore[type-abstract]
+    base_test: ClassVar[type[cases.EvaluatorTestCase[MetricKeyType]]] = cases.EvaluatorTestCase
     skip_cls: ClassVar[Collection[type]] = {
         mocks.MockEvaluator,
         DummyEvaluator,

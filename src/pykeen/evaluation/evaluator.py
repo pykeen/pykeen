@@ -57,7 +57,7 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 # TODO: maybe move into separate module?
-MetricKeyType = TypeVar("MetricKeyType", bound=tuple)
+MetricKeyType = TypeVar("MetricKeyType", bound=tuple[Any, ...])
 
 
 class MetricResults(Generic[MetricKeyType]):
@@ -357,7 +357,7 @@ class Evaluator(ABC, Generic[MetricKeyType]):
         targets: Collection[Target],
         tqdm_kwargs: Mapping[str, Any],
         restrict_entities_to: Collection[int] | None = None,
-    ) -> MetricResults:
+    ) -> MetricResults[MetricKeyType]:
         """Evaluate the model on the given device."""
         # Ensure evaluation mode
         model.eval()
@@ -468,14 +468,14 @@ def _optimal_batch_size_group_id(kwargs: Mapping[str, Any]) -> int:
 @torch.inference_mode()
 def evaluate(
     *,
-    evaluator: Evaluator,
+    evaluator: Evaluator[MetricKeyType],
     mapped_triples: MappedTriples,
     batch_size: int,
     slice_size: int,
     progress_bar: tqdm,
     targets: Collection[Target],
-    **kwargs,
-) -> MetricResults:
+    **kwargs: Any,
+) -> MetricResults[MetricKeyType]:
     """Evaluate a model with the given evaluator.
 
     .. note::
@@ -659,7 +659,7 @@ def _evaluate_batch(
     batch: MappedTriples,
     model: Model,
     target: Target,
-    evaluator: Evaluator,
+    evaluator: Evaluator[MetricKeyType],
     slice_size: int | None,
     all_pos_triples: MappedTriples | None,
     relation_filter: BoolTensor | None,
@@ -848,13 +848,8 @@ def normalize_flattened_metric_results(
 
     :returns: the flattened metric results with normalized metric names.
     """
-    # avoid cyclic imports
-    from .rank_based_evaluator import RankBasedMetricResults
-
-    # normalize keys
     if metric_result_cls is None:
-        warnings.warn("Please explicitly provide a metric result class.", category=DeprecationWarning, stacklevel=2)
-        metric_result_cls = RankBasedMetricResults
+        raise ValueError("Please explicitly provide a metric result class.")
     # TODO: find a better way to handle this
     flat_result = flatten_dictionary(result)
     result = {}

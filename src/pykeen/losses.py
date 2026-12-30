@@ -266,7 +266,7 @@ class NoSampleWeightSupportError(RuntimeError):
 
 
 Reduction: TypeAlias = Literal["mean", "sum"]
-ReductionMethod: TypeAlias = Callable
+ReductionMethod: TypeAlias = Callable[[torch.Tensor], torch.Tensor]
 
 _REDUCTION_METHODS: dict[Reduction, ReductionMethod] = {
     "mean": torch.mean,

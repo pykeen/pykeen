@@ -115,7 +115,7 @@ def get_relations(triples: LongTensor) -> set[int]:
 
 def tensor_to_df(
     tensor: LongTensor,
-    **kwargs: torch.Tensor | np.ndarray | Sequence,
+    **kwargs: torch.Tensor | np.ndarray | Sequence[float],
 ) -> pd.DataFrame:
     """Take a tensor of triples and make a pandas dataframe with labels.
 

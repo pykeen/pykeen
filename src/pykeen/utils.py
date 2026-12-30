@@ -1145,7 +1145,7 @@ def complex_normalize(x: torch.Tensor) -> torch.Tensor:
 CONFIGURATION_FILE_FORMATS = {".json", ".yaml", ".yml"}
 
 
-def load_configuration(path: str | pathlib.Path | os.PathLike) -> Mapping[str, Any]:
+def load_configuration(path: str | pathlib.Path | os.PathLike[str]) -> Mapping[str, Any]:
     """Load a configuration from a JSON or YAML file."""
     # ensure pathlib
     path = pathlib.Path(path)
@@ -1213,7 +1213,7 @@ def camel_to_snake(name: str) -> str:
     return camel_to_snake_pattern.sub("_", name).lower()
 
 
-def make_ones_like(prefix: Sequence) -> Sequence[int]:
+def make_ones_like(prefix: Sequence[Any]) -> Sequence[int]:
     """Create a list of ones of same length as the input sequence."""
     return [1 for _ in prefix]
 

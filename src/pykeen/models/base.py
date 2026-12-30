@@ -394,7 +394,7 @@ class Model(nn.Module, ABC):
         """Calculate the number of parameters of the model."""
         return sum(param.numel() for param in self.parameters(recurse=True))
 
-    def save_state(self, path: str | os.PathLike) -> None:
+    def save_state(self, path: str | os.PathLike[str]) -> None:
         """Save the state of the model.
 
         :param path:
@@ -402,7 +402,7 @@ class Model(nn.Module, ABC):
         """
         torch.save(self.state_dict(), path, pickle_protocol=pickle.HIGHEST_PROTOCOL)
 
-    def load_state(self, path: str | os.PathLike) -> None:
+    def load_state(self, path: str | os.PathLike[str]) -> None:
         """Load the state of the model.
 
         :param path:

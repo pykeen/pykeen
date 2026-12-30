@@ -64,7 +64,7 @@ class VisionDataset(torch.utils.data.Dataset):
     def __init__(
         self,
         images: ImageHints,
-        transforms: Sequence | None = None,
+        transforms: Sequence[torch.nn.Module] | None = None,
         root: pathlib.Path | None = None,
     ) -> None:
         """Initialize the dataset.
@@ -118,7 +118,7 @@ class VisualRepresentation(Representation):
         layer_name: str,
         max_id: int | None = None,
         shape: OneOrSequence[int] | None = None,
-        transforms: Sequence | None = None,
+        transforms: Sequence[torch.nn.Module] | None = None,
         encoder_kwargs: OptionalKwargs = None,
         batch_size: int = 32,
         trainable: bool = True,

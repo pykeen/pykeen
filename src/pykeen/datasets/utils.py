@@ -24,7 +24,7 @@ min_triples_option = click.option("--min-triples", type=int)
 
 
 def iter_dataset_classes(
-    regex_name_filter: str | Pattern | None = None,
+    regex_name_filter: str | Pattern[str] | None = None,
     *,
     max_triples: int | None = None,
     min_triples: int | None = None,
@@ -66,7 +66,7 @@ def iter_dataset_classes(
 
 
 def iter_dataset_instances(
-    regex_name_filter: str | Pattern | None = None,
+    regex_name_filter: str | Pattern[str] | None = None,
     *,
     max_triples: int | None = None,
     min_triples: int | None = None,

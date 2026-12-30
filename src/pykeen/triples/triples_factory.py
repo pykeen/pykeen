@@ -967,7 +967,7 @@ class CoreTriplesFactory(KGInfo):
     def tensor_to_df(
         self,
         tensor: LongTensor,
-        **kwargs: torch.Tensor | np.ndarray | Sequence,
+        **kwargs: torch.Tensor | np.ndarray | Sequence[float],
     ) -> pd.DataFrame:
         """Take a tensor of triples and make a pandas dataframe with labels.
 
@@ -1530,7 +1530,7 @@ class TriplesFactory(CoreTriplesFactory):
     def tensor_to_df(  # noqa: D102
         self,
         tensor: LongTensor,
-        **kwargs: torch.Tensor | np.ndarray | Sequence,
+        **kwargs: torch.Tensor | np.ndarray | Sequence[float],
     ) -> pd.DataFrame:
         data = super().tensor_to_df(tensor=tensor, **kwargs)
         old_col = list(data.columns)

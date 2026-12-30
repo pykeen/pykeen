@@ -95,7 +95,7 @@ def evaluate_ogb(
     use_tqdm: bool = True,
     tqdm_kwargs: Mapping[str, Any] | None = None,
     targets: Collection[Target] = (LABEL_HEAD, LABEL_TAIL),
-) -> MetricResults:
+) -> RankBasedMetricResults:
     """Evaluate a model using OGB's evaluator.
 
     :param evaluator: An evaluator

@@ -10,7 +10,7 @@ import unittest
 from abc import ABC, abstractmethod
 from collections import ChainMap, Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, MutableMapping, Sequence
-from typing import Any, ClassVar, TypeVar
+from typing import Any, ClassVar, Generic, TypeVar
 from unittest.case import SkipTest
 from unittest.mock import Mock, patch
 
@@ -43,7 +43,7 @@ from pykeen.datasets.base import LazyDataset
 from pykeen.datasets.ea.combination import GraphPairCombinator
 from pykeen.datasets.mocks import create_inductive_dataset
 from pykeen.datasets.nations import NATIONS_TEST_PATH, NATIONS_TRAIN_PATH
-from pykeen.evaluation import Evaluator, MetricResults, evaluator_resolver
+from pykeen.evaluation import Evaluator, MetricKeyType, MetricResults, evaluator_resolver
 from pykeen.losses import (
     Loss,
     NoSampleWeightSupportError,
@@ -1974,7 +1974,7 @@ class SplitterTestCase(GenericTestCase[Splitter]):
         self._test_split(ratios=(0.8, 0.1), exp_parts=3)
 
 
-class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
+class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator[MetricKeyType]], Generic[MetricKeyType]):
     """A test case for quickly defining common tests for evaluators models."""
 
     # the model
@@ -2045,7 +2045,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
             dense_positive_mask=mask,
         )
         # note: finalizing fails if no scores have been stored
-        result = self.instance.finalize()
+        result: MetricResults[MetricKeyType] = self.instance.finalize()
         assert isinstance(result, MetricResults)
         self._validate_result(result=result, data={"batch": hrt_batch, "scores": scores, "mask": mask})
 
@@ -2084,7 +2084,7 @@ class EvaluatorTestCase(unittest_templates.GenericTestCase[Evaluator]):
             data={"batch": hrt_batch, "scores": scores, "mask": mask},
         )
 
-    def _validate_result(self, result: MetricResults, data: dict[str, torch.Tensor]) -> None:
+    def _validate_result(self, result: MetricResults[MetricKeyType], data: dict[str, torch.Tensor]) -> None:
         logger.warning(f"{self.__class__.__name__} did not overwrite _validate_result.")
 
     def test_pipeline(self) -> None:
@@ -2518,7 +2518,7 @@ class ZRankBasedMetricTestCase(RankBasedMetricTestCase):
         raise unittest.SkipTest("Z-normalized metrics do not work well with the sampling weight interpretation.")
 
 
-class MetricResultTestCase(unittest_templates.GenericTestCase[MetricResults]):
+class MetricResultTestCase(unittest_templates.GenericTestCase[MetricResults[MetricKeyType]], Generic[MetricKeyType]):
     """Test for metric results."""
 
     def test_flat_dict(self) -> None:
