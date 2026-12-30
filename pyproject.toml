@@ -95,7 +95,7 @@ lightning = [
     # cf. https://github.com/Lightning-AI/lightning/pull/14117
     "pytorch_lightning>=1.7.2",
 ]
-biomedicine = ["bioregistry>=0.14.8", "pyobo>=0.14.1"]
+biomedicine = ["bioregistry>=0.14.8", "pyobo>=0.15.1"]
 tests = ["unittest-templates>=0.1.1", "coverage", "pytest", "pytest-xdist"]
 docs = [
     "sphinx>=8.0",
