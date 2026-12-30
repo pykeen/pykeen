@@ -30,10 +30,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Sequence
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from class_resolver import (
-    ClassResolver,
     HintOrType,
     OneOrManyHintOrType,
     OneOrManyOptionalKwargs,
@@ -58,19 +57,8 @@ __all__ = [
     "TypedMessagePassingRepresentation",
 ]
 
-try:
+if TYPE_CHECKING:
     from torch_geometric.nn.conv import MessagePassing
-    from torch_geometric.utils import k_hop_subgraph
-
-    #: A resolver for PyG message passing layers
-    layer_resolver: ClassResolver[MessagePassing] = ClassResolver.from_subclasses(
-        base=MessagePassing,
-        suffix="Conv",
-    )
-except ImportError:
-    MessagePassing = None
-    layer_resolver = None
-    k_hop_subgraph = None
 
 _PYG_INSTALLATION_TEXT = """
 Requires `torch_geometric` to be installed.
@@ -123,7 +111,6 @@ class MessagePassingRepresentation(Representation, ABC):
     edge_index: LongTensor
 
     @update_docstring_with_resolver_keys(
-        ResolverKey("layers", resolver="pykeen.nn.pyg.layer_resolver"),
         ResolverKey("base", resolver="pykeen.nn.representation_resolver"),
         ResolverKey("activations", resolver="class_resolver.contrib.torch.activation_resolver"),
     )
@@ -145,7 +132,8 @@ class MessagePassingRepresentation(Representation, ABC):
 
         :param triples_factory: The factory comprising the training triples used for
             message passing.
-        :param layers: The message passing layer(s) or hints thereof.
+        :param layers: The message passing layer(s) or hints thereof, which are resolved by
+            :data:`class_resolver.contrib.torch_geometric.message_passing_resolver`.
         :param layers_kwargs: Additional keyword-based parameters passed to the layers
             upon instantiation.
         :param base: The base representations for entities, or a hint thereof.
@@ -169,8 +157,10 @@ class MessagePassingRepresentation(Representation, ABC):
             not match (after input normalization).
         """
         # fail if dependencies are missing
-        if MessagePassing is None or layer_resolver is None or k_hop_subgraph is None:
-            raise ImportError(_PYG_INSTALLATION_TEXT)
+        try:
+            from class_resolver.contrib.torch_geometric import message_passing_resolver
+        except ImportError as error:
+            raise ImportError(_PYG_INSTALLATION_TEXT) from error
 
         # avoid cyclic import
         from . import representation_resolver
@@ -191,7 +181,7 @@ class MessagePassingRepresentation(Representation, ABC):
         self.base = base
 
         # initialize layers
-        self.layers = nn.ModuleList(layer_resolver.make_many(layers, layers_kwargs))
+        self.layers = nn.ModuleList(message_passing_resolver.make_many(layers, layers_kwargs))
         self.flow = _extract_flow(self.layers)
 
         # normalize activation
@@ -220,6 +210,8 @@ class MessagePassingRepresentation(Representation, ABC):
 
     def _plain_forward(self, indices: LongTensor | None = None) -> FloatTensor:
         if self.restrict_k_hop and indices is not None:
+            from torch_geometric.utils import k_hop_subgraph
+
             # we can restrict the message passing to the k-hop neighborhood of the desired indices;
             # this does only make sense if we do not request *all* indices
             # k_hop_subgraph returns:

@@ -492,13 +492,16 @@ def prepare_ablation(
         validation data.
     """
     directory = normalize_path(path=directory)
-    datasets = upgrade_to_sequence(datasets)
     use_inverse_triples = upgrade_to_sequence(use_inverse_triples)
     models = upgrade_to_sequence(models)
     losses = upgrade_to_sequence(losses)
     optimizers = upgrade_to_sequence(optimizers)
     training_loops = upgrade_to_sequence(training_loops)
-    regularizers = upgrade_to_sequence(regularizers)
+
+    # upgrade_to_sequence can't express the typing
+    # where it checks all but string sequences, so we ignore
+    datasets = upgrade_to_sequence(datasets)  # type:ignore[arg-type]
+    regularizers = upgrade_to_sequence(regularizers)  # type:ignore[arg-type]
 
     # note: for some reason, mypy does not properly recognize the tuple[T1, T2, T3] notation,
     #  but rather uses tuple[T1 | T2 | T3, ...]
