@@ -12,9 +12,11 @@ import torch
 import torch.nn.functional
 import unittest_templates
 
+import pykeen.models
 import pykeen.nn.modules
 import pykeen.nn.sim
 import pykeen.utils
+from pykeen.datasets import Nations
 from pykeen.nn import quaternion
 from pykeen.typing import LongTensor
 from pykeen.utils import (
@@ -614,6 +616,45 @@ class MultiLinearTuckerInteractionTests(cases.InteractionTestCase):
 
     def _exp_score(self, h: LongTensor, r: LongTensor, t: LongTensor) -> torch.FloatTensor:
         return einsum("ijk,i,j,k", self.instance.core_tensor, h, r, t)
+
+
+class ClampedInteractionTests(unittest.TestCase):
+    """Tests for the clamped interaction adapter."""
+
+    def test_head_tail_indices(self):
+        """Test that the adapter selects the same head and tail representations as its base."""
+        for base, base_kwargs in (
+            (pykeen.nn.modules.CPInteraction, None),
+            (pykeen.nn.modules.MuREInteraction, {"p": 2}),
+            (pykeen.nn.modules.MultiLinearTuckerInteraction, {"head_dim": 3}),
+            # no selection: all entity representations are used for both sides
+            (pykeen.nn.modules.SimplEInteraction, None),
+        ):
+            with self.subTest(base=base.__name__):
+                instance = pykeen.nn.modules.ClampedInteraction(base=base, base_kwargs=base_kwargs, clamp_score=1.0)
+                assert tuple(instance.head_indices) == tuple(instance.base.head_indices)
+                assert tuple(instance.tail_indices) == tuple(instance.base.tail_indices)
+                assert tuple(instance.head_shape) == tuple(instance.base.head_shape)
+                assert tuple(instance.tail_shape) == tuple(instance.base.tail_shape)
+
+    def test_model_with_separate_head_and_tail_representations(self):
+        """Test scoring with a base interaction that uses different representations for heads and tails."""
+        triples_factory = Nations().training
+        model = pykeen.models.ERModel(
+            triples_factory=triples_factory,
+            interaction=pykeen.nn.modules.ClampedInteraction,
+            interaction_kwargs={"base": pykeen.nn.modules.CPInteraction, "clamp_score": 1.0e-03},
+            entity_representations_kwargs=[{"shape": (2, 3)}, {"shape": (2, 3)}],
+            relation_representations_kwargs={"shape": (2, 3)},
+            random_seed=0,
+        )
+        hrt_batch = triples_factory.mapped_triples[:5]
+        scores = model.score_hrt(hrt_batch)
+        head = model.entity_representations[0](hrt_batch[:, 0])
+        relation = model.relation_representations[0](hrt_batch[:, 1])
+        tail = model.entity_representations[1](hrt_batch[:, 2])
+        expected = pykeen.nn.modules.CPInteraction()(head, relation, tail).clamp(min=-1.0e-03, max=1.0e-03)
+        assert torch.allclose(scores, expected.unsqueeze(dim=-1))
 
 
 class InteractionTestsTestCase(unittest_templates.MetaTestCase[pykeen.nn.modules.Interaction]):
