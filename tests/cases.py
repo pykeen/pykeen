@@ -2611,7 +2611,7 @@ class TrainingCallbackTestCase(unittest_templates.GenericTestCase[TrainingCallba
         )
 
 
-class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCombinator], ABC):
+class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCombinator[CoreTriplesFactory]], ABC):
     """Base test for graph pair combination methods."""
 
     def _add_labels(self, tf: CoreTriplesFactory) -> TriplesFactory:
@@ -2688,7 +2688,7 @@ class GraphPairCombinatorTestCase(unittest_templates.GenericTestCase[GraphPairCo
             ],
             columns=[EA_SIDE_LEFT, EA_SIDE_RIGHT],
         )
-        combined_tf = self.instance(left=left_tf, right=right_tf, alignment=test_links)[0]
+        combined_tf: CoreTriplesFactory = self.instance(left=left_tf, right=right_tf, alignment=test_links)[0]
         self._verify_manual(combined_tf=combined_tf)
 
     @abstractmethod

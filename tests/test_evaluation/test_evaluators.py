@@ -1357,8 +1357,7 @@ class ClassificationMetricResultsTests(cases.MetricResultTestCase):
 class MetricResultMetaTestCase(unittest_templates.MetaTestCase[MetricResults[MetricKeyType]], Generic[MetricKeyType]):
     """Test for tests for metric results."""
 
-
-    base_cls: ClassVar[type[MetricResults[MetricKeyType]]] = MetricResults # type:ignore[type-abstract]
+    base_cls: ClassVar[type[MetricResults[MetricKeyType]]] = MetricResults  # type:ignore[type-abstract]
     base_test: ClassVar[type[cases.MetricResultTestCase[MetricKeyType]]] = cases.MetricResultTestCase
     skip_cls: ClassVar[Collection[type]] = {DummyMetricResults}
 
@@ -1366,7 +1365,7 @@ class MetricResultMetaTestCase(unittest_templates.MetaTestCase[MetricResults[Met
 class EvaluatorMetaTestCase(unittest_templates.MetaTestCase[Evaluator[MetricKeyType]], Generic[MetricKeyType]):
     """Test for tests for evaluators."""
 
-    base_cls: ClassVar[type[Evaluator[MetricKeyType]]] = Evaluator# type:ignore[type-abstract]
+    base_cls: ClassVar[type[Evaluator[MetricKeyType]]] = Evaluator  # type:ignore[type-abstract]
     base_test: ClassVar[type[cases.EvaluatorTestCase[MetricKeyType]]] = cases.EvaluatorTestCase
     skip_cls: ClassVar[Collection[type]] = {
         mocks.MockEvaluator,

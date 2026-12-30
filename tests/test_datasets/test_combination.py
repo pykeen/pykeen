@@ -1,10 +1,13 @@
 """Tests for graph combination methods."""
 
+from typing import ClassVar
+
 import torch
 import unittest_templates
 
 import pykeen.datasets.ea.combination
 import pykeen.triples.generation
+from pykeen.datasets.ea.combination import GraphPairCombinator
 from pykeen.triples import CoreTriplesFactory, TriplesFactory
 from pykeen.utils import triple_tensor_to_set
 from tests import cases
@@ -13,7 +16,9 @@ from tests import cases
 class DisjointGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
     """Tests for disjoint graph combination."""
 
-    cls = pykeen.datasets.ea.combination.DisjointGraphPairCombinator
+    cls: ClassVar[type[pykeen.datasets.ea.combination.DisjointGraphPairCombinator[CoreTriplesFactory]]] = (
+        pykeen.datasets.ea.combination.DisjointGraphPairCombinator
+    )
 
     def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
@@ -37,8 +42,10 @@ class DisjointGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
 class ExtraRelationGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
     """Tests for extra relation graph combination."""
 
-    cls = pykeen.datasets.ea.combination.ExtraRelationGraphPairCombinator
-    same_as_rel_name = cls.ALIGNMENT_RELATION_NAME
+    cls: ClassVar[type[pykeen.datasets.ea.combination.ExtraRelationGraphPairCombinator[CoreTriplesFactory]]] = (
+        pykeen.datasets.ea.combination.ExtraRelationGraphPairCombinator
+    )
+    same_as_rel_name: ClassVar[str] = cls.ALIGNMENT_RELATION_NAME
 
     def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         assert isinstance(combined_tf, TriplesFactory)
@@ -70,7 +77,9 @@ class ExtraRelationGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase
 class CollapseGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
     """Tests for collapse graph combination."""
 
-    cls = pykeen.datasets.ea.combination.CollapseGraphPairCombinator
+    cls: ClassVar[type[pykeen.datasets.ea.combination.CollapseGraphPairCombinator[CoreTriplesFactory]]] = (
+        pykeen.datasets.ea.combination.CollapseGraphPairCombinator
+    )
 
     def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
@@ -92,7 +101,9 @@ class CollapseGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
 class SwapGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
     """Tests for swap graph combination."""
 
-    cls = pykeen.datasets.ea.combination.SwapGraphPairCombinator
+    cls: ClassVar[type[pykeen.datasets.ea.combination.SwapGraphPairCombinator[CoreTriplesFactory]]] = (
+        pykeen.datasets.ea.combination.SwapGraphPairCombinator
+    )
 
     def _verify_manual(self, combined_tf: CoreTriplesFactory) -> None:
         # assumes deterministic entity to id mapping
@@ -124,13 +135,11 @@ class SwapGraphPairCombinatorTestCase(cases.GraphPairCombinatorTestCase):
         assert expected_triples == triple_tensor_to_set(combined_tf.mapped_triples)
 
 
-class GraphPairCombinatorMetaTestCase(
-    unittest_templates.MetaTestCase[pykeen.datasets.ea.combination.GraphPairCombinator]
-):
+class GraphPairCombinatorMetaTestCase(unittest_templates.MetaTestCase[GraphPairCombinator]):
     """Test for tests for graph combination methods."""
 
-    base_cls = pykeen.datasets.ea.combination.GraphPairCombinator
-    base_test = cases.GraphPairCombinatorTestCase
+    base_cls: ClassVar[type[GraphPairCombinator[CoreTriplesFactory]]] = GraphPairCombinator  # type:ignore[type-abstract]
+    base_test: ClassVar[type[cases.GraphPairCombinatorTestCase]] = cases.GraphPairCombinatorTestCase  # type:ignore[type-abstract]
 
 
 def test_cat_shift_triples() -> None:
