@@ -197,6 +197,7 @@ class SLCWALitModule(LitModule):
             start=None,
             stop=None,
         )
+        loss = loss + self.model.collect_regularization_term()
         self.log(f"{prefix}_loss", loss)
         return loss
 
@@ -243,6 +244,7 @@ class LCWALitModule(LitModule):
             stop=None,
             slice_size=None,
         )
+        loss = loss + self.model.collect_regularization_term()
         self.log(f"{prefix}_loss", loss)
         return loss
 

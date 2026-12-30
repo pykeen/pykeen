@@ -1034,15 +1034,18 @@ class TrainingLoop(ABC, Generic[BatchType]):
             label_smoothing=label_smoothing,
             slice_size=slice_size,
         )
+        regularization_term = self.model.collect_regularization_term()
 
         # raise error when non-finite loss occurs (NaN, +/-inf)
-        if not torch.isfinite(loss):
+        if not torch.isfinite(loss + regularization_term):
             raise NonFiniteLossError("Loss is non-finite.")
 
-        # correction for loss reduction
+        # correction for sub-batching: the regularization term is computed once per sub-batch, and thus always needs
+        # to be re-weighted, whereas the loss only needs re-weighting when it is averaged over the sub-batch
+        sub_batch_fraction = (stop - start) / current_batch_size
         if self.model.loss.reduction == "mean":
-            this_sub_batch_size = stop - start
-            loss *= this_sub_batch_size / current_batch_size
+            loss = loss * sub_batch_fraction
+        loss = loss + sub_batch_fraction * regularization_term
 
         # backward pass
         if backward:
@@ -1069,7 +1072,11 @@ class TrainingLoop(ABC, Generic[BatchType]):
         label_smoothing: float = 0.0,
         slice_size: int | None = None,
     ) -> FloatTensor:
-        """Process a single batch and returns the loss."""
+        """Process a single batch and return the loss, without the model's regularization term.
+
+        The regularization term is collected and added in :meth:`_forward_pass`, since it has to be weighted
+        differently from the loss when the batch is split into sub-batches.
+        """
         raise NotImplementedError
 
     @_restore_state_after_probing
