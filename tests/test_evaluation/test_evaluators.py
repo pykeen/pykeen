@@ -73,7 +73,7 @@ from tests.utils import needs_packages
 
 
 @pytest.mark.parametrize(("estimator", "ci"), [(np.mean, 60), ("mean", "std"), (np.mean, np.var)])
-def test_summarize_values(estimator, ci):
+def test_summarize_values(estimator, ci) -> None:
     """Test value summarization."""
     gen = np.random.default_rng(seed=42)
     vs = gen.random(size=(17,)).tolist()
@@ -764,7 +764,7 @@ class TestEvaluationRestoresDevice(unittest.TestCase):
 
         self.model.to = _to
 
-    def _evaluate(self, device: torch.device, fail_on: torch.device | None = None):
+    def _evaluate(self, device: torch.device, fail_on: torch.device | None = None) -> None:
         """Evaluate, optionally raising a memory error whenever evaluating on the given device."""
 
         def _patched(evaluator, model, device, **kwargs):

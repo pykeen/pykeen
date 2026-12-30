@@ -35,7 +35,6 @@ __all__ = [
     "DeterministicCleaner",
     "RandomizedCleaner",
     "Splitter",
-    "TripleCoverageError",
     "cleaner_resolver",
     "get_absolute_split_sizes",
     "normalize_ratios",
@@ -136,23 +135,6 @@ def _get_cover_deterministic(triples: MappedTriples) -> BoolTensor:
     seed_mask = torch.zeros(num_triples, dtype=torch.bool)
     seed_mask[list(chosen)] = True
     return seed_mask
-
-
-class TripleCoverageError(RuntimeError):
-    """An exception thrown when not all entities/relations are covered by triples."""
-
-    def __init__(self, arr, name: str = "ids"):
-        """Initialize the error.
-
-        :param arr: shape: (num_indices,) the array of covering triple IDs
-        :param name: the name to use for creating the error message
-        """
-        r = sorted((arr < 0).nonzero(as_tuple=False))
-        super().__init__(
-            f"Could not cover the following {name} from the provided triples: {r}. One possible reason is that you are"
-            f" working with triples from a non-compact ID mapping, i.e. where the IDs do not span the full range of "
-            f"[0, ..., num_ids - 1]",
-        )
 
 
 def normalize_ratios(

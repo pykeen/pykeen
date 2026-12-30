@@ -47,7 +47,7 @@ def _get_ratios(*triples_factories: CoreTriplesFactory) -> Sequence[float]:
 
 @click.command()
 @click.option("--trails", type=int, default=15, show_default=True)
-def _main(trials):
+def _main(trials: int) -> None:
     import itertools as itt
 
     import numpy as np

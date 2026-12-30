@@ -69,7 +69,7 @@ class Decomposition(nn.Module, ExtraReprMixin, ABC):
         num_relations: int,
         input_dim: int = 32,
         output_dim: int | None = None,
-    ):
+    ) -> None:
         """Initialize the layer.
 
         :param num_relations: >0
@@ -192,7 +192,7 @@ class BasesDecomposition(Decomposition):
         https://github.com/thiviyanT/torch-rgcn/blob/267faffd09a441d902c483a8c130410c72910e90/torch_rgcn/layers.py#L450-L565
     """
 
-    def __init__(self, num_bases: int | None = None, **kwargs):
+    def __init__(self, num_bases: int | None = None, **kwargs: Any) -> None:
         """
         Initialize the bases decomposition.
 
@@ -294,7 +294,7 @@ class BlockDecomposition(Decomposition):
         https://github.com/thiviyanT/torch-rgcn/blob/267faffd09a441d902c483a8c130410c72910e90/torch_rgcn/layers.py#L450-L565
     """
 
-    def __init__(self, num_blocks: int | None = None, **kwargs):
+    def __init__(self, num_blocks: int | None = None, **kwargs: Any) -> None:
         """
         Initialize the layer.
 
@@ -414,7 +414,7 @@ class RGCNLayer(nn.Module):
         self_loop_dropout: float = 0.2,
         decomposition: Hint[Decomposition] = None,
         decomposition_kwargs: Mapping[str, Any] | None = None,
-    ):
+    ) -> None:
         """
         Initialize the layer.
 
@@ -561,8 +561,8 @@ class RGCNRepresentation(Representation):
         decomposition: Hint[Decomposition] = None,
         decomposition_kwargs: Mapping[str, Any] | None = None,
         cache: bool = True,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Instantiate the R-GCN encoder.
 
         :param triples_factory:

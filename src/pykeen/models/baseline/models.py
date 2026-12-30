@@ -20,7 +20,7 @@ __all__ = [
 class EvaluationOnlyModel(Model):
     """A model which only implements the methods used for evaluation."""
 
-    def __init__(self, triples_factory: CoreTriplesFactory):
+    def __init__(self, triples_factory: CoreTriplesFactory) -> None:
         """Non-parametric models take a minimal set of arguments.
 
         :param triples_factory: The training triples factory is used to assign the number of entities, relations,

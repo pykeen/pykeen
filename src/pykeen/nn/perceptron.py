@@ -55,7 +55,7 @@ class ConcatMLP(TwoLayerMLP):
         dropout: float = 0.1,
         ratio: int | float = 2,
         flatten_dims: int = 2,
-    ):
+    ) -> None:
         """Initialize the module.
 
         :param input_dim: the input dimension

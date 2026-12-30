@@ -173,7 +173,7 @@ class TrackerTrainingCallback(TrainingCallback):
 class GradientNormClippingTrainingCallback(TrainingCallback):
     """A callback for gradient clipping before stepping the optimizer with :func:`torch.nn.utils.clip_grad_norm_`."""
 
-    def __init__(self, max_norm: float, norm_type: float | None = None):
+    def __init__(self, max_norm: float, norm_type: float | None = None) -> None:
         """Initialize the callback.
 
         :param max_norm: The maximum gradient norm for use with gradient clipping.
@@ -196,7 +196,7 @@ class GradientNormClippingTrainingCallback(TrainingCallback):
 class GradientAbsClippingTrainingCallback(TrainingCallback):
     """A callback for gradient clipping before stepping the optimizer with :func:`torch.nn.utils.clip_grad_value_`."""
 
-    def __init__(self, clip_value: float):
+    def __init__(self, clip_value: float) -> None:
         """Initialize the callback.
 
         :param clip_value: The maximum absolute value in gradients, cf.
@@ -247,7 +247,7 @@ class EvaluationTrainingCallback(TrainingCallback):
         evaluator_kwargs: OptionalKwargs = None,
         prefix: str | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the callback.
 
         :param evaluation_triples: the triples on which to evaluate
@@ -290,7 +290,7 @@ class EvaluationLoopTrainingCallback(TrainingCallback):
         evaluator_kwargs: OptionalKwargs = None,
         additional_filter_triples: AdditionalFilterTriplesHint = None,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the callback.
 
         :param factory: the triples factory comprising the evaluation triples
@@ -345,7 +345,7 @@ class StopperTrainingCallback(TrainingCallback):
         triples_factory: CoreTriplesFactory,
         last_best_epoch: int | None = None,
         best_epoch_model_file_path: pathlib.Path | None,
-    ):
+    ) -> None:
         """Initialize the callback.
 
         :param stopper: the stopper
@@ -377,7 +377,7 @@ class OptimizerTrainingCallback(TrainingCallback):
     """Use optimizer to update parameters."""
 
     # TODO: we may want to separate TrainingCallback from pre-step callbacks in the future
-    def __init__(self, pre_step_callbacks: Sequence[TrainingCallback] | None = None):
+    def __init__(self, pre_step_callbacks: Sequence[TrainingCallback] | None = None) -> None:
         """Initialize the callback.
 
         :param pre_step_callbacks: callbacks to apply before making the step, e.g., for
@@ -487,7 +487,7 @@ class EvaluationLossTrainingCallback(TrainingCallback):
         label_smoothing: float = 0.0,
         data_loader_kwargs: Mapping[str, Any] | None = None,
         prefix: str = "validation",
-    ):
+    ) -> None:
         """Initialize the callback.
 
         :param triples_factory: the evaluation triples factory
@@ -620,7 +620,7 @@ class CheckpointTrainingCallback(TrainingCallback):
         keeper_kwargs: OptionalKwargs = None,
         root: pathlib.Path | str | None = None,
         name_template: str = "checkpoint_{epoch:07d}.pt",
-    ):
+    ) -> None:
         """Create callback.
 
         :param schedule: a selection of the checkpoint schedule, cf.

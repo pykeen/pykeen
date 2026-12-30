@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 class OGBEvaluator(SampledRankBasedEvaluator):
     """A sampled, rank-based evaluator that applies a custom OGB evaluation."""
 
-    def __init__(self, filtered: bool = False, **kwargs):  # noqa:D107
+    def __init__(self, filtered: bool = False, **kwargs: Any) -> None:  # noqa:D107
         if filtered:
             raise ValueError(
                 "OGB evaluator is already filtered, but not dynamically like other evaluators because "

@@ -48,7 +48,7 @@ class FileResultTracker(ResultTracker):
         self,
         path: str | pathlib.Path | None = None,
         name: str | None = None,
-    ):
+    ) -> None:
         """Initialize the tracker.
 
         :param path: The path of the log file.
@@ -85,7 +85,7 @@ class CSVResultTracker(FileResultTracker):
         path: str | pathlib.Path | None = None,
         name: str | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the tracker.
 
         :param path: The path of the log file.

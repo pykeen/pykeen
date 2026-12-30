@@ -619,7 +619,7 @@ class InteractionTestCase(
         )
         return unpack_singletons(*result)
 
-    def _check_scores(self, scores: torch.FloatTensor, exp_shape: tuple[int, ...]):
+    def _check_scores(self, scores: torch.FloatTensor, exp_shape: tuple[int, ...]) -> None:
         """Check shape, dtype and gradients of scores."""
         assert torch.is_tensor(scores)
         assert scores.dtype == torch.float32
@@ -628,7 +628,7 @@ class InteractionTestCase(
         assert scores.requires_grad
         self._additional_score_checks(scores)
 
-    def _additional_score_checks(self, scores):
+    def _additional_score_checks(self, scores) -> None:
         """Additional checks for scores."""
 
     @property
@@ -977,7 +977,7 @@ class RegularizerTestCase(GenericTestCase[Regularizer]):
         # Check if regularization term is reset
         assert self.instance.term == 0.0
 
-    def _check_reset(self, instance: Regularizer | None = None):
+    def _check_reset(self, instance: Regularizer | None = None) -> None:
         """Verify that the regularizer is in reset state."""
         if instance is None:
             instance = self.instance
@@ -1611,7 +1611,7 @@ class RepresentationTestCase(GenericTestCase[Representation]):
         kwargs.update({"max_id": self.max_id})
         return kwargs
 
-    def _check_result(self, x: torch.FloatTensor, prefix_shape: tuple[int, ...]):
+    def _check_result(self, x: torch.FloatTensor, prefix_shape: tuple[int, ...]) -> None:
         """Check the result."""
         # check type
         assert torch.is_tensor(x)

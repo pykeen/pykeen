@@ -263,7 +263,7 @@ class WeightedTests(unittest.TestCase):
         generator = np.random.default_rng()
         self.array = generator.random(size=(10,))
 
-    def _test_equal_weights(self, func: Callable[[np.ndarray, np.ndarray | None], np.ndarray | np.floating]):
+    def _test_equal_weights(self, func: Callable[[np.ndarray, np.ndarray | None], np.ndarray | np.floating]) -> None:
         """Verify that equal weights lead to unweighted results."""
         weights = np.full_like(self.array, fill_value=2.0)
         assert func(self.array, None).item() == pytest.approx(func(self.array, weights).item())

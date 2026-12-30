@@ -15,12 +15,13 @@ import numpy as np
 import pytest
 import torch
 
-from pykeen.datasets import Hetionet, Nations, SingleTabbedDataset
+from pykeen.datasets import Hetionet, Nations, SingleTabbedDataset, SplittingLazyDataset
 from pykeen.datasets.nations import NATIONS_TRAIN_PATH
 from pykeen.triples import CoreTriplesFactory, TriplesFactory, TriplesNumericLiteralsFactory, generation
 from pykeen.triples.splitting import splitter_resolver
 from pykeen.triples.triples_factory import (
     INVERSE_SUFFIX,
+    AnyTriples,
     InvalidMappedTriplesShapeError,
     Labeling,
     _map_triples_elements_to_ids,
@@ -373,28 +374,32 @@ class TestSplit(unittest.TestCase):
         """Test that splitting a single-file dataset with a fixed random state is reproducible."""
 
         class MockSingleTabbedDataset(SingleTabbedDataset):
-            def __init__(self, random_state=0, **kwargs):
+            def __init__(self, random_state: int = 0, **kwargs: Any) -> None:
                 super().__init__(url=NATIONS_TRAIN_PATH.as_uri(), random_state=random_state, **kwargs)
 
-        dataset_classes: list[type[SingleTabbedDataset]] = [MockSingleTabbedDataset]
+        dataset_classes: list[type[SplittingLazyDataset]] = [MockSingleTabbedDataset]
         hetionet_path = Hetionet(eager=False)._get_path()
         if hetionet_path is not None and hetionet_path.is_file():
             dataset_classes.append(Hetionet)
 
         for cls in dataset_classes:
             with self.subTest(name=cls.__name__):
-                self._test_random_dataset(cls)
+                ds1 = cls(random_state=0)
+                ds2 = cls(random_state=0)
+                if ds1.validation is None or ds2.validation is None:
+                    self.fail(msg=f"missing validation for {cls.__name__}")
+                self._compare_factories(
+                    (ds1.training, ds1.testing, ds1.validation),
+                    (ds2.training, ds2.testing, ds2.validation),
+                    msg=f"Failed on {ds1.__class__.__name__}",
+                )
 
-    def _test_random_dataset(self, cls) -> None:
-        ds1 = cls(random_state=0)
-        ds2 = cls(random_state=0)
-        self._compare_factories(
-            (ds1.training, ds1.testing, ds1.validation),
-            (ds2.training, ds2.testing, ds2.validation),
-            msg=f"Failed on {ds1.__class__.__name__}",
-        )
-
-    def _compare_factories(self, factories_1, factories_2, msg: str | None = None) -> None:
+    def _compare_factories(
+        self,
+        factories_1: Iterable[CoreTriplesFactory],
+        factories_2: Iterable[CoreTriplesFactory],
+        msg: str | None = None,
+    ) -> None:
         for factory_1, factory_2 in zip(factories_1, factories_2, strict=False):
             triples_1 = factory_1.mapped_triples
             triples_2 = factory_2.mapped_triples
@@ -606,7 +611,7 @@ class TestUtils(unittest.TestCase):
                 assert "num_relations" not in tf2.__dict__
                 assert key not in tf2.__dict__
 
-    def assert_binary_io(self, tf, tf_cls) -> None:
+    def assert_binary_io(self, tf: CoreTriplesFactory, tf_cls: type[CoreTriplesFactory]) -> None:
         """Check the triples factory can be written and reloaded properly."""
         assert isinstance(tf, tf_cls)
         with tempfile.TemporaryDirectory() as directory:
@@ -618,11 +623,11 @@ class TestUtils(unittest.TestCase):
             # check for equality
             self.assert_tf_equal(tf, tf2)
 
-    def assert_tf_equal(self, tf1, tf2) -> None:
+    def assert_tf_equal(self, tf1: CoreTriplesFactory, tf2: CoreTriplesFactory) -> None:
         """Check two triples factories have all of the same stuff."""
         # TODO: this could be (Core)TriplesFactory.__equal__
         assert type(tf1) is type(tf2)
-        if isinstance(tf1, TriplesFactory):
+        if isinstance(tf1, TriplesFactory) and isinstance(tf2, TriplesFactory):
             assert tf1.entity_labeling == tf2.entity_labeling
             assert tf1.relation_labeling == tf2.relation_labeling
         assert tf1.metadata == tf2.metadata
@@ -650,7 +655,7 @@ class TestUtils(unittest.TestCase):
         (torch.bool, (11, 3), does_not_raise()),
     ],
 )
-def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int, ...], expectation) -> None:
+def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int, ...], expectation: Any) -> None:
     """Test error handling in init method of CoreTriplesFactory."""
     max_id_upper_bound = 33
     with expectation:
@@ -661,7 +666,7 @@ def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int
         )
 
 
-def _iter_get_mapped_triples_inputs() -> Iterable[tuple[Any, Mapping[str, Any]]]:
+def _iter_get_mapped_triples_inputs() -> Iterable[tuple[AnyTriples | None, Mapping[str, Any]]]:
     """Iterate valid test inputs for get_mapped_triples."""
     factory = Nations().training
     # >>> positional argument
@@ -685,7 +690,7 @@ def _iter_get_mapped_triples_inputs() -> Iterable[tuple[Any, Mapping[str, Any]]]
 
 
 @pytest.mark.parametrize(("x", "inputs"), list(_iter_get_mapped_triples_inputs()))
-def test_get_mapped_triples(x, inputs: Mapping[str, Any]) -> None:
+def test_get_mapped_triples(x: AnyTriples | None, inputs: Mapping[str, Any]) -> None:
     """Test get_mapped_triples."""
     mapped_triples = get_mapped_triples(x, **inputs)
     assert torch.is_tensor(mapped_triples)

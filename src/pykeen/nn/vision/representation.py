@@ -38,7 +38,7 @@ __all__ = [
 ]
 
 
-def _ensure_vision(instance: object, module: Any | None):
+def _ensure_vision(instance: object, module: Any | None) -> None:
     if module is None:
         raise ImportError(
             f"{instance.__class__.__name__} requires `torchvision` and `pillow` to be installed. Install them with "
@@ -123,7 +123,7 @@ class VisualRepresentation(Representation):
         batch_size: int = 32,
         trainable: bool = True,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the representations.
 
         :param images: The images, either as tensors, or paths to image files.
@@ -228,7 +228,7 @@ class WikidataVisualRepresentation(BackfillRepresentation):
         image_kwargs: OptionalKwargs = None,
         cache: WikidataImageCache | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the representation.
 
         :param wikidata_ids: The Wikidata IDs.

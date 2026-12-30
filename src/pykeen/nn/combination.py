@@ -159,7 +159,7 @@ class ComplexSeparatedCombination(Combination):
         combination_kwargs: OptionalKwargs = None,
         imag_combination: HintOrType[Combination] = None,
         imag_combination_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """Initialize the combination.
 
         .. note::

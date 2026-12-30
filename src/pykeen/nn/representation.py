@@ -167,7 +167,7 @@ class Representation(nn.Module, ExtraReprMixin, ABC):
         regularizer_kwargs: OptionalKwargs = None,
         dropout: float | None = None,
         unique: bool | None = None,
-    ):
+    ) -> None:
         """Initialize the representation module.
 
         :param max_id:
@@ -287,7 +287,7 @@ class SubsetRepresentation(Representation):
         base: HintOrType[Representation] = None,
         base_kwargs: OptionalKwargs = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representations.
 
@@ -374,7 +374,7 @@ class Embedding(Representation):
         trainable: bool = True,
         dtype: torch.dtype | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """Instantiate an embedding with extended functionality.
 
         :param max_id: >0
@@ -538,7 +538,7 @@ class LowRankRepresentation(Representation):
         weight: HintOrType[Representation] = None,
         weight_kwargs: OptionalKwargs = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representations.
 
@@ -703,7 +703,7 @@ class CompGCNLayer(nn.Module):
         activation_kwargs: Mapping[str, Any] | None = None,
         edge_weighting: HintType[EdgeWeighting] = SymmetricEdgeWeighting,
         edge_weighting_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """
         Initialize the module.
 
@@ -951,7 +951,7 @@ class CombinedCompGCNRepresentations(nn.Module):
         dims: int | Sequence[int] | None = None,
         layer_kwargs: Mapping[str, Any] | None = None,
         relation_inverter: HintOrType[RelationInverter] = None,
-    ):
+    ) -> None:
         """
         Initialize the combined entity and relation representation module.
 
@@ -1105,7 +1105,7 @@ class SingleCompGCNRepresentation(Representation):
         position: Literal["entity", "relation"] = "entity",
         shape: OneOrSequence[int] | None = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the module.
 
@@ -1186,7 +1186,7 @@ class TextRepresentation(Representation):
         encoder_kwargs: OptionalKwargs = None,
         missing_action: Literal["blank", "error"] = "error",
         **kwargs: Any,
-    ):
+    ) -> None:
         """
         Initialize the representation.
 
@@ -1320,7 +1320,7 @@ class CombinedRepresentation(Representation):
         combination: HintOrType[Combination] = None,
         combination_kwargs: OptionalKwargs = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representation.
 
@@ -1420,7 +1420,7 @@ class CachedTextRepresentation(TextRepresentation):
 
     cache_cls: ClassVar[type[TextCache]]
 
-    def __init__(self, identifiers: Sequence[str], cache: TextCache | None = None, **kwargs):
+    def __init__(self, identifiers: Sequence[str], cache: TextCache | None = None, **kwargs) -> None:
         """
         Initialize the representation.
 
@@ -1521,7 +1521,7 @@ class PartitionRepresentation(Representation):
         bases: OneOrSequence[HintOrType[Representation]] = None,
         bases_kwargs: OneOrSequence[OptionalKwargs] = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representation.
 
@@ -1763,7 +1763,7 @@ class BackfillRepresentation(MultiBackfillRepresentation):
         backfill: HintOrType[Representation] = None,
         backfill_kwargs: OptionalKwargs = None,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the representation.
 
         :param max_id:
@@ -1823,7 +1823,7 @@ class TransformedRepresentation(Representation):
         base: HintOrType[Representation] = None,
         base_kwargs: OptionalKwargs = None,
         **kwargs,
-    ):
+    ) -> None:
         """
         Initialize the representation.
 

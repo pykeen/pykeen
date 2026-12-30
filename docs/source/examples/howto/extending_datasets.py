@@ -11,7 +11,7 @@ VALID_URL = "https://raw.githubusercontent.com/ZhenfengLei/KGDatasets/master/DBp
 class DBpedia50(UnpackedRemoteDataset):
     """A subset of DBpedia."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs) -> None:
         """Initialize the dataset."""
         super().__init__(
             training_url=TRAIN_URL,
@@ -30,6 +30,6 @@ URL = "https://github.com/hetio/hetionet/raw/master/hetnet/tsv/hetionet-v1.0-edg
 class Hetionet(SingleTabbedDataset):
     """The Hetionet biomedical knowledge graph."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs) -> None:
         """Initialize the dataset."""
         super().__init__(url=URL, **kwargs)

@@ -108,8 +108,8 @@ class RGCN(ERModel[FloatTensor, RelationRepresentation, FloatTensor]):
         decomposition_kwargs: Mapping[str, Any] | None = None,
         regularizer: Hint[Regularizer] = None,
         regularizer_kwargs: Mapping[str, Any] | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """
         Initialize the model.
 

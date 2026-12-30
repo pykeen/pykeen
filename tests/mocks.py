@@ -19,7 +19,7 @@ __all__ = [
 class CustomRepresentation(Representation):
     """A custom representation module with minimal implementation."""
 
-    def __init__(self, num_entities: int, shape: tuple[int, ...] = (2,)):  # noqa:D107
+    def __init__(self, num_entities: int, shape: tuple[int, ...] = (2,)) -> None:  # noqa:D107
         super().__init__(max_id=num_entities, shape=shape)
         self.x = nn.Parameter(torch.rand(*shape))
 
@@ -67,5 +67,5 @@ class MockEvaluator(Evaluator[RankBasedMetricKey]):
         data: dict[RankBasedMetricKey, float] = {**result.data, self.key: next(self.values_iter)}
         return RankBasedMetricResults(data=cast(Mapping[RankBasedMetricKey | str, float], data))
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"{self.__class__.__name__}(values={self.values})"

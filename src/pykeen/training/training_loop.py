@@ -97,7 +97,7 @@ class NoTrainingBatchError(RuntimeError):
 class SubBatchingNotSupportedError(NotImplementedError):
     """An exception raised when sub batching is not implemented."""
 
-    def __init__(self, model: Model):
+    def __init__(self, model: Model) -> None:
         """Initialize the error.
 
         :param model: the unsupported model
@@ -105,7 +105,7 @@ class SubBatchingNotSupportedError(NotImplementedError):
         super().__init__(model)
         self.model = model
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"No sub-batching support for {self.model.__class__.__name__} due to modules "
             f"{get_batchnorm_modules(self.model)}."

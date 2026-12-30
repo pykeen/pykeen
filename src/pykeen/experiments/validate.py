@@ -79,7 +79,7 @@ def get_configuration_errors(path: str | pathlib.Path) -> list[str]:  # noqa: C9
 
     errors = []
 
-    def _check( # noqa:C901
+    def _check(  # noqa:C901
         test_dict: dict[str, str],
         key: str,
         choices: dict[str, type[X]],

@@ -166,7 +166,7 @@ class LpRegularizer(Regularizer):
         normalize: bool = False,
         p: float = 2.0,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the regularizer.
 
         :param weight: The relative weight of the regularization
@@ -206,7 +206,7 @@ class PowerSumRegularizer(Regularizer):
         normalize: bool = False,
         p: float = 2.0,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the regularizer.
 
         :param weight: The relative weight of the regularization
@@ -246,7 +246,7 @@ class NormLimitRegularizer(Regularizer):
         power_norm: bool = True,
         max_norm: float = 1.0,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the regularizer.
 
         :param weight: The relative weight of the regularization
@@ -287,7 +287,7 @@ class OrthogonalityRegularizer(Regularizer):
         apply_only_once: bool = True,
         epsilon: float = 1e-5,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the regularizer.
 
         :param weight: The relative weight of the regularization
@@ -330,7 +330,7 @@ class CombinedRegularizer(Regularizer):
         regularizers: Iterable[Regularizer],
         total_weight: float = 1.0,
         **kwargs,
-    ):
+    ) -> None:
         """Initialize the regularizer.
 
         :param regularizers: the base regularizers

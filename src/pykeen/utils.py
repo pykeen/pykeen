@@ -278,7 +278,7 @@ def clamp_norm(
 class compose(Generic[X]):  # noqa:N801
     """A class representing the composition of several functions."""
 
-    def __init__(self, *operations: Callable[[X], X], name: str):
+    def __init__(self, *operations: Callable[[X], X], name: str) -> None:
         """Initialize the composition with a sequence of operations.
 
         :param operations: unary operations that will be applied in succession
@@ -1066,7 +1066,7 @@ def get_expected_norm(
 class Bias(nn.Module):
     """A module wrapper for adding a bias."""
 
-    def __init__(self, dim: int):
+    def __init__(self, dim: int) -> None:
         """Initialize the module.
 
         :param dim: >0

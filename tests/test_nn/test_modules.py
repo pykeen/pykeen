@@ -506,7 +506,7 @@ class MuRETests(cases.TranslationalInteractionTests):
         s = -s
         return s + b_h + b_t
 
-    def _additional_score_checks(self, scores):
+    def _additional_score_checks(self, scores) -> None:
         # Since MuRE has offsets, the scores do not need to negative
         pass
 

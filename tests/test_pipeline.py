@@ -4,7 +4,7 @@ import itertools
 import pathlib
 import tempfile
 import unittest
-from typing import ClassVar
+from typing import Any, ClassVar
 from unittest import mock
 
 import pytest
@@ -404,7 +404,7 @@ def test_negative_sampler_kwargs() -> None:
     old_init = NegativeSampler.__init__
     observed_num_negs_per_pos = []
 
-    def mock_init(*args, **kwargs):
+    def mock_init(*args: Any, **kwargs: Any) -> None:
         """Mock init method to record which kwarg arrives."""
         observed_num_negs_per_pos.append(kwargs.get("num_negs_per_pos"))
         old_init(*args, **kwargs)

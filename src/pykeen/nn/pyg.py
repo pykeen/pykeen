@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Sequence
-from typing import Literal
+from typing import Any, Literal
 
 from class_resolver import (
     ClassResolver,
@@ -139,8 +139,8 @@ class MessagePassingRepresentation(Representation, ABC):
         activations: OneOrManyHintOrType[nn.Module] = None,
         activations_kwargs: OneOrManyOptionalKwargs = None,
         restrict_k_hop: bool = False,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the representation.
 
         :param triples_factory: The factory comprising the training triples used for
@@ -307,7 +307,7 @@ class TypedMessagePassingRepresentation(MessagePassingRepresentation):
     #: the edge type, shape: (num_edges,)
     edge_type: LongTensor
 
-    def __init__(self, triples_factory: CoreTriplesFactory, **kwargs):
+    def __init__(self, triples_factory: CoreTriplesFactory, **kwargs: Any) -> None:
         """Initialize the representation.
 
         :param triples_factory: The factory comprising the training triples used for
@@ -368,8 +368,8 @@ class FeaturizedMessagePassingRepresentation(TypedMessagePassingRepresentation):
         relation_representation: HintOrType[Representation] = None,
         relation_representation_kwargs: OptionalKwargs = None,
         relation_transformation: nn.Module | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the representation.
 
         :param triples_factory: The factory comprising the training triples used for

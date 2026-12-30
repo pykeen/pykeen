@@ -74,7 +74,7 @@ def deteriorate(
 @click.command()
 @more_click.verbose_option
 @click.option("--trials", type=int, default=15, show_default=True)
-def _main(trials: int):
+def _main(trials: int) -> None:
     import matplotlib.pyplot as plt
     import numpy as np
     import pandas as pd

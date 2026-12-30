@@ -14,7 +14,7 @@ class MarginalDistributionBaselineTests(cases.EvaluationOnlyModelTestCase):
 
     cls = pykeen.models.MarginalDistributionBaseline
 
-    def _verify(self, scores: torch.FloatTensor):
+    def _verify(self, scores: torch.FloatTensor) -> None:
         # check probability distribution
         assert (scores >= 0.0).all()
         assert (scores <= 1.0).all()

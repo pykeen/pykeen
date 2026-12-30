@@ -5,6 +5,7 @@ import pathlib
 from abc import abstractmethod
 from collections import defaultdict
 from collections.abc import Collection, Mapping
+from typing import Any
 
 import more_itertools
 import numpy as np
@@ -162,7 +163,7 @@ class MetisAnchorTokenizer(AnchorTokenizer):
     described here: http://glaros.dtc.umn.edu/gkhome/metis/metis/overview
     """
 
-    def __init__(self, num_partitions: int = 2, device: DeviceHint = None, **kwargs):
+    def __init__(self, num_partitions: int = 2, device: DeviceHint = None, **kwargs: Any) -> None:
         """Initialize the tokenizer.
 
         :param num_partitions: the number of partitions obtained through Metis.
@@ -278,7 +279,7 @@ class PrecomputedPoolTokenizer(Tokenizer):
         pool: Mapping[int, Collection[int]] | None = None,
         randomize_selection: bool = False,
         loader: HintOrType[PrecomputedTokenizerLoader] = None,
-    ):
+    ) -> None:
         r"""Initialize the tokenizer.
 
         .. note::

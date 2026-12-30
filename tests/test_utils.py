@@ -136,7 +136,7 @@ class FlattenDictionaryTest(unittest.TestCase):
         observed_output = flatten_dictionary(nested_dictionary, prefix="Test")
         self._compare(observed_output, expected_output)
 
-    def _compare(self, observed_output, expected_output) -> None:
+    def _compare(self, observed_output: dict[str, Any], expected_output: dict[str, Any]) -> None:
         assert not any(isinstance(o, dict) for o in expected_output.values())
         assert expected_output == observed_output
 
