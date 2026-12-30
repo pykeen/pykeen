@@ -215,7 +215,10 @@ class Sealant:
             f" at similarity > {self.minimum_frequency} in {self.triples_factory}",
         )
         self.candidates = set(self.candidate_duplicate_relations).union(self.candidate_inverse_relations)
-        sizes = dict(zip(*triples_factory.mapped_triples[:, 1].unique(return_counts=True), strict=False))
+        # note: convert to Python ints, since tensor dictionary keys are hashed by identity, and thus cannot be looked
+        # up by the (integer) relation IDs of the candidates
+        relation_ids, relation_counts = triples_factory.mapped_triples[:, 1].unique(return_counts=True)
+        sizes = dict(zip(relation_ids.tolist(), relation_counts.tolist(), strict=True))
         self.relations_to_delete = _select_by_most_pairs(
             size=sizes,
             components=get_connected_components(self.candidates),
