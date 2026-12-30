@@ -36,6 +36,7 @@ from ..typing import MappedTriples, TorchRandomHint, TransductiveRatiosHint
 from ..utils import (
     ExtraReprMixin,
     format_relative_comparison,
+    get_num_ids,
     normalize_path,
     normalize_string,
 )
@@ -102,9 +103,10 @@ def _map_ids(x: torch.Tensor, kept_old_ids: torch.Tensor) -> torch.Tensor:
     """Vectorized re-mapping of ids."""
     # note: this needs `O(old_max_id)` memory.
     # note: this is quite similar to pykeen.triples.triples_factory._map_triples_elements_to_ids
-    old_max_id = int(x.max())
+    # an evaluation split does not necessarily contain the largest kept ID
+    num_old_ids = max(get_num_ids(x), get_num_ids(kept_old_ids))
     new_max_id = len(kept_old_ids)
-    map_t = torch.full(size=(old_max_id + 1,), fill_value=-1)
+    map_t = torch.full(size=(num_old_ids,), fill_value=-1)
     map_t[kept_old_ids] = torch.arange(new_max_id)
     return map_t[x]
 
@@ -114,6 +116,8 @@ def _filter_mapped_triples(
     kept_old_entity_ids_t: torch.Tensor,
     kept_old_relation_ids_t: torch.Tensor,
 ) -> MappedTriples:
+    if not len(mapped_triples):
+        return mapped_triples
     heads, tails = _map_ids(mapped_triples[:, ::2], kept_old_ids=kept_old_entity_ids_t).unbind(dim=-1)
     relations = _map_ids(mapped_triples[:, 1], kept_old_ids=kept_old_relation_ids_t)
     mapped_triples = cast(MappedTriples, torch.stack([heads, relations, tails], dim=-1))
