@@ -373,7 +373,7 @@ class ScipySparseAnchorSearcher(AnchorSearcher):
 class SparseBFSSearcher(AnchorSearcher):
     """Find closest anchors using :mod:`torch_sparse` on a GPU."""
 
-    def __init__(self, max_iter: int = 5, device: DeviceHint = None):
+    def __init__(self, max_iter: int = 5, device: DeviceHint = None) -> None:
         """Initialize the tokenizer.
 
         :param max_iter: the number of partitions obtained through Metis.
@@ -532,7 +532,7 @@ class PersonalizedPageRankAnchorSearcher(AnchorSearcher):
         http://web.stanford.edu/class/cs224w/slides/04-pagerank.pdf
     """
 
-    def __init__(self, batch_size: int = 1, use_tqdm: bool = False, page_rank_kwargs: OptionalKwargs = None):
+    def __init__(self, batch_size: int = 1, use_tqdm: bool = False, page_rank_kwargs: OptionalKwargs = None) -> None:
         """Initialize the searcher.
 
         :param batch_size: the batch size to use.

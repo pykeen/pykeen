@@ -25,7 +25,7 @@ class KG2ESimilarity(nn.Module, abc.ABC):
     matrix.
     """
 
-    def __init__(self, exact: bool = True):
+    def __init__(self, exact: bool = True) -> None:
         r"""Initialize the similarity module.
 
         :param exact: Whether to return the exact similarity. If ``False``, constant

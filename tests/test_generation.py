@@ -13,11 +13,11 @@ class TestGenerate(unittest.TestCase):
     num_relations: int = 7
     num_triples: int = 101
 
-    def assert_consecutive(self, x: set[int], msg=None):
-        """Assert that all of the things in the collection are consecutive integers."""
+    def assert_consecutive(self, x: set[int], msg: str | None = None) -> None:
+        """Assert that all the things in the collection are consecutive integers."""
         assert set(range(len(x))) == x, msg
 
-    def test_compacted(self):
+    def test_compacted(self) -> None:
         """Test that the results are compacted."""
         for random_state in range(100):
             x = generate_triples(
@@ -30,7 +30,7 @@ class TestGenerate(unittest.TestCase):
             self.assert_consecutive(get_entities(x))
             self.assert_consecutive(get_relations(x))
 
-    def test_generate_triples_factory(self):
+    def test_generate_triples_factory(self) -> None:
         """Test generating a triples factory."""
         for random_state in range(100):
             tf = generate_triples_factory(

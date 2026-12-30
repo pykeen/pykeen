@@ -9,7 +9,7 @@ from pykeen.sampling.pseudo_type import create_index
 from tests.test_sampling import cases
 
 
-def _verify_entity_corruption(instance: NegativeSampler, positive_batch: torch.LongTensor):
+def _verify_entity_corruption(instance: NegativeSampler, positive_batch: torch.LongTensor) -> None:
     """Verify that at most one entity is corrupted."""
     negative_batch = instance.corrupt_batch(positive_batch=positive_batch)
     positive_batch = positive_batch.unsqueeze(dim=1).repeat(1, instance.num_negs_per_pos, 1)
@@ -24,7 +24,7 @@ class BasicNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
 
     cls = BasicNegativeSampler
 
-    def test_sample_basic(self):
+    def test_sample_basic(self) -> None:
         """Test if relations and half of heads and tails are not corrupted."""
         negative_batch = self.instance.sample(positive_batch=self.positive_batch)[0]
 
@@ -39,7 +39,7 @@ class BasicNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
         assert num_subj_corrupted - 1 <= num_triples
         assert half_size - 1 <= num_subj_corrupted
 
-    def test_entity_corruption(self):
+    def test_entity_corruption(self) -> None:
         """Verify entity corruption."""
         _verify_entity_corruption(instance=self.instance, positive_batch=self.positive_batch)
 
@@ -49,7 +49,7 @@ class BernoulliNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
 
     cls = BernoulliNegativeSampler
 
-    def test_entity_corruption(self):
+    def test_entity_corruption(self) -> None:
         """Verify entity corruption."""
         _verify_entity_corruption(instance=self.instance, positive_batch=self.positive_batch)
 
@@ -59,7 +59,7 @@ class PseudoTypedNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
 
     cls = PseudoTypedNegativeSampler
 
-    def test_corrupt_batch(self):
+    def test_corrupt_batch(self) -> None:
         """Additional test for corrupt_batch."""
         negative_batch = self.instance.corrupt_batch(positive_batch=self.positive_batch)
         # check that corrupted entities co-occur with the relation in training data
@@ -68,7 +68,7 @@ class PseudoTypedNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
             er_negative = {(r, e) for r, e in negative_batch.view(-1, 3)[:, [1, entity_pos]].tolist()}
             assert er_negative.issubset(er_training)
 
-    def test_index_structure(self):
+    def test_index_structure(self) -> None:
         """Test the index structure."""
         data, offsets = create_index(
             mapped_triples=self.triples_factory.mapped_triples, num_relations=self.triples_factory.num_relations
@@ -81,7 +81,7 @@ class PseudoTypedNegativeSamplerTest(cases.NegativeSamplerGenericTestCase):
                 triple_entities = set(triples_with_r[:, entity_pos].tolist())
                 assert index_entities == triple_entities
 
-    def test_entity_corruption(self):
+    def test_entity_corruption(self) -> None:
         """Verify entity corruption."""
         _verify_entity_corruption(instance=self.instance, positive_batch=self.positive_batch)
 

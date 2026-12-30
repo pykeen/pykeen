@@ -75,7 +75,7 @@ class _NewAbstractModel(Model, ABC):
     #: The default parameters for the default regularizer class
     regularizer_default_kwargs: ClassVar[Mapping[str, Any] | None] = None
 
-    def _reset_parameters_(self):
+    def _reset_parameters_(self) -> None:
         """Reset all parameters of the model in-place."""
         # cf. https://github.com/mberr/ea-sota-comparison/blob/6debd076f93a329753d819ff4d01567a23053720/src/kgm/utils/torch_utils.py#L317-L372
         # Make sure that all modules with parameters do have a reset_parameters method.
@@ -144,7 +144,7 @@ class _NewAbstractModel(Model, ABC):
             default=self.regularizer_default,
             default_kwargs=self.regularizer_default_kwargs,
         )
-        return regularizer_resolver.make_safe(regularizer, regularizer_kwargs)
+        return regularizer_resolver.make_safe(regularizer, regularizer_kwargs)  # type:ignore [no-any-return]
 
     def post_parameter_update(self) -> None:
         """Has to be called after each parameter update."""
@@ -154,7 +154,7 @@ class _NewAbstractModel(Model, ABC):
             if hasattr(module, "post_parameter_update"):
                 module.post_parameter_update()
 
-    def collect_regularization_term(self):
+    def collect_regularization_term(self) -> FloatTensor:
         return sum(
             regularizer.pop_regularization_term()
             for regularizer in self.modules()
@@ -335,7 +335,7 @@ class ERModel(  # noqa:PYI059
         relation_representations: OneOrManyHintOrType[Representation] = None,
         relation_representations_kwargs: OneOrManyOptionalKwargs = None,
         skip_checks: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Initialize the module.
 

@@ -24,7 +24,7 @@ class TestLeakage(unittest.TestCase):
     """Tests for identifying inverse relationships and leakage."""
 
     @unittest.skip("need to reinvestigate leakage pipeline")
-    def test_find_leak_assymetric(self):
+    def test_find_leak_assymetric(self) -> None:
         """Test finding test leakages with an asymmetric metric."""
         n = 100
         min_frequency = 0.97
@@ -107,7 +107,7 @@ class TestLeakage(unittest.TestCase):
             test_leaked[0]
         )
 
-    def test_generate_compact_vectorized_lookup(self):
+    def test_generate_compact_vectorized_lookup(self) -> None:
         """Test :func:`_generate_compact_vectorized_lookup`."""
         max_id = 13
         ids = 2 * torch.randint(max_id, size=(2, 5))
@@ -137,7 +137,7 @@ class TestLeakage(unittest.TestCase):
         # Ids are mapped to (0, ..., num_unique_ids-1)
         assert set(mapping[mapping >= 0].tolist()) == set(range(len(ids.unique())))
 
-    def test_translate_triples(self):
+    def test_translate_triples(self) -> None:
         """Test :func:`_translate_triples`."""
         max_e_id = 13
         max_r_id = 7
@@ -164,7 +164,7 @@ class TestLeakage(unittest.TestCase):
         assert (new_triples[:, [0, 2]] < max_e_id).all()
         assert (new_triples[:, 1] < max_r_id).all()
 
-    def test_relations_to_sparse_matrices(self):
+    def test_relations_to_sparse_matrices(self) -> None:
         """Test :func:`triples_factory_to_sparse_matrices`."""
         triples_factory = Nations().training
         rel, inv = triples_factory_to_sparse_matrices(triples_factory)
@@ -177,7 +177,7 @@ class TestLeakage(unittest.TestCase):
             # check 1-hot
             assert m.max() == 1
 
-    def test_jaccard_similarity_scipy(self):
+    def test_jaccard_similarity_scipy(self) -> None:
         """Test :func:`jaccard_similarity_scipy`."""
         triples_factory = Nations().training
         rel = triples_factory_to_sparse_matrices(triples_factory)[0]
@@ -193,7 +193,7 @@ class TestLeakage(unittest.TestCase):
         # check self-similarity = 1
         np.testing.assert_allclose(np.diag(sim), 1.0)
 
-    def test_candidate_pairs(self):
+    def test_candidate_pairs(self) -> None:
         """Test :func:`get_candidate_pairs`."""
         num_entities = 11
         num_pairs = 100

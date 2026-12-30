@@ -73,7 +73,7 @@ def ablation_pipeline(
     direction: str | None = "maximize",
     sampler: str | None = "random",
     pruner: str | None = "nop",
-    metadata: Mapping | None = None,
+    metadata: Mapping[str, Any] | None = None,
     save_artifacts: bool = True,
     move_to_cpu: bool = True,
     dry_run: bool = False,

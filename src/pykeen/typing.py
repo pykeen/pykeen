@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import typing
 from collections.abc import Callable, Collection, Mapping, Sequence
-from typing import Final, Literal, NamedTuple, TypeAlias, TypeVar, cast
+from typing import Final, Literal, NamedTuple, TypeAlias, cast
 
 import numpy as np
 import torch
 from class_resolver import Hint, HintOrType, HintType
+from typing_extensions import TypeVar
 
 __all__ = [
     "COLUMN_HEAD",
@@ -89,16 +90,16 @@ DeviceHint = Hint[torch.device]
 #: A hint for a :class:`torch.Generator`
 TorchRandomHint = None | int | torch.Generator
 
-Representation = TypeVar("Representation", bound=OneOrSequence[FloatTensor])
+Representation = TypeVar("Representation", bound=OneOrSequence[FloatTensor], default=FloatTensor)
 #: A type variable for head representations used in :class:`~pykeen.models.Model`,
 #: :class:`~pykeen.nn.modules.Interaction`, etc.
-HeadRepresentation = TypeVar("HeadRepresentation", bound=OneOrSequence[FloatTensor])
+HeadRepresentation = TypeVar("HeadRepresentation", bound=OneOrSequence[FloatTensor], default=FloatTensor)
 #: A type variable for relation representations used in :class:`~pykeen.models.Model`,
 #: :class:`~pykeen.nn.modules.Interaction`, etc.
-RelationRepresentation = TypeVar("RelationRepresentation", bound=OneOrSequence[FloatTensor])
+RelationRepresentation = TypeVar("RelationRepresentation", bound=OneOrSequence[FloatTensor], default=FloatTensor)
 #: A type variable for tail representations used in :class:`~pykeen.models.Model`,
 #: :class:`~pykeen.nn.modules.Interaction`, etc.
-TailRepresentation = TypeVar("TailRepresentation", bound=OneOrSequence[FloatTensor])
+TailRepresentation = TypeVar("TailRepresentation", bound=OneOrSequence[FloatTensor], default=FloatTensor)
 
 
 class GaussianDistribution(NamedTuple):

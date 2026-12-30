@@ -63,7 +63,7 @@ class ILPC2022Large(UnpackedRemoteDisjointInductiveDataset):
         github: https://github.com/pykeen/ilpc2022
     """
 
-    def __init__(self, **kwargs: Unpack[UnpackedRemoteDataSetKwargs]):
+    def __init__(self, **kwargs: Unpack[UnpackedRemoteDataSetKwargs]) -> None:
         """Initialize the inductive link prediction dataset."""
         super().__init__(
             transductive_training_url=LARGE_TRAIN_URL,

@@ -83,7 +83,7 @@ class CheckpointMismatchError(RuntimeError):
 class NoTrainingBatchError(RuntimeError):
     """An exception when a no training batch was available."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the error."""
         super().__init__(
             "Did not have a single training batch! This typically happens if the batch_size is set larger "
@@ -97,7 +97,7 @@ class NoTrainingBatchError(RuntimeError):
 class SubBatchingNotSupportedError(NotImplementedError):
     """An exception raised when sub batching is not implemented."""
 
-    def __init__(self, model: Model):
+    def __init__(self, model: Model) -> None:
         """Initialize the error.
 
         :param model: the unsupported model
@@ -105,7 +105,7 @@ class SubBatchingNotSupportedError(NotImplementedError):
         super().__init__(model)
         self.model = model
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"No sub-batching support for {self.model.__class__.__name__} due to modules "
             f"{get_batchnorm_modules(self.model)}."
@@ -1344,7 +1344,7 @@ class TrainingLoop(ABC, Generic[BatchType]):
 
         return sub_batch_size, finished_search, supports_sub_batching
 
-    def _free_graph_and_cache(self):
+    def _free_graph_and_cache(self) -> None:
         self.model._free_graph_and_cache()
         # The cache of the previous run has to be freed to allow accurate memory availability estimates
         torch.cuda.empty_cache()

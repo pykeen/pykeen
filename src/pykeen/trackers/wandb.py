@@ -1,5 +1,7 @@
 """An adapter for Weights and Biases."""
 
+from __future__ import annotations
+
 import os
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
@@ -22,14 +24,14 @@ class WANDBResultTracker(ResultTracker):
     """
 
     #: The WANDB run
-    run: "wandb.wandb_run.Run"
+    run: wandb.wandb_run.Run | None
 
     def __init__(
         self,
         project: str,
         offline: bool = False,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize result tracking via WANDB.
 
         :param project: project name your WANDB login has access to.
@@ -57,6 +59,8 @@ class WANDBResultTracker(ResultTracker):
         self.run = self.wandb.init(project=self.project, name=run_name, **self.kwargs)
 
     def end_run(self, success: bool = True) -> None:  # noqa: D102
+        if self.run is None:
+            raise ValueError("run was not started")
         self.run.finish(exit_code=0 if success else -1)
         self.run = None
 

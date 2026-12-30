@@ -412,7 +412,7 @@ class Interaction(nn.Module, ABC, Generic[HeadRepresentation, RelationRepresenta
             slice_size=slice_size,
         )
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset parameters the interaction function may have."""
         for mod in self.modules():
             if mod is self:
@@ -424,7 +424,7 @@ class Interaction(nn.Module, ABC, Generic[HeadRepresentation, RelationRepresenta
 class NormBasedInteraction(Interaction, ABC, Generic[HeadRepresentation, RelationRepresentation, TailRepresentation]):
     """Norm-based interactions use a (powered) $p$-norm in their scoring function."""
 
-    def __init__(self, p: int, power_norm: bool = False):
+    def __init__(self, p: int, power_norm: bool = False) -> None:
         """Initialize the norm-based interaction function.
 
         :param p:
@@ -848,7 +848,7 @@ class ConvEInteraction(Interaction[FloatTensor, FloatTensor, tuple[FloatTensor, 
         output_dropout: float = 0.3,
         embedding_dim: int = 200,
         apply_batch_normalization: bool = True,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -1032,7 +1032,7 @@ class ConvKBInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         hidden_dropout_rate: float = 0.0,
         embedding_dim: int = 200,
         num_filters: int = 400,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -1053,7 +1053,7 @@ class ConvKBInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         self.hidden_dropout = nn.Dropout(p=hidden_dropout_rate)
         self.linear = nn.Linear(embedding_dim * num_filters, 1, bias=True)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # Use Xavier initialization for weight; bias to zero
         nn.init.xavier_uniform_(self.linear.weight, gain=nn.init.calculate_gain("relu"))
         nn.init.zeros_(self.linear.bias)
@@ -1222,7 +1222,7 @@ class ERMLPInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         hidden_dim: int | None = None,
         activation: HintOrType[nn.Module] = nn.ReLU,
         activation_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """Initialize the interaction module.
 
         :param embedding_dim:
@@ -1274,7 +1274,7 @@ class ERMLPInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
             )
         return self.hidden_to_score(self.activation(x)).squeeze(dim=-1)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # Initialize biases with zero
         nn.init.zeros_(self.hidden.bias)
         nn.init.zeros_(self.hidden_to_score.bias)
@@ -1321,7 +1321,7 @@ class ERMLPEInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         input_dropout: float = 0.2,
         hidden_dim: int | None = None,
         hidden_dropout: float | None = None,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -1400,7 +1400,7 @@ class TransRInteraction(NormBasedInteraction[FloatTensor, tuple[FloatTensor, Flo
 
     relation_shape = ("e", "de")
 
-    def __init__(self, p: int, power_norm: bool = True, max_projection_norm: float = 1.0):
+    def __init__(self, p: int, power_norm: bool = True, max_projection_norm: float = 1.0) -> None:
         """
         Initialize the interaction module.
 
@@ -1477,7 +1477,7 @@ class RotatEInteraction(NormBasedInteraction[FloatTensor, FloatTensor, FloatTens
 
     is_complex: ClassVar[bool] = True
 
-    def __init__(self, p: int = 2, power_norm: bool = False):
+    def __init__(self, p: int = 2, power_norm: bool = False) -> None:
         """
         Initialize the interaction module.
 
@@ -1648,7 +1648,7 @@ class ProjEInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         bias_initializer_kwargs: OptionalKwargs = None,
         projection_initializer: Hint[Initializer] = init.xavier_uniform_,
         projection_initializer_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -1726,7 +1726,7 @@ class ProjEInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         # dot product with t
         return self.outer_activation(batched_dot(x, t) + self.b_p)
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.projection_initializer(self.d_e)
         self.projection_initializer(self.d_r)
         self.bias_initializer(self.b_c)
@@ -1883,7 +1883,7 @@ class TuckERInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
         apply_batch_normalization: bool = True,
         core_initializer: Hint[Initializer] = None,
         core_initializer_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """Initialize the Tucker interaction function.
 
         :param embedding_dim:
@@ -1939,7 +1939,7 @@ class TuckERInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor]):
 
         self.reset_parameters()
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # instantiate here to make module easily serializable
         core_initializer = init.initializer_resolver.make(
             self.core_initializer, pos_kwargs=self.core_initializer_kwargs
@@ -2008,7 +2008,7 @@ class UMInteraction(NormBasedInteraction[FloatTensor, tuple[()], FloatTensor]):
     # shapes
     relation_shape: Sequence[str] = ()
 
-    def __init__(self, p: int, power_norm: bool = True):
+    def __init__(self, p: int, power_norm: bool = True) -> None:
         """Initialize the norm-based interaction function.
 
         .. seealso::
@@ -2059,7 +2059,7 @@ class TorusEInteraction(NormBasedInteraction[FloatTensor, FloatTensor, FloatTens
         github: TakumaE/TorusE
     """
 
-    def __init__(self, p: int = 2, power_norm: bool = False):
+    def __init__(self, p: int = 2, power_norm: bool = False) -> None:
         """
         Initialize the interaction module.
 
@@ -2149,7 +2149,7 @@ class TransDInteraction(
     entity_shape = ("d", "d")
     relation_shape = ("e", "e")
 
-    def __init__(self, p: int = 2, power_norm: bool = True):
+    def __init__(self, p: int = 2, power_norm: bool = True) -> None:
         """
         Initialize the interaction module.
 
@@ -2242,7 +2242,7 @@ class NTNInteraction(
         self,
         activation: HintOrType[nn.Module] = None,
         activation_kwargs: Mapping[str, Any] | None = None,
-    ):
+    ) -> None:
         """Initialize NTN with the given non-linear activation function.
 
         :param activation: A non-linear activation function. Defaults to the hyperbolic
@@ -2334,7 +2334,9 @@ class KG2EInteraction(
     @update_docstring_with_resolver_keys(
         ResolverKey(name="similarity", resolver="pykeen.nn.sim.kg2e_similarity_resolver")
     )
-    def __init__(self, similarity: HintOrType[KG2ESimilarity] | None = None, similarity_kwargs: OptionalKwargs = None):
+    def __init__(
+        self, similarity: HintOrType[KG2ESimilarity] | None = None, similarity_kwargs: OptionalKwargs = None
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -2522,7 +2524,7 @@ class ClampedInteraction(Interaction[HeadRepresentation, RelationRepresentation,
         base: LookupOrType[Interaction[HeadRepresentation, RelationRepresentation, TailRepresentation]],
         base_kwargs: OptionalKwargs = None,
         clamp_score: Clamp | float | None = None,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -2594,7 +2596,7 @@ class DirectionAverageInteraction(
         self,
         base: LookupOrType[Interaction[FloatTensor, FloatTensor, FloatTensor]],
         base_kwargs: OptionalKwargs = None,
-    ):
+    ) -> None:
         """
         Initialize the interaction module.
 
@@ -2667,7 +2669,7 @@ class SimplEInteraction(DirectionAverageInteraction):
     entity_shape = ("d", "d")
     relation_shape = ("d", "d")
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the interaction module."""
         super().__init__(DistMultInteraction)
 
@@ -2823,7 +2825,7 @@ class MonotonicAffineTransformationInteraction(
         trainable_bias: bool = True,
         initial_scale: float = 1.0,
         trainable_scale: bool = True,
-    ):
+    ) -> None:
         """
         Initialize the interaction.
 
@@ -2859,7 +2861,7 @@ class MonotonicAffineTransformationInteraction(
             dtype=torch.get_default_dtype(),
         ).squeeze()
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         self.bias.data = self.initial_bias.to(device=self.bias.device)
         self.log_scale.data = self.initial_log_scale.to(device=self.bias.device)
 
@@ -2921,7 +2923,7 @@ class CrossEInteraction(Interaction[FloatTensor, tuple[FloatTensor, FloatTensor]
         combination_activation: HintOrType[nn.Module] = nn.Tanh,
         combination_activation_kwargs: Mapping[str, Any] | None = None,
         combination_dropout: float | None = 0.5,
-    ):
+    ) -> None:
         """
         Instantiate the interaction module.
 
@@ -3021,7 +3023,7 @@ class BoxEInteraction(
     relation_shape = ("d", "d", "s", "d", "d", "s")  # Boxes are 2xd (size) each, x 2 sets of boxes: head and tail
     entity_shape = ("d", "d")  # Base position and bump
 
-    def __init__(self, tanh_map: bool = True, p: int = 2, power_norm: bool = False):
+    def __init__(self, tanh_map: bool = True, p: int = 2, power_norm: bool = False) -> None:
         r"""
         Instantiate the interaction module.
 
@@ -3335,7 +3337,7 @@ class MultiLinearTuckerInteraction(Interaction[FloatTensor, FloatTensor, FloatTe
         head_dim: int = 64,
         relation_dim: int | None = None,
         tail_dim: int | None = None,
-    ):
+    ) -> None:
         """
         Initialize the Tucker interaction function.
 
@@ -3358,7 +3360,7 @@ class MultiLinearTuckerInteraction(Interaction[FloatTensor, FloatTensor, FloatTe
             requires_grad=True,
         )
 
-    def reset_parameters(self):  # noqa: D102
+    def reset_parameters(self) -> None:  # noqa: D102
         # initialize core tensor
         nn.init.normal_(
             self.core_tensor,
@@ -3430,7 +3432,7 @@ class TransformerInteraction(Interaction[FloatTensor, FloatTensor, FloatTensor])
         dropout: float = 0.1,
         dim_feedforward: int = 2048,
         position_initializer: HintOrType[Initializer] = xavier_normal_,
-    ):
+    ) -> None:
         """
         Initialize the module.
 
@@ -3540,7 +3542,7 @@ class TripleREInteraction(NormBasedInteraction[FloatTensor, tuple[FloatTensor, F
     # r_head, r_mid, r_tail
     relation_shape = ("d", "d", "d")
 
-    def __init__(self, u: float | None = 1.0, p: int = 1, power_norm: bool = False):
+    def __init__(self, u: float | None = 1.0, p: int = 1, power_norm: bool = False) -> None:
         """
         Initialize the module.
 
@@ -3638,7 +3640,7 @@ class AutoSFInteraction(Interaction[HeadRepresentation, RelationRepresentation, 
     @staticmethod
     def _check_coefficients(
         coefficients: Collection[AutoSFBlock], num_entity_representations: int, num_relation_representations: int
-    ):
+    ) -> None:
         """Check coefficients.
 
         :param coefficients:

@@ -26,7 +26,7 @@ class TensorBoardResultTracker(ResultTracker):
         self,
         experiment_path: str | pathlib.Path | None = None,
         experiment_name: str | None = None,
-    ):
+    ) -> None:
         """Initialize result tracking via Tensorboard.
 
         :param experiment_path: The experiment path. A custom path at which the

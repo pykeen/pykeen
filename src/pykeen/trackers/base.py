@@ -125,7 +125,7 @@ class ConsoleResultTracker(ResultTracker):
         metric_filter: str | Pattern[str] | None = None,
         start_end_run: bool = False,
         writer: str = "tqdm",
-    ):
+    ) -> None:
         """Initialize the tracker.
 
         :param track_parameters: Whether to print parameters.

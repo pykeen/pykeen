@@ -76,7 +76,7 @@ def models(tablefmt: str) -> None:
     click.echo(_help_models(tablefmt=tablefmt)[0])
 
 
-def _citation(dd):
+def _citation(dd: dict[str, Any]) -> str | None:
     citation = (dd or {}).get("citation")
     if citation is None:
         return None
@@ -222,7 +222,7 @@ def datasets(tablefmt: str, sort_size: bool) -> None:
     click.echo(_help_datasets(tablefmt, sort_size=sort_size))
 
 
-def _help_datasets(tablefmt: str, link_fmt: str | None = None, sort_size: bool = False):
+def _help_datasets(tablefmt: str, link_fmt: str | None = None, sort_size: bool = False) -> str:
     lines = _get_dataset_lines(tablefmt=tablefmt, link_fmt=link_fmt)
     if sort_size:
         lines = sorted(lines, key=lambda line: line[5], reverse=True)
@@ -233,7 +233,7 @@ def _help_datasets(tablefmt: str, link_fmt: str | None = None, sort_size: bool =
     )
 
 
-def _help_inductive_datasets(tablefmt: str, link_fmt: str | None = None):
+def _help_inductive_datasets(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_inductive_dataset_lines(tablefmt=tablefmt, link_fmt=link_fmt)
     return tabulate(
         lines,
@@ -249,7 +249,7 @@ def training_loops(tablefmt: str) -> None:
     click.echo(_help_training(tablefmt))
 
 
-def _help_training(tablefmt: str, link_fmt: str | None = None):
+def _help_training(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_resolver_lines(training_loop_resolver.lookup_dict, tablefmt, "training", link_fmt=link_fmt)
     return tabulate(
         lines,
@@ -265,7 +265,7 @@ def negative_samplers(tablefmt: str) -> None:
     click.echo(_help_negative_samplers(tablefmt))
 
 
-def _help_negative_samplers(tablefmt: str, link_fmt: str | None = None):
+def _help_negative_samplers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_resolver_lines(negative_sampler_resolver.lookup_dict, tablefmt, "sampling", link_fmt=link_fmt)
     return tabulate(
         lines,
@@ -281,7 +281,7 @@ def stoppers(tablefmt: str) -> None:
     click.echo(_help_stoppers(tablefmt))
 
 
-def _help_stoppers(tablefmt: str, link_fmt: str | None = None):
+def _help_stoppers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_resolver_lines(stopper_resolver.lookup_dict, tablefmt, "stoppers", link_fmt=link_fmt)
     return tabulate(
         lines,
@@ -297,7 +297,7 @@ def evaluators(tablefmt: str) -> None:
     click.echo(_help_evaluators(tablefmt))
 
 
-def _help_evaluators(tablefmt, link_fmt: str | None = None):
+def _help_evaluators(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = sorted(_get_resolver_lines(evaluator_resolver.lookup_dict, tablefmt, "evaluation", link_fmt=link_fmt))
     return tabulate(
         lines,
@@ -313,7 +313,7 @@ def losses(tablefmt: str) -> None:
     click.echo(_help_losses(tablefmt))
 
 
-def _help_losses(tablefmt: str, link_fmt: str | None = None):
+def _help_losses(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(tablefmt, loss_resolver.lookup_dict, "torch.nn", "pykeen.losses", link_fmt)
     return tabulate(
         lines,
@@ -329,7 +329,7 @@ def optimizers(tablefmt: str) -> None:
     click.echo(_help_optimizers(tablefmt))
 
 
-def _help_optimizers(tablefmt: str, link_fmt: str | None = None):
+def _help_optimizers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(
         tablefmt,
         optimizer_resolver.lookup_dict,
@@ -351,7 +351,7 @@ def lr_schedulers(tablefmt: str) -> None:
     click.echo(_help_lr_schedulers(tablefmt))
 
 
-def _help_lr_schedulers(tablefmt: str, link_fmt: str | None = None):
+def _help_lr_schedulers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_lines_alternative(
         tablefmt,
         lr_scheduler_resolver.lookup_dict,
@@ -373,7 +373,7 @@ def regularizers(tablefmt: str) -> None:
     click.echo(_help_regularizers(tablefmt))
 
 
-def _help_regularizers(tablefmt, link_fmt: str | None = None) -> str:
+def _help_regularizers(tablefmt: str, link_fmt: str | None = None) -> str:
     lines = _get_resolver_lines(regularizer_resolver.lookup_dict, tablefmt, "regularizers", link_fmt=link_fmt)
     return tabulate(
         lines,
@@ -382,7 +382,13 @@ def _help_regularizers(tablefmt, link_fmt: str | None = None) -> str:
     )
 
 
-def _get_lines_alternative(tablefmt, d, torch_prefix, pykeen_prefix, link_fmt: str | None = None):
+def _get_lines_alternative(
+    tablefmt: str,
+    d: dict[str, type],
+    torch_prefix: str,
+    pykeen_prefix: str,
+    link_fmt: str | None = None,
+) -> Iterable[tuple[str, str, str] | tuple[str, str]]:
     for name, cls in sorted(d.items()):
         if any(cls.__module__.startswith(_prefix) for _prefix in ("torch", "optuna")):
             path = f"{torch_prefix}.{cls.__qualname__}"
@@ -467,7 +473,7 @@ def _help_hpo_samplers(tablefmt: str, link_fmt: str | None = None) -> str:
     )
 
 
-METRIC_NAMES: Mapping[type[MetricResults], str] = {
+METRIC_NAMES: Mapping[type[MetricResults[Any]], str] = {
     ClassificationMetricResults: "Classification",
     RankBasedMetricResults: "Ranking",
 }
@@ -517,7 +523,7 @@ def _get_resolver_lines(
             yield name, value.__doc__.splitlines()[0]
 
 
-def _get_dataset_lines(tablefmt, link_fmt: str | None = None) -> Iterable[tuple[str, ...]]:
+def _get_dataset_lines(tablefmt: str, link_fmt: str | None = None) -> Iterable[tuple[str, ...]]:
     for name, value in sorted(dataset_resolver.lookup_dict.items()):
         reference = f"pykeen.datasets.{value.__name__}"
         if tablefmt == "rst":
@@ -554,7 +560,7 @@ def _get_dataset_lines(tablefmt, link_fmt: str | None = None) -> Iterable[tuple[
         yield display_name, reference, citation_str, entities, relations, triples
 
 
-def _get_inductive_dataset_lines(tablefmt, link_fmt: str | None = None) -> Iterable[tuple[str, ...]]:
+def _get_inductive_dataset_lines(tablefmt: str, link_fmt: str | None = None) -> Iterable[tuple[str, ...]]:
     for name, value in sorted(inductive_dataset_resolver.lookup_dict.items()):
         reference = f"pykeen.datasets.{value.__name__}"
         if tablefmt == "rst":
@@ -594,7 +600,7 @@ def _link(text: str, link: str, fmt: str) -> str:
     return f"[{text}]({link})"
 
 
-def get_metric_list() -> list[tuple[str, type[Metric], type[MetricResults]]]:
+def get_metric_list() -> list[tuple[str, type[Metric], type[MetricResults[Any]]]]:
     """Get info about all metrics across all evaluators."""
     return [
         (metric_key, metric_cls, resolver_cls)

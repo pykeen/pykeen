@@ -23,7 +23,7 @@ class TestDeterioration(unittest.TestCase):
             + self.reference.validation.num_triples
         )
 
-    def test_deteriorate(self):
+    def test_deteriorate(self) -> None:
         """Test deterioration on integer values for ``n``."""
         for n in [1, 2, 5, 10, 50, 100, 500, 1000]:
             with self.subTest(n=n):
@@ -33,7 +33,7 @@ class TestDeterioration(unittest.TestCase):
                 assert 1 - n / self.num_triples == self.reference.similarity(derived), "similarity"
                 assert 1 - n / self.num_triples == derived.similarity(self.reference), "similarity"
 
-    def test_deteriorate_frac(self):
+    def test_deteriorate_frac(self) -> None:
         """Test deterioration on fractional values for ``n``."""
         for n_frac in [
             1 / self.num_training_triples,
@@ -51,7 +51,7 @@ class TestDeterioration(unittest.TestCase):
                 assert 1 - n / self.num_triples == self.reference.similarity(derived), "similarity"
                 assert 1 - n / self.num_triples == derived.similarity(self.reference), "similarity"
 
-    def _help_check(self, derived: Dataset):
+    def _help_check(self, derived: Dataset) -> None:
         assert derived.validation is not None
         assert self.num_training_triples == self.reference.training.num_triples
         assert self.num_triples == sum(

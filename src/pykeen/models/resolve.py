@@ -101,7 +101,7 @@ def make_model(
 class DimensionError(ValueError):
     """Raised when the wrong dimensions were supplied."""
 
-    def __init__(self, given, expected):
+    def __init__(self, given: set[str], expected: set[str]) -> None:
         """Initialize the error.
 
         :param given: the given keys
@@ -110,7 +110,7 @@ class DimensionError(ValueError):
         self.given = given
         self.expected = expected
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Expected dimensions dictionary with keys {self.expected} but got keys {self.given}"
 
 

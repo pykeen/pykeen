@@ -182,7 +182,7 @@ class Sealant:
         triples_factory: CoreTriplesFactory,
         minimum_frequency: float | None = None,
         symmetric: bool = True,
-    ):
+    ) -> None:
         """Index the inverse frequencies and the inverse relations in the triples factory.
 
         :param triples_factory: The triples factory to index.
@@ -364,7 +364,7 @@ def reindex(*triples_factories: CoreTriplesFactory) -> list[CoreTriplesFactory]:
 
 
 @click.command()
-def _main():
+def _main() -> None:
     """Test unleaking FB15K.
 
     Run with ``python -m pykeen.triples.leakage``.

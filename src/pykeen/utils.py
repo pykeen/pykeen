@@ -278,7 +278,7 @@ def clamp_norm(
 class compose(Generic[X]):  # noqa:N801
     """A class representing the composition of several functions."""
 
-    def __init__(self, *operations: Callable[[X], X], name: str):
+    def __init__(self, *operations: Callable[[X], X], name: str) -> None:
         """Initialize the composition with a sequence of operations.
 
         :param operations: unary operations that will be applied in succession
@@ -853,7 +853,7 @@ def upgrade_to_sequence(x: X | Sequence[X]) -> Sequence[X]:
 
             isinstance("test", typing.Sequence) is True
 
-        this may lead to unexpected behaviour when calling `upgrade_to_sequence("test")`.
+        this may lead to unexpected behavior when calling `upgrade_to_sequence("test")`.
         We thus handle strings as non-sequences. To recover the other behavior, the following may be used:
 
         .. code-block:: python
@@ -1066,7 +1066,7 @@ def get_expected_norm(
 class Bias(nn.Module):
     """A module wrapper for adding a bias."""
 
-    def __init__(self, dim: int):
+    def __init__(self, dim: int) -> None:
         """Initialize the module.
 
         :param dim: >0
@@ -1076,7 +1076,7 @@ class Bias(nn.Module):
         self.bias = nn.Parameter(torch.empty(dim), requires_grad=True)
         self.reset_parameters()
 
-    def reset_parameters(self):
+    def reset_parameters(self) -> None:
         """Reset the layer's parameters."""
         nn.init.zeros_(self.bias)
 
@@ -2043,7 +2043,7 @@ def max_value(x: LongTensor | np.ndarray) -> int | None:
     """Return the maximum value, or None if the tensor / array is empty."""
     if 0 in x.shape:
         return None
-    return x.max().item()
+    return cast(int, x.max().item())
 
 
 def get_num_ids(x: LongTensor | np.ndarray) -> int:

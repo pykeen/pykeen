@@ -22,7 +22,7 @@ from tests import cases
 
 
 @pytest.mark.parametrize("size", [(10,), (10, 3)])
-def test_isin_many_dim(size: tuple[int, ...]):
+def test_isin_many_dim(size: tuple[int, ...]) -> None:
     """Tests for isin_many_dim."""
     generator = torch.manual_seed(seed=42)
     elements = torch.rand(size=size, generator=generator)
@@ -191,7 +191,7 @@ class ScoreConsumerMetaTestCase(unittest_templates.MetaTestCase[pykeen.predict.S
 
 
 @pytest.mark.parametrize(("num_entities", "num_relations"), [(3, 2)])
-def test_consume_scores(num_entities: int, num_relations: int):
+def test_consume_scores(num_entities: int, num_relations: int) -> None:
     """Test for consume_scores."""
     dataset = pykeen.predict.AllPredictionDataset(num_entities=num_entities, num_relations=num_relations)
     model = pykeen.models.mocks.FixedModel(

@@ -15,12 +15,13 @@ import numpy as np
 import pytest
 import torch
 
-from pykeen.datasets import Hetionet, Nations, SingleTabbedDataset
+from pykeen.datasets import Hetionet, Nations, SingleTabbedDataset, SplittingLazyDataset
 from pykeen.datasets.nations import NATIONS_TRAIN_PATH
 from pykeen.triples import CoreTriplesFactory, TriplesFactory, TriplesNumericLiteralsFactory, generation
 from pykeen.triples.splitting import splitter_resolver
 from pykeen.triples.triples_factory import (
     INVERSE_SUFFIX,
+    AnyTriples,
     InvalidMappedTriplesShapeError,
     Labeling,
     _map_triples_elements_to_ids,
@@ -90,7 +91,7 @@ class TestTriplesFactory(unittest.TestCase):
         """Instantiate test instance."""
         self.factory = Nations().training
 
-    def test_automatic_incomplete_inverse_detection(self):
+    def test_automatic_incomplete_inverse_detection(self) -> None:
         """Test detecting that the triples contain inverses, warns about them, and filters them out."""
         # comment(mberr): from my pov this behavior is faulty: the triples factory is expected to say it contains
         # inverse relations, although the triples contained in it are not the same we would have when removing the
@@ -108,7 +109,7 @@ class TestTriplesFactory(unittest.TestCase):
             # check for filtered triples
             assert factory.num_triples == 2
 
-    def test_id_to_label(self):
+    def test_id_to_label(self) -> None:
         """Test ID-to-label conversion."""
         for label_to_id, id_to_label in [
             (self.factory.entity_to_id, self.factory.entity_id_to_label),
@@ -119,7 +120,7 @@ class TestTriplesFactory(unittest.TestCase):
             for i in id_to_label:
                 assert label_to_id[id_to_label[i]] == i
 
-    def test_tensor_to_df(self):
+    def test_tensor_to_df(self) -> None:
         """Test tensor_to_df()."""
         # check correct translation
         labeled_triples = {tuple(row) for row in self.factory.triples.tolist()}
@@ -139,7 +140,7 @@ class TestTriplesFactory(unittest.TestCase):
         invert_entity_selection: bool | None,
         relation_restriction: Collection[str] | None,
         invert_relation_selection: bool | None,
-    ):
+    ) -> None:
         """Run the actual test for new_with_restriction."""
         # apply restriction
         restricted_triples_factory = original_triples_factory.new_with_restriction(
@@ -179,7 +180,7 @@ class TestTriplesFactory(unittest.TestCase):
             )
             assert expected_relations.issuperset(present_relations)
 
-    def test_new_with_restriction(self):
+    def test_new_with_restriction(self) -> None:
         """Test new_with_restriction()."""
         relation_restrictions = {
             "economicaid",
@@ -213,7 +214,7 @@ class TestTriplesFactory(unittest.TestCase):
                     invert_relation_selection=invert_relation_selection,
                 )
 
-    def test_num_relations_preserved_with_inverse_triples(self):
+    def test_num_relations_preserved_with_inverse_triples(self) -> None:
         """Test that derived factories do not re-double the number of relations."""
         factory = Nations().training
         real_num_relations = factory.real_num_relations
@@ -231,7 +232,7 @@ class TestTriplesFactory(unittest.TestCase):
                 assert derived_factory.real_num_relations == real_num_relations
                 assert derived_factory.num_relations == real_num_relations
 
-    def test_fully_inductive_split_with_inverse_triples(self):
+    def test_fully_inductive_split_with_inverse_triples(self) -> None:
         """Test that a fully inductive split does not re-double the number of relations."""
         factory = Nations().training
         real_num_relations = factory.real_num_relations
@@ -244,13 +245,13 @@ class TestTriplesFactory(unittest.TestCase):
             assert part.num_relations == real_num_relations
 
     @needs_packages("wordcloud", "IPython")
-    def test_entity_word_cloud(self):
+    def test_entity_word_cloud(self) -> None:
         """Test word cloud generation."""
         wc = self.factory.entity_word_cloud(top=3)
         assert wc is not None
 
     @needs_packages("wordcloud", "IPython")
-    def test_relation_word_cloud(self):
+    def test_relation_word_cloud(self) -> None:
         """Test word cloud generation."""
         wc = self.factory.relation_word_cloud(top=3)
         assert wc is not None
@@ -302,7 +303,7 @@ class TestSplit(unittest.TestCase):
             id(self.triples_factory.relation_to_id),
         }
 
-    def test_split_tf(self):
+    def test_split_tf(self) -> None:
         """Test splitting a factory."""
         cases: list[tuple[int, float | list[float]]] = [
             (2, 0.8),
@@ -369,32 +370,36 @@ class TestSplit(unittest.TestCase):
                 )
                 self._compare_factories(factories_1, factories_2)
 
-    def test_random_dataset_split_reproducible(self):
+    def test_random_dataset_split_reproducible(self) -> None:
         """Test that splitting a single-file dataset with a fixed random state is reproducible."""
 
         class MockSingleTabbedDataset(SingleTabbedDataset):
-            def __init__(self, random_state=0, **kwargs):
+            def __init__(self, random_state: int = 0, **kwargs: Any) -> None:
                 super().__init__(url=NATIONS_TRAIN_PATH.as_uri(), random_state=random_state, **kwargs)
 
-        dataset_classes: list[type[SingleTabbedDataset]] = [MockSingleTabbedDataset]
+        dataset_classes: list[type[SplittingLazyDataset]] = [MockSingleTabbedDataset]
         hetionet_path = Hetionet(eager=False)._get_path()
         if hetionet_path is not None and hetionet_path.is_file():
             dataset_classes.append(Hetionet)
 
         for cls in dataset_classes:
             with self.subTest(name=cls.__name__):
-                self._test_random_dataset(cls)
+                ds1 = cls(random_state=0)
+                ds2 = cls(random_state=0)
+                if ds1.validation is None or ds2.validation is None:
+                    self.fail(msg=f"missing validation for {cls.__name__}")
+                self._compare_factories(
+                    (ds1.training, ds1.testing, ds1.validation),
+                    (ds2.training, ds2.testing, ds2.validation),
+                    msg=f"Failed on {ds1.__class__.__name__}",
+                )
 
-    def _test_random_dataset(self, cls) -> None:
-        ds1 = cls(random_state=0)
-        ds2 = cls(random_state=0)
-        self._compare_factories(
-            (ds1.training, ds1.testing, ds1.validation),
-            (ds2.training, ds2.testing, ds2.validation),
-            msg=f"Failed on {ds1.__class__.__name__}",
-        )
-
-    def _compare_factories(self, factories_1, factories_2, msg=None) -> None:
+    def _compare_factories(
+        self,
+        factories_1: Iterable[CoreTriplesFactory],
+        factories_2: Iterable[CoreTriplesFactory],
+        msg: str | None = None,
+    ) -> None:
         for factory_1, factory_2 in zip(factories_1, factories_2, strict=False):
             triples_1 = factory_1.mapped_triples
             triples_2 = factory_2.mapped_triples
@@ -404,7 +409,7 @@ class TestSplit(unittest.TestCase):
 class TestLiterals(unittest.TestCase):
     """Class for testing utils for processing numeric literals.tsv."""
 
-    def test_triples(self):
+    def test_triples(self) -> None:
         """Test properties of the triples factory."""
         triples_factory = TriplesFactory.from_labeled_triples(triples=triples)
         assert set(range(triples_factory.num_entities)) == set(triples_factory.entity_to_id.values())
@@ -418,7 +423,7 @@ class TestLiterals(unittest.TestCase):
             == triples_factory.mapped_triples
         ).all()
 
-    def test_map_triples_unseen_entities(self):
+    def test_map_triples_unseen_entities(self) -> None:
         """Test that unseen entities appearing in both head and tail are counted once."""
         train_triples = np.array(
             [["a", "rel", "b"], ["b", "rel", "c"]],
@@ -457,7 +462,7 @@ class TestLiterals(unittest.TestCase):
             )
         ]
 
-    def test_inverse_triples(self):
+    def test_inverse_triples(self) -> None:
         """Test that the right number of entities and triples exist after inverting them."""
         triples_factory = TriplesFactory.from_labeled_triples(triples=triples)
         assert triples_factory.num_relations == 2
@@ -474,7 +479,7 @@ class TestLiterals(unittest.TestCase):
         assert len(relations) == 2, "Wrong number of relations in set"
         assert len(relations) == triples_factory.num_relations, "Wrong number of relations in factory"
 
-    def test_metadata(self):
+    def test_metadata(self) -> None:
         """Test metadata passing for triples factories."""
         t = Nations().training
         assert t.metadata == {"path": NATIONS_TRAIN_PATH}
@@ -497,7 +502,7 @@ class TestLiterals(unittest.TestCase):
         assert y.metadata == {"path": NATIONS_TRAIN_PATH}
         assert z.metadata == {"path": NATIONS_TRAIN_PATH}
 
-    def test_triples_numeric_literals_factory_split(self):
+    def test_triples_numeric_literals_factory_split(self) -> None:
         """Test splitting a TriplesNumericLiteralsFactory object."""
         # Slightly larger number of triples to guarantee split can find coverage of all entities and relations.
         triples_larger = np.array(
@@ -530,7 +535,7 @@ class TestLiterals(unittest.TestCase):
 class TestUtils(unittest.TestCase):
     """Test triples utilities."""
 
-    def test_load_triples_remapped(self):
+    def test_load_triples_remapped(self) -> None:
         """Test loading a triples file where the columns must be remapped."""
         path = RESOURCES.joinpath("test_remap.tsv")
 
@@ -540,7 +545,7 @@ class TestUtils(unittest.TestCase):
         _triples = load_triples(path, column_remapping=[0, 2, 1])
         assert _triples.tolist() == [["a", "r1", "b"], ["b", "r2", "c"]]
 
-    def test_load_triples_with_nans(self):
+    def test_load_triples_with_nans(self) -> None:
         """Test loading triples that have a ``nan`` string.
 
         .. seealso::
@@ -556,17 +561,17 @@ class TestUtils(unittest.TestCase):
         _triples = load_triples(path).tolist()
         assert expected_triples == _triples
 
-    def test_labeled_binary(self):
+    def test_labeled_binary(self) -> None:
         """Test binary i/o on labeled triples factory."""
         tf1 = Nations().training
         self.assert_binary_io(tf1, TriplesFactory)
 
-    def test_core_binary(self):
+    def test_core_binary(self) -> None:
         """Test binary i/o on core triples factory."""
         tf1 = Nations().training.to_core_triples_factory()
         self.assert_binary_io(tf1, CoreTriplesFactory)
 
-    def test_binary_legacy_inverse_flag(self):
+    def test_binary_legacy_inverse_flag(self) -> None:
         """Test that binary files written with the (removed) inverse triples flag can still be loaded."""
         for tf1 in (Nations().training, Nations().training.to_core_triples_factory()):
             with self.subTest(cls=tf1.__class__.__name__), tempfile.TemporaryDirectory() as directory:
@@ -579,7 +584,7 @@ class TestUtils(unittest.TestCase):
                 tf2 = tf1.__class__.from_path_binary(path)
                 self.assert_tf_equal(tf1, tf2)
 
-    def test_pickle_roundtrip(self):
+    def test_pickle_roundtrip(self) -> None:
         """Test that a triples factory survives being pickled."""
         tf1 = Nations().training
         tf2 = pickle.loads(pickle.dumps(tf1))  # noqa: S301
@@ -587,7 +592,7 @@ class TestUtils(unittest.TestCase):
         assert tf2.num_relations == tf1.num_relations
         assert tf2.real_num_relations == tf1.real_num_relations
 
-    def test_unpickle_legacy_state(self):
+    def test_unpickle_legacy_state(self) -> None:
         """Test that states pickled before num_relations & co. became properties still load."""
         tf1 = Nations().training
         # the inverse triples flag was stored as a plain attribute first, and then behind a property
@@ -606,7 +611,7 @@ class TestUtils(unittest.TestCase):
                 assert "num_relations" not in tf2.__dict__
                 assert key not in tf2.__dict__
 
-    def assert_binary_io(self, tf, tf_cls):
+    def assert_binary_io(self, tf: CoreTriplesFactory, tf_cls: type[CoreTriplesFactory]) -> None:
         """Check the triples factory can be written and reloaded properly."""
         assert isinstance(tf, tf_cls)
         with tempfile.TemporaryDirectory() as directory:
@@ -618,11 +623,11 @@ class TestUtils(unittest.TestCase):
             # check for equality
             self.assert_tf_equal(tf, tf2)
 
-    def assert_tf_equal(self, tf1, tf2) -> None:
+    def assert_tf_equal(self, tf1: CoreTriplesFactory, tf2: CoreTriplesFactory) -> None:
         """Check two triples factories have all of the same stuff."""
         # TODO: this could be (Core)TriplesFactory.__equal__
         assert type(tf1) is type(tf2)
-        if isinstance(tf1, TriplesFactory):
+        if isinstance(tf1, TriplesFactory) and isinstance(tf2, TriplesFactory):
             assert tf1.entity_labeling == tf2.entity_labeling
             assert tf1.relation_labeling == tf2.relation_labeling
         assert tf1.metadata == tf2.metadata
@@ -650,7 +655,7 @@ class TestUtils(unittest.TestCase):
         (torch.bool, (11, 3), does_not_raise()),
     ],
 )
-def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int, ...], expectation):
+def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int, ...], expectation: Any) -> None:
     """Test error handling in init method of CoreTriplesFactory."""
     max_id_upper_bound = 33
     with expectation:
@@ -661,7 +666,7 @@ def test_core_triples_factory_error_handling(dtype: torch.dtype, size: tuple[int
         )
 
 
-def _iter_get_mapped_triples_inputs() -> Iterable[tuple[Any, Mapping[str, Any]]]:
+def _iter_get_mapped_triples_inputs() -> Iterable[tuple[AnyTriples | None, Mapping[str, Any]]]:
     """Iterate valid test inputs for get_mapped_triples."""
     factory = Nations().training
     # >>> positional argument
@@ -685,7 +690,7 @@ def _iter_get_mapped_triples_inputs() -> Iterable[tuple[Any, Mapping[str, Any]]]
 
 
 @pytest.mark.parametrize(("x", "inputs"), list(_iter_get_mapped_triples_inputs()))
-def test_get_mapped_triples(x, inputs: Mapping[str, Any]):
+def test_get_mapped_triples(x: AnyTriples | None, inputs: Mapping[str, Any]) -> None:
     """Test get_mapped_triples."""
     mapped_triples = get_mapped_triples(x, **inputs)
     assert torch.is_tensor(mapped_triples)
@@ -831,7 +836,7 @@ def test_compute_compressed_adjacency_list(
 
 
 @pytest.mark.parametrize("shape", [(0,), (0, 3), (), (5,), (4, 3)])
-def test_get_num_ids_torch_numpy_consistent(shape: tuple[int, ...]):
+def test_get_num_ids_torch_numpy_consistent(shape: tuple[int, ...]) -> None:
     """Test that `get_num_ids` agrees on torch tensors and numpy arrays, and returns zero for empty input."""
     array = np.asarray(np.random.default_rng(42).integers(0, 10, size=shape))
     num_ids = get_num_ids(array)

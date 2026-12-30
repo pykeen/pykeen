@@ -9,10 +9,7 @@ import math
 import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping, MutableMapping, Sequence
-from typing import (
-    NamedTuple,
-    TypeVar,
-)
+from typing import Any, NamedTuple, TypeVar
 
 import numpy as np
 import numpy.random
@@ -305,8 +302,8 @@ class RankBasedEvaluator(Evaluator[RankBasedMetricKey]):
         metrics_kwargs: OneOrManyOptionalKwargs = None,
         add_defaults: bool = True,
         clear_on_finalize: bool = True,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize rank-based evaluator.
 
         :param filtered: Whether to use the filtered evaluation protocol. If enabled,
@@ -589,8 +586,8 @@ class SampledRankBasedEvaluator(RankBasedEvaluator):
         head_negatives: LongTensor | None = None,
         tail_negatives: LongTensor | None = None,
         random_state: int | numpy.random.Generator | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """Initialize the evaluator.
 
         :param evaluation_factory: the factory with evaluation triples
@@ -687,7 +684,7 @@ class MacroRankBasedEvaluator(RankBasedEvaluator):
 
     keys: MutableMapping[Target, list[np.ndarray]]
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initialize the evaluator.
 
         :param kwargs: additional keyword-based parameters passed to

@@ -174,7 +174,7 @@ class TransformerTextEncoder(TextEncoder):
         self,
         pretrained_model_name_or_path: str = "bert-base-cased",
         max_length: int = 512,
-    ):
+    ) -> None:
         """Initialize the encoder using :class:`transformers.AutoModel`.
 
         :param pretrained_model_name_or_path: the name of the pretrained model, or a

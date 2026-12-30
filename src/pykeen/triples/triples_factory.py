@@ -497,7 +497,7 @@ class CoreTriplesFactory(KGInfo):
         num_entities: int,
         num_relations: int,
         metadata: Mapping[str, Any] | None = None,
-    ):
+    ) -> None:
         """Create the triples factory.
 
         :param mapped_triples: shape: (n, 3) A three-column matrix where each row are
@@ -1117,7 +1117,7 @@ class TriplesFactory(CoreTriplesFactory):
         metadata: Mapping[str, Any] | None = None,
         num_entities: int | None = None,
         num_relations: int | None = None,
-    ):
+    ) -> None:
         """Create the triples factory.
 
         :param mapped_triples: shape: (n, 3) A three-column matrix where each row are

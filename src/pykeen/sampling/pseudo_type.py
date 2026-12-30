@@ -83,7 +83,7 @@ class PseudoTypedNegativeSampler(NegativeSampler):
         *,
         mapped_triples: MappedTriples,
         **kwargs,
-    ):
+    ) -> None:
         """Instantiate the pseudo-typed negative sampler.
 
         :param mapped_triples: the positive training triples

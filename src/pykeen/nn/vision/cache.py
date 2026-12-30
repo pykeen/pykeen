@@ -7,7 +7,9 @@ import logging
 import pathlib
 from collections.abc import Collection, Mapping, Sequence
 from textwrap import dedent
+from typing import cast
 
+from pystow.utils import DownloadKwargs
 from tqdm.auto import tqdm
 
 from ..text.cache import WikidataTextCache
@@ -116,7 +118,7 @@ class WikidataImageCache(WikidataTextCache):
                     "images",
                     url=image_url,
                     name=f"{wikidata_id}.{ext}",
-                    download_kwargs={"backend": "requests", "headers": self.HEADERS},
+                    download_kwargs=cast(DownloadKwargs, {"backend": "requests", "headers": self.HEADERS}),
                 )
                 # only download the image for the most preferred relation
                 break

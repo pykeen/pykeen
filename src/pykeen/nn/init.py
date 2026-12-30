@@ -282,7 +282,7 @@ class LabelBasedInitializer(PretrainedInitializer):
         encoder: HintOrType[TextEncoder] = None,
         encoder_kwargs: OptionalKwargs = None,
         batch_size: int | None = None,
-    ):
+    ) -> None:
         """Initialize the initializer.
 
         :param labels: the labels
