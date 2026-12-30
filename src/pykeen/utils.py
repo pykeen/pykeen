@@ -23,14 +23,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping, MutableMapp
 from io import BytesIO
 from pathlib import Path
 from textwrap import dedent
-from typing import (
-    IO,
-    Any,
-    Generic,
-    TypeVar,
-    cast,
-    overload,
-)
+from typing import IO, Any, Generic, TypeVar, cast, overload
 
 import numpy as np
 import pandas as pd
@@ -371,7 +364,7 @@ class Result(ABC):
     """A superclass of results that can be saved to a directory."""
 
     @abstractmethod
-    def save_to_directory(self, directory: str, **kwargs) -> None:
+    def save_to_directory(self, directory: str, **kwargs: Any) -> None:
         """Save the results to the directory."""
 
     @abstractmethod
@@ -379,7 +372,7 @@ class Result(ABC):
         """Save the results to the directory in an FTP server."""
 
     @abstractmethod
-    def save_to_s3(self, directory: str, bucket: str, s3=None) -> None:
+    def save_to_s3(self, directory: str, bucket: str, s3: Any = None) -> None:
         """Save all artifacts to the given directory in an S3 Bucket.
 
         :param directory: The directory in the S3 bucket
@@ -1736,9 +1729,9 @@ except ImportError:
     _einsum_impl = torch.einsum
 
 
-def einsum(*args, **kwargs):
+def einsum(equation: str, *args: FloatTensor, **kwargs: Any) -> FloatTensor:
     """Compute an Einstein summation, using ``opt_einsum`` as a backend if it is installed."""
-    return _einsum_impl(*args, **kwargs)
+    return _einsum_impl(equation, *args, **kwargs)
 
 
 def isin_many_dim(elements: torch.Tensor, test_elements: torch.Tensor, dim: int = 0) -> BoolTensor:

@@ -283,6 +283,8 @@ can be replaced by
 ... )
 """
 
+from __future__ import annotations
+
 import collections
 import dataclasses
 import logging
@@ -290,7 +292,7 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from operator import itemgetter
-from typing import TypeAlias
+from typing import Any, TypeAlias
 
 import numpy as np
 import pandas as pd
@@ -354,7 +356,7 @@ class Predictions(ABC):
         if "score" not in self.df.columns:
             raise ValueError(f"df must have a column named 'score', but df.columns={self.df.columns}")
 
-    def exchange_df(self, df: pd.DataFrame) -> "Predictions":
+    def exchange_df(self, df: pd.DataFrame) -> Predictions:
         """Create a copy of the object with its dataframe exchanged."""
         return self.__class__(**collections.ChainMap({"df": df}, dataclasses.asdict(self)))
 
@@ -459,7 +461,7 @@ class ScorePack:
     #: the scores
     scores: FloatTensor
 
-    def process(self, factory: CoreTriplesFactory | None = None, **kwargs) -> "TriplePredictions":
+    def process(self, factory: CoreTriplesFactory | None = None, **kwargs: Any) -> TriplePredictions:
         """Start post-processing scores."""
         if factory is None:
             df = tensor_to_df(self.result, score=self.scores, **kwargs)

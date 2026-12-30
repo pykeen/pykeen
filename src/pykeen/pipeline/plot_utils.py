@@ -1,12 +1,18 @@
 """Plotting utilities for the pipeline results."""
 
+from __future__ import annotations
+
 import logging
 from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 from ..losses import loss_resolver
 from ..models.nbase import ERModel
 from ..nn.representation import Representation
 from ..stoppers import EarlyStopper
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 __all__ = [
     "build_representation_getter",
@@ -21,7 +27,7 @@ logger = logging.getLogger(__name__)
 REDUCER_RELATION_WHITELIST = {"PCA"}
 
 
-def plot_losses(pipeline_result, *, ax=None):
+def plot_losses(pipeline_result, *, ax: Axes | None = None) -> Axes:
     """Plot the losses per epoch."""
     import seaborn as sns
 
@@ -37,7 +43,7 @@ def plot_losses(pipeline_result, *, ax=None):
     return rv
 
 
-def plot_early_stopping(pipeline_result, *, ax=None, lineplot_kwargs=None):
+def plot_early_stopping(pipeline_result, *, ax: Axes | None = None, lineplot_kwargs=None) -> Axes:
     """Plot the evaluations during early stopping."""
     import seaborn as sns
 
@@ -55,7 +61,10 @@ def plot_early_stopping(pipeline_result, *, ax=None, lineplot_kwargs=None):
     return rv
 
 
-def build_representation_getter(relation: bool = False, index: int = 0) -> Callable[[ERModel], Representation]:
+RepresentationGetter: TypeAlias = Callable[[ERModel], Representation]
+
+
+def build_representation_getter(*, relation: bool = False, index: int = 0) -> RepresentationGetter:
     """Build a representation getter.
 
     :param relation: whether to get relation representations, or entity representations.
@@ -90,12 +99,12 @@ def plot_er(  # noqa: C901
     plot_relations: bool | None = None,
     annotation_x_offset: float = 0.02,
     annotation_y_offset: float = 0.03,
-    entity_embedding_getter=None,
-    relation_embedding_getter=None,
-    ax=None,
+    entity_embedding_getter: RepresentationGetter | None = None,
+    relation_embedding_getter: RepresentationGetter | None = None,
+    ax: Axes | None = None,
     subtitle: str | None = None,
-    **kwargs,
-):
+    **kwargs: Any,
+) -> Axes:
     """Plot the reduced entities and relation vectors in 2D.
 
     :param pipeline_result: The result returned by :func:`~pykeen.pipeline.pipeline`.
@@ -236,7 +245,7 @@ def plot_er(  # noqa: C901
     return ax
 
 
-def _ensure_ax(ax):
+def _ensure_ax(ax: Axes | None) -> Axes:
     if ax is not None:
         return ax
 
@@ -245,7 +254,11 @@ def _ensure_ax(ax):
     return plt.gca()
 
 
-def _reduce_embeddings(embedding: Representation, reducer, fit: bool = False):
+ReducerType = Any
+ReducerInstance = type[ReducerType]
+
+
+def _reduce_embeddings(embedding: Representation, reducer: ReducerInstance, fit: bool = False):
     embeddings_numpy = embedding(indices=None).detach().cpu().numpy()
     if embeddings_numpy.shape[1] == 2:
         logger.debug("not reducing entity embeddings, already dim=2")
@@ -255,7 +268,7 @@ def _reduce_embeddings(embedding: Representation, reducer, fit: bool = False):
     return reducer.transform(embeddings_numpy), True
 
 
-def _get_reducer_cls(model: str, **kwargs):
+def _get_reducer_cls(model: str, **kwargs: Any) -> tuple[ReducerType, dict[str, Any]]:
     """Get the model class by name and default kwargs.
 
     :param model: The name of the model. Can choose from: PCA, KPCA, GRP, SRP, TSNE,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typing
 from collections.abc import Callable, Collection, Mapping, Sequence
-from typing import Final, Literal, NamedTuple, TypeAlias, cast
+from typing import Any, Final, Literal, NamedTuple, TypeAlias, cast
 
 import numpy as np
 import torch
@@ -80,7 +80,7 @@ Normalizer: TypeAlias = Mutation[FloatTensor]
 Constrainer: TypeAlias = Mutation[FloatTensor]
 
 
-def cast_constrainer(f) -> Constrainer:
+def cast_constrainer(f: Any) -> Constrainer:
     """Cast a constrainer function with :func:`typing.cast`."""
     return cast(Constrainer, f)
 

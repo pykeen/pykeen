@@ -1745,7 +1745,7 @@ class FocalLoss(PointwiseLoss):
         *,
         gamma: float = 2.0,
         alpha: float | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         Initialize the loss module.

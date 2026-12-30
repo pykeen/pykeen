@@ -1,10 +1,16 @@
 """Version information for PyKEEN."""
 
+from __future__ import annotations
+
 import os
 import pathlib
 import sys
 from functools import lru_cache
 from subprocess import CalledProcessError, check_output
+from typing import IO, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from IPython.display import HTML
 
 __all__ = [
     "VERSION",
@@ -96,14 +102,14 @@ def env_table(tablefmt: str = "github", headers: tuple[str, str] = ("Key", "Valu
     return tabulate(rows, tablefmt=tablefmt, headers=headers)
 
 
-def env_html():
+def env_html() -> HTML:
     """Output the environment table as HTML for usage in Jupyter."""
     from IPython.display import HTML
 
     return HTML(env_table(tablefmt="html"))
 
 
-def env(file=None):
+def env(file: IO[str] | None = None) -> HTML | None:
     """Print the env or output as HTML if in Jupyter.
 
     :param file: The file to print to if not in a Jupyter setting. Defaults to

@@ -254,7 +254,7 @@ class PipelineResult(Result):
         """The title of the experiment."""
         return self.metadata.get("title")
 
-    def plot_losses(self, **kwargs):
+    def plot_losses(self, **kwargs: Any):
         """Plot the losses per epoch.
 
         :param kwargs: The keyword arguments passed to
@@ -751,7 +751,7 @@ def replicate_pipeline_from_config(
     )
 
 
-def _iterate_moved(pipeline_results: Iterable[PipelineResult]):
+def _iterate_moved(pipeline_results: Iterable[PipelineResult]) -> Iterable[PipelineResult]:
     for pipeline_result in pipeline_results:
         # note: torch.nn.Module.cpu() is in-place in contrast to torch.Tensor.cpu()
         pipeline_result.model.cpu()
@@ -902,10 +902,7 @@ def save_pipeline_results_to_directory(
         logger.info(compare_df.to_string())
 
 
-def pipeline_from_path(
-    path: str | pathlib.Path,
-    **kwargs,
-) -> PipelineResult:
+def pipeline_from_path(path: str | pathlib.Path, **kwargs: Any) -> PipelineResult:
     """Run the pipeline with configuration in a JSON/YAML file at the given path.
 
     :param path: The path to an experiment configuration file. The loaded configuration
@@ -920,11 +917,7 @@ def pipeline_from_path(
     )
 
 
-def pipeline_from_config(
-    config: Mapping[str, Any],
-    discard_seed: bool = False,
-    **kwargs,
-) -> PipelineResult:
+def pipeline_from_config(config: Mapping[str, Any], discard_seed: bool = False, **kwargs: Any) -> PipelineResult:
     """Run the pipeline with a configuration dictionary.
 
     :param config: The experiment configuration dictionary. Should have a 'metadata' and
@@ -1023,7 +1016,7 @@ def _build_model_helper(
 
 
 def _handle_random_seed(
-    training_kwargs: Mapping[str, Any], random_seed: int | None = None, clear_optimizer: bool = True
+    training_kwargs: Mapping[str, Any], *, random_seed: int | None = None, clear_optimizer: bool = True
 ) -> tuple[int, bool]:
     # To allow resuming training from a checkpoint when using a pipeline, the pipeline needs to obtain the
     # used random_seed to ensure reproducible results
